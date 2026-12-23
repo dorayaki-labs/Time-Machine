@@ -316,6 +316,20 @@ export function isUnsafeUrl(value) {
 const TEXT_LIMITS = { text: 300, textarea: 4000, url: 1000 };
 
 /** Validates a submitted form payload against the field spec server-side. */
+/** The stories proposed with a missing episode. Returns a message or null. */
+function checkProposedSegments(segments) {
+  if (!Array.isArray(segments) || segments.length > 12) return 'Segments must be a list of up to 12 stories.';
+  for (const [i, segment] of segments.entries()) {
+    if (!segment || typeof segment !== 'object' || Array.isArray(segment)) return `Segment ${i + 1} is not valid.`;
+    const names = [segment.title?.en, segment.title?.ja].filter((name) => typeof name === 'string' && name.trim());
+    if (!names.length || names.some((name) => name.length > 300)) return `Segment ${i + 1} needs a title of up to 300 characters.`;
+    for (const key of ['summary', 'description']) {
+      if (segment[key] != null && (typeof segment[key] !== 'string' || segment[key].length > 20000)) return `The ${key} of segment ${i + 1} is not valid.`;
+    }
+  }
+  return null;
+}
+
 export function validateContributionPayload(spec, values) {
   const errors = {};
   if (!spec) return { ok: false, errors: { _form: 'Unknown contribution type.' } };
@@ -325,8 +339,16 @@ export function validateContributionPayload(spec, values) {
   for (const field of spec) {
     const raw = values[field.name];
     const v = typeof raw === 'string' ? raw.trim() : raw;
+    // `unless`: not needed when that other answer is there (an episode with
+    // segments has its titles on the stories).
+    const replaced = field.unless && Array.isArray(values[field.unless]) && values[field.unless].length > 0;
     if (v === undefined || v === null || v === '') {
-      if (field.required) errors[field.name] = `${field.label} is required.`;
+      if (field.required && !replaced) errors[field.name] = `${field.label} is required.`;
+      continue;
+    }
+    if (field.kind === 'segments') {
+      const problem = checkProposedSegments(v);
+      if (problem) errors[field.name] = problem;
       continue;
     }
     const limit = TEXT_LIMITS[field.type] ?? 300;

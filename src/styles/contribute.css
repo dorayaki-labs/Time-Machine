@@ -93,6 +93,25 @@
 @media (max-width: 600px) {
   .give-cards { grid-template-columns: 1fr; }
 }
+/* A locked field, and the question mark that says why. */
+.field__top { display: flex; align-items: center; gap: 8px; }
+.field.is-locked label { color: var(--text-3); }
+.field.is-locked input { color: var(--text-3); background: var(--surface-3); border-style: dashed; cursor: not-allowed; opacity: 0.75; }
+.field-why { position: relative; display: inline-flex; }
+.field-why__btn {
+  display: grid; place-items: center; width: 20px; height: 20px; padding: 0; cursor: help; font: 700 0.74rem/1 var(--font);
+  color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 50%;
+}
+.field-why__text {
+  position: absolute; z-index: 5; left: -96px; bottom: calc(100% + 8px); width: 240px; padding: 9px 12px; font-size: 0.8rem; line-height: 1.45;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-sm); box-shadow: var(--shadow-soft);
+  visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0s 0.15s; pointer-events: none;
+}
+.field-why:hover .field-why__text, .field-why__btn:focus-visible + .field-why__text, .field-why__text.is-open { visibility: visible; opacity: 1; transition: opacity 0.15s; }
+.give-dialog .segment-list { min-width: 0; margin-top: var(--s-2); }
+.give-dialog .segment-list .section-heading { margin: 0; }
+.give-dialog .segment-editor__head { flex-wrap: wrap; }
+
 @media (max-width: 760px) {
   .give-dialog .give-dialog__body { display: block; overflow-y: auto; }
   .give-dialog .give-dialog__form { overflow: visible; padding: var(--s-4); }

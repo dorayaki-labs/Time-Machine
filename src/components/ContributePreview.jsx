@@ -5,6 +5,7 @@ import EpisodeCard from './EpisodeCard.jsx';
 import MovieCard from './MovieCard.jsx';
 import { getCharacter, getEntry, getGadget } from '@/lib/catalog.js';
 import { normalizeUrl } from '@/lib/contributionForms.js';
+import { segmentName, segmentsOf } from '@/lib/segmentDraft.js';
 
 const text = (value) => String(value ?? '').trim();
 const urls = (value) => text(value).split(/\r?\n/).map(normalizeUrl).filter((line) => /^https?:\/\/\S+$/i.test(line));
@@ -19,12 +20,20 @@ function newEntry(values) {
     summary: null, description: text(values.description) || null,
     image: { url: null, alt: null }, screenshots: [], characters: [], gadgets: [], voiceActors: [],
   };
+  const written = segmentsOf(values).map((segment, i) => ({
+    ...segment,
+    id: `preview-0${i + 1}`,
+    title: segmentName(segment) ? segment.title : { en: 'Your title', ja: null },
+    image: { ...segment.image, url: urls(segment.image?.url)[0] ?? null },
+  }));
+  const segments = written.length ? written : [{ id: 'preview-01', segmentNumber: 1, ...story }];
   return {
     ...story,
+    image: segments.find((s) => s.image.url)?.image ?? story.image,
     id: 'preview', url: '/', number: text(values.number) || '?',
     kind: movie ? 'movie' : 'episode', seriesId: movie ? 'movies' : values.version || 'anime-2005',
     release: { date: text(values.releaseDate) || null }, sources: [], availability: 'no-source',
-    ...(movie ? { summary: story.description } : { segments: [{ id: 'preview-01', segmentNumber: 1, ...story }] }),
+    ...(movie ? { summary: story.description } : { title: segments[0].title, segments }),
   };
 }
 

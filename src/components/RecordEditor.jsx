@@ -319,7 +319,7 @@ export function blankSegment(entityId, position) {
 }
 
 /** Next free two-digit segment suffix, so ids are never reused or colliding. */
-function nextSegmentSuffix(segments) {
+export function nextSegmentSuffix(segments) {
   const used = new Set((segments ?? []).map((s) => Number(String(s.id ?? '').split('-').pop())).filter(Number.isFinite));
   let n = 1;
   while (used.has(n)) n += 1;
@@ -327,10 +327,10 @@ function nextSegmentSuffix(segments) {
 }
 
 /** One expandable per-segment editor with its own complete set of story fields. */
-function SegmentEditor({ draft, index, total, setField }) {
+export function SegmentEditor({ draft, index, total, setField, min = 1, open = index === 0 }) {
   const seg = draft.segments[index];
   const removeSegment = (i) => {
-    if ((draft.segments?.length ?? 0) <= 1) return;
+    if ((draft.segments?.length ?? 0) <= min) return;
     setField('segments', (draft.segments ?? []).filter((_, j) => j !== i).map((s, j) => ({ ...s, segmentNumber: j + 1 })));
   };
   const moveSegment = (i, dir) => {
@@ -344,7 +344,7 @@ function SegmentEditor({ draft, index, total, setField }) {
   const segTitle = seg.title?.en || seg.title?.ja || `Segment ${index + 1}`;
 
   return (
-    <details className="segment-editor" open={index === 0}>
+    <details className="segment-editor" open={open}>
       <summary className="segment-editor__head">
         <span className="segment-editor__number mono">Segment {index + 1}</span>
         <span className="segment-editor__title">{segTitle}</span>
@@ -357,8 +357,8 @@ function SegmentEditor({ draft, index, total, setField }) {
             aria-label={`Move segment ${index + 1} down`} onClick={() => moveSegment(index, 1)}>
             <Icon name="chevronDown" size={14} />
           </button>
-          <button type="button" className="btn btn--ghost btn--sm btn--danger" disabled={total <= 1}
-            title={total <= 1 ? 'An episode always keeps at least one segment' : `Remove segment ${index + 1}`}
+          <button type="button" className="btn btn--ghost btn--sm btn--danger" disabled={total <= min}
+            title={total <= min ? 'An episode always keeps at least one segment' : `Remove segment ${index + 1}`}
             aria-label={`Remove segment ${index + 1}`} onClick={() => removeSegment(index)}>
             <Icon name="trash" size={14} />
           </button>

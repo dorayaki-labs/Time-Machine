@@ -670,6 +670,7 @@ button.synopsis__row { cursor: pointer; }
 }
 .segment-editor__tools { display: flex; gap: 4px; }
 .segment-editor__tools .btn { padding-inline: 0.45rem; }
+.segment-editor__tools .is-flipped { transform: rotate(180deg); }
 .segment-editor__body {
   padding: var(--s-3) 0.85rem var(--s-4);
   display: grid;

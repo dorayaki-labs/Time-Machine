@@ -12,7 +12,8 @@ export const FORM_SPECS = {
   'missing-entry': [
     { name: 'version', kind: 'select', required: true, options: ['anime-1979', 'anime-2005', 'anime-1973', 'movie'] },
     { name: 'number', kind: 'number', required: true, min: 1 },
-    { name: 'title', kind: 'text', required: true },
+    { name: 'title', label: 'Episode title', kind: 'text', required: true, unless: 'segments' },
+    { name: 'segments', kind: 'segments' },
     { name: 'alternateTitle', kind: 'text' },
     { name: 'releaseDate', kind: 'text', validate: 'date' },
     { name: 'description', kind: 'textarea' },

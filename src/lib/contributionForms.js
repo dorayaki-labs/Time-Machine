@@ -22,6 +22,7 @@ export const CONTRIBUTION_CATEGORIES = [
       urlList(),
       { name: 'notes', label: 'Additional notes', type: 'textarea', rows: 3 },
     ],
+    segments: true, // episodes can carry several stories, each with its own title
   },
   {
     id: 'metadata-correction',

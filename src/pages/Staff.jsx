@@ -288,6 +288,20 @@ function ArchiveEditor({ contribution, preset, onApplied, onCancel }) {
 // Submission detail / review card
 // ---------------------------------------------------------------------------
 
+/** The stories of a proposed episode, readable, with only what was filled in. */
+function SegmentAnswers({ segments }) {
+  const show = (value) => (Array.isArray(value)
+    ? value.map((v) => (typeof v === 'object' && v ? v.url ?? [v.name?.en, v.characterId].filter(Boolean).join(' as ') : v)).join(', ')
+    : typeof value === 'object' && value ? Object.values(value).filter(Boolean).join(' / ') : value);
+  return segments.map((segment, i) => (
+    <p key={segment?.id ?? i} style={{ margin: '0 0 0.6rem' }}>
+      <strong>Segment {i + 1}</strong>
+      {Object.entries(segment ?? {}).filter(([key, value]) => !['id', 'segmentNumber'].includes(key) && show(value))
+        .map(([key, value]) => <span key={key} style={{ display: 'block' }}><span className="muted">{key}:</span> {String(show(value))}</span>)}
+    </p>
+  ));
+}
+
 function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelete }) {
   const [busy, setBusy] = useState(false);
   const [declineOpen, setDeclineOpen] = useState(false);
@@ -346,7 +360,8 @@ function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelet
               <dt>{key}</dt>
               <dd>{typeof value === 'string' && /^https?:\/\//.test(value)
                 ? <a href={value} target="_blank" rel="noreferrer noopener">{value}</a>
-                : typeof value === 'object' ? JSON.stringify(value) : String(value ?? '—')}</dd>
+                : key === 'segments' && Array.isArray(value) ? <SegmentAnswers segments={value} />
+                  : typeof value === 'object' ? JSON.stringify(value) : String(value ?? '—')}</dd>
             </div>
           ))}
         </dl>
