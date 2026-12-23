@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import { validateForm, normalizeUrl } from '@/lib/contributionForms.js';
@@ -26,7 +26,7 @@ function Field({ field, value, error, onChange, formId }) {
   );
 }
 
-export default function ContributionForm({ category, initialValues = null }) {
+export default function ContributionForm({ category, initialValues = null, onValuesChange = null, onDone = null }) {
   const formId = useId();
   const fields = category.fields();
   const { user, ready, backendConfigured, signIn } = useAuth();
@@ -36,6 +36,10 @@ export default function ContributionForm({ category, initialValues = null }) {
   const [result, setResult] = useState(null);
   const [submitError, setSubmitError] = useState(null);
   const [copied, setCopied] = useState(false);
+
+  // Lets a parent mirror the answers (live preview, kept drafts).
+  useEffect(() => { onValuesChange?.(values); }, [values, onValuesChange]);
+  useEffect(() => { if (status === 'done') onDone?.(); }, [status, onDone]);
 
   // The backend rejects unauthenticated submissions, so the UI shows the
   // login prompt instead of a form that could only fail. Auth state loads

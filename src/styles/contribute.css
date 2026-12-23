@@ -1,0 +1,101 @@
+/* ---------- Contribute: four starting cards ---------- */
+.give-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-top: var(--s-4); }
+.give-card {
+  display: grid; grid-template-columns: 42px 1fr 16px; column-gap: var(--s-3); align-content: center; padding: var(--s-4);
+  text-align: left; cursor: pointer; color: var(--text);
+  background: var(--panel-tint, var(--surface)); border: 1px solid var(--border); border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.16s var(--ease), border-color 0.16s, background 0.16s, box-shadow 0.16s;
+}
+.give-card:hover { transform: var(--lift); border-color: var(--border-strong); box-shadow: var(--shadow-soft); }
+.give-card:active { transform: scale(0.985); }
+.give-card.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.give-card__icon {
+  display: grid; place-items: center; grid-row: 1 / 3; width: 42px; height: 42px;
+  border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent);
+  transition: background 0.16s, color 0.16s;
+}
+.give-card.is-active .give-card__icon { background: var(--accent); color: var(--on-accent); }
+.give-card__title, .give-card__text { grid-column: 2; }
+.give-card__chev { grid-column: 3; grid-row: 1 / 3; align-self: center; color: var(--text-3); transition: color 0.16s, transform 0.16s var(--ease); }
+.give-card:hover .give-card__chev { color: var(--accent); transform: translateX(3px); }
+.give-card__title { font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+.give-card__text { margin-top: 2px; color: var(--text-2); font-size: 0.88rem; line-height: 1.4; }
+
+/* ---------- pop-up: form, divider, preview ---------- */
+.modal.give-dialog { outline: none; }
+.give-dialog .modal__head h3 { display: flex; align-items: center; gap: var(--s-2); }
+.give-dialog .modal__head h3 .icon { color: var(--accent); }
+.give-dialog__body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; }
+.give-dialog__form { padding: var(--s-5); overflow-y: auto; }
+.give-dialog__preview { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-left: 1px solid var(--border-strong); }
+.give-dialog__preview h4 { margin: 0; padding: var(--s-4) var(--s-5) 0; color: var(--text-2); font-size: 0.9rem; }
+/* One column centred on the real card. It never scrolls; the blank cards above
+   and below fade out at the top and bottom. */
+.give-dialog__stage { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.give-stage {
+  --card: 272px;
+  position: relative; flex: 1; min-height: 480px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+/* Tall artwork gets a narrower card, so all of it stays clear of the fade. */
+.give-stage--movie { --card: 160px; }
+.give-stage--character, .give-stage--gadget { --card: 190px; }
+.give-wall {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; gap: var(--s-4); width: var(--card);
+}
+.give-blank { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }
+.give-blank__art.media.media { background: var(--surface-2); }
+.give-blank__text { display: grid; gap: 10px; padding: var(--s-4); }
+.give-blank__text span { height: 13px; border-radius: 999px; background: var(--surface-3); }
+.give-dialog__choices { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-5); }
+.give-dialog__form .contribution-form { display: grid; gap: var(--s-5); }
+.give-dialog__form .contribution-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+.give-dialog__form .contribution-form__grid .span-2 { grid-column: 1 / -1; }
+.give-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-4); flex: none; margin: 0; padding: var(--s-3) var(--s-5) var(--s-4); border-top: 1px solid var(--border); font-size: 0.88rem; }
+.give-facts dt { color: var(--text-3); font-size: 0.8rem; }
+.give-facts dd { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.modal-overlay.is-closing { opacity: 0; transition: opacity 0.15s var(--ease); }
+.modal-overlay.is-closing .give-dialog { transform: translatey(8px) scale(0.985); transition: transform 0.15s var(--ease); animation: none; }
+:root[data-motion='none'] .modal-overlay.is-closing,
+:root[data-motion='none'] .modal-overlay.is-closing .give-dialog { transition: none; }
+
+.give-choice {
+  padding: 9px 16px; cursor: pointer; color: var(--text-2); font-weight: 500;
+  background: transparent; border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.give-choice:hover { color: var(--text); border-color: var(--accent); }
+.give-choice.is-active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* ---------- page width, all types, recent ---------- */
+.contribute--full { max-width: 980px; }
+.give-types { margin-bottom: var(--s-8); }
+.give-types h2, .give-recent h2 { font-size: 1.3rem; }
+
+/* ---------- how it works ---------- */
+.give-how { margin-block: var(--s-8); }
+.give-how h2 { font-size: 1.3rem; margin-bottom: var(--s-5); }
+.give-how li { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: var(--s-4); padding-bottom: var(--s-7); }
+.give-how li:last-child { padding-bottom: 0; }
+/* The line joining one number to the next. */
+.give-how li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--border); }
+.give-how__num {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); font-size: 0.95rem; font-weight: 700;
+}
+.give-how h3 { display: flex; align-items: center; gap: var(--s-2); margin: 5px 0 2px; font-size: 1.02rem; }
+.give-how h3 .icon { color: var(--accent); flex-shrink: 0; }
+.give-how li p { margin: 0; max-width: 52ch; color: var(--text-2); font-size: 0.94rem; line-height: 1.5; }
+
+@media (max-width: 600px) {
+  .give-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .give-dialog .give-dialog__body { display: block; overflow-y: auto; }
+  .give-dialog .give-dialog__form { overflow: visible; padding: var(--s-4); }
+  .give-dialog .give-dialog__preview { border-left: 0; border-top: 1px solid var(--border-strong); }
+  .give-dialog__form .contribution-form__grid { grid-template-columns: 1fr; }
+}

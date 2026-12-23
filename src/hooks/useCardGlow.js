@@ -44,15 +44,20 @@ export default function useCardGlow() {
       frame = requestAnimationFrame(() => apply(e.clientX, e.clientY));
     };
     const onLeave = () => {
+      // Keep the last position: the light is still fading out, and clearing it
+      // here would snap the spot back to the centre mid-fade.
       if (frame !== null) { cancelAnimationFrame(frame); frame = null; }
-      el.style.removeProperty('--spot-x');
-      el.style.removeProperty('--spot-y');
     };
 
+    // Place the light at once on entry, so it never starts from the old spot.
+    const onEnter = (e) => apply(e.clientX, e.clientY);
+
+    el.addEventListener('pointerenter', onEnter);
     el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerleave', onLeave);
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
+      el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
     };

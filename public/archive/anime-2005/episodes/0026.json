@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 26,
-  "title": {
-    "en": "Episode 26",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-07-08",
@@ -20,8 +16,28 @@
       "id": "anime-2005-0026-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 26",
-        "ja": null
+        "en": "Honest Tāro",
+        "ja": "正直太郎"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0026-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "The Head of the Gorgon",
+        "ja": "ゴルゴンの首"
       },
       "alternateTitles": [],
       "summary": null,

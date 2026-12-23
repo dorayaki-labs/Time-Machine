@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import { pictureAt, positionsBetween, shortestStep } from '@/lib/carousel.js';
 
 /**
- * Screenshot carousel: one big frame with prev/next controls and a filmstrip
+ * Screenshot carousel: a strip that slides, with the neighbours fading out at
+ * both edges, prev/next controls, swiping, and a filmstrip
  * of thumbnails underneath. Keyboard users get arrows and a counter; clicking
  * the frame opens the lightbox for full-size viewing. Images are lazy-loaded,
  * and reduced-motion users get no slide transition (global CSS handles that).
@@ -10,10 +12,25 @@ import Icon from './Icon.jsx';
 export default function Gallery({ screenshots = [], title }) {
   const usable = screenshots.filter((s) => s && (s.url || s.data));
   const count = usable.length;
-  const [active, setActive] = useState(0);
+  // An endless position: it keeps counting past the last picture, so the strip
+  // always travels one way and never has to jump back to the start.
+  const [{ position, from }, setStrip] = useState({ position: 0, from: 0 });
+  const touchX = useRef(null);
   const [lightbox, setLightbox] = useState(null);
 
-  const step = (dir) => setActive((i) => (i + dir + count) % count);
+  const active = count ? pictureAt(position, count) : 0;
+
+  const move = (by) => setStrip((strip) => ({ position: strip.position + by, from: strip.position }));
+  const step = (dir) => { if (count > 1) move(dir); };
+  const show = (i) => { if (i !== active) move(shortestStep(active, i, count)); };
+
+  const onTouchStart = (e) => { touchX.current = e.touches.length === 1 ? e.touches[0].clientX : null; };
+  const onTouchEnd = (e) => {
+    if (touchX.current === null || count < 2) return;
+    const moved = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(moved) > 40) step(moved < 0 ? 1 : -1);
+  };
 
   useEffect(() => {
     if (!count) return undefined;
@@ -42,8 +59,6 @@ export default function Gallery({ screenshots = [], title }) {
   }, [lightbox]);
 
   if (!count) return null;
-  const current = usable[Math.min(active, count - 1)];
-  const src = current.url || current.data;
 
   return (
     <section className="gallery" aria-label={`Screenshots of ${title}`}>
@@ -53,16 +68,40 @@ export default function Gallery({ screenshots = [], title }) {
       </header>
 
       <div className="carousel" role="group" aria-roledescription="carousel" aria-label="Screenshots">
-        <button type="button" className="carousel__nav carousel__nav--prev icon-btn" onClick={() => step(-1)} aria-label="Previous screenshot" disabled={count === 1}>
+        {count > 1 ? (
+        <button type="button" className="carousel__nav carousel__nav--prev icon-btn" onClick={() => step(-1)} aria-label="Previous screenshot">
           <Icon name="chevronLeft" size={22} />
         </button>
-        <button type="button" className="carousel__frame" onClick={() => setLightbox(Math.min(active, count - 1))} aria-label={`Open screenshot ${active + 1} of ${count}`}>
-          <img src={src} alt={current.alt || `Screenshot ${active + 1} of ${count}`} loading={active === 0 ? 'eager' : 'lazy'} decoding="async" />
-          <span className="carousel__counter" aria-hidden="true">{active + 1} / {count}</span>
-        </button>
-        <button type="button" className="carousel__nav carousel__nav--next icon-btn" onClick={() => step(1)} aria-label="Next screenshot" disabled={count === 1}>
+        ) : null}
+        <div className={`carousel__stage${count === 1 ? ' carousel__stage--single' : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          <div className="carousel__track" style={{ '--position': position }}>
+            {(count > 1 ? positionsBetween(from, position) : [0]).map((place) => {
+              const i = pictureAt(place, count);
+              const shot = usable[i];
+              const centred = place === position;
+              return (
+                <button
+                  key={place}
+                  type="button"
+                  className={`carousel__slide${centred ? ' is-active' : ''}`}
+                  style={{ '--place': place }}
+                  onClick={() => (centred ? setLightbox(i) : move(place - position))}
+                  aria-label={centred ? `Open screenshot ${i + 1} of ${count}` : `Show screenshot ${i + 1} of ${count}`}
+                  aria-hidden={centred ? undefined : 'true'}
+                  tabIndex={centred ? 0 : -1}
+                >
+                  <img src={shot.url || shot.data} alt={centred ? shot.alt || `Screenshot ${i + 1} of ${count}` : ''} decoding="async" draggable="false" />
+                  {centred ? <span className="carousel__counter" aria-hidden="true">{i + 1} / {count}</span> : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {count > 1 ? (
+        <button type="button" className="carousel__nav carousel__nav--next icon-btn" onClick={() => step(1)} aria-label="Next screenshot">
           <Icon name="chevronRight" size={22} />
         </button>
+        ) : null}
       </div>
 
       {count > 1 ? (
@@ -70,7 +109,7 @@ export default function Gallery({ screenshots = [], title }) {
           {usable.map((s, i) => (
             <button key={`${s.url || s.data}-${i}`} type="button" role="tab" aria-selected={i === active}
               className={`carousel__thumb${i === active ? ' is-active' : ''}`}
-              onClick={() => setActive(i)} aria-label={`Screenshot ${i + 1}`}>
+              onClick={() => show(i)} aria-label={`Screenshot ${i + 1}`}>
               <img src={s.url || s.data} alt="" loading="lazy" decoding="async" />
             </button>
           ))}

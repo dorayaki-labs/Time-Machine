@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 40,
-  "title": {
-    "en": "Episode 40",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-09-09",
@@ -20,8 +16,8 @@
       "id": "anime-2005-0040-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 40",
-        "ja": null
+        "en": "Nature Plastic Model Series",
+        "ja": "自然観察プラモシリーズ"
       },
       "alternateTitles": [],
       "summary": null,

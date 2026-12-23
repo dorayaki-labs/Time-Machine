@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 20,
-  "title": {
-    "en": "Episode 20",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-06-24",
@@ -20,8 +16,8 @@
       "id": "anime-2005-0020-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 20",
-        "ja": null
+        "en": "Ancestors, Come on",
+        "ja": "ご先祖さまがんばれ"
       },
       "alternateTitles": [],
       "summary": null,

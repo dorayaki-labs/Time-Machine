@@ -5,7 +5,7 @@
 // Save, and nothing here can touch archive data or accounts.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
 import Icon from '@/components/Icon.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
@@ -220,6 +220,8 @@ export default function Customize() {
     return <ToggleControl {...props} />;
   };
 
+  // Opened from the settings page: offer the way back there.
+  const fromSettings = useLocation().state?.from === 'settings';
   const activeBase = BASE_THEMES.find((t) => t.id === activeTheme?.baseTheme);
   const activeName = activeId === 'preview'
     ? (draft ? `${draft.name} (unsaved)` : 'Preview')
@@ -227,6 +229,9 @@ export default function Customize() {
 
   return (
     <PageContainer className="customize">
+      {fromSettings ? (
+        <Link to="/settings" className="btn btn--ghost btn--sm customize__back"><Icon name="arrowLeft" size={16} /> Settings</Link>
+      ) : null}
       <header className="page-opening">
         <p className="eyebrow">Customization studio</p>
         <h1>Make Time Machine yours.</h1>

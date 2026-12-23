@@ -9,7 +9,7 @@ import ErrorBoundary from '@/components/ErrorBoundary.jsx';
 import { SearchProvider } from '@/hooks/SearchContext.jsx';
 import { AuthProvider } from '@/hooks/useAuth.jsx';
 import { CatalogProvider, useCatalog } from '@/hooks/useCatalog.jsx';
-import Home from '@/pages/Home.jsx';
+import HomeRoute from '@/pages/HomeRoute.jsx';
 import Anime1979 from '@/pages/Anime1979.jsx';
 import Anime2005 from '@/pages/Anime2005.jsx';
 import Movies from '@/pages/Movies.jsx';
@@ -34,8 +34,10 @@ import OwnerPanel from '@/pages/OwnerPanel.jsx';
 import Play from '@/pages/Play.jsx';
 import PublicProfile from '@/pages/PublicProfile.jsx';
 import Settings from '@/pages/Settings.jsx';
+import SettingsTopBar from '@/pages/SettingsTopBar.jsx';
 import BanBanner from '@/components/BanBanner.jsx';
 import DiscordPopup from '@/components/DiscordPopup.jsx';
+import GiftReveal from '@/components/GiftReveal.jsx';
 import NotFound from '@/pages/NotFound.jsx';
 
 // Pages are imported eagerly, not code-split: the whole app is small, and a
@@ -84,11 +86,12 @@ function Routed() {
     <main
       id="main"
       className="site-main"
-      key={pathname.split('/').slice(0, 2).join('/')}
+      key={pathname}
       tabIndex={-1}
     >
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<HomeRoute />} />
+        <Route path="/gift" element={<HomeRoute />} />
         <Route path="/anime/1979" element={<Anime1979 />} />
         <Route path="/anime/2005" element={<Anime2005 />} />
         <Route path="/movies" element={<Movies />} />
@@ -113,6 +116,7 @@ function Routed() {
         <Route path="/log" element={<ContributionLog />} />
         <Route path="/play" element={<Play />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/top-bar" element={<SettingsTopBar />} />
         <Route path="/account" element={<Account />} />
         <Route path="/staff" element={<Staff />} />
         <Route path="/owner" element={<OwnerPanel />} />
@@ -167,6 +171,7 @@ export default function App() {
         <Footer />
         <SearchOverlay />
         <DiscordPopup />
+        <GiftReveal />
       </SearchProvider>
     </CatalogProvider>
     </AuthProvider>

@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 43,
-  "title": {
-    "en": "Episode 43",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-09-16",
@@ -20,8 +16,48 @@
       "id": "anime-2005-0043-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 43",
-        "ja": null
+        "en": "The Great Avalanche in My Room",
+        "ja": "勉強べやの大なだれ"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0043-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "The Big Fossil Discovery!",
+        "ja": "化石大発見!"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0043-03",
+      "segmentNumber": 3,
+      "title": {
+        "en": "Space Tarzan",
+        "ja": "宇宙ターザン"
       },
       "alternateTitles": [],
       "summary": null,

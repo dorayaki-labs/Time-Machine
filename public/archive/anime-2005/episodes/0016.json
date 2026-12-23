@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 16,
-  "title": {
-    "en": "Episode 16",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-06-10",
@@ -20,8 +16,28 @@
       "id": "anime-2005-0016-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 16",
-        "ja": null
+        "en": "Doraemon's Great Prediction",
+        "ja": "ドラえもんの大予言"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0016-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "A Girl Like White Lily",
+        "ja": "白ゆりのような女の子"
       },
       "alternateTitles": [],
       "summary": null,

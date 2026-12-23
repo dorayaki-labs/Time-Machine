@@ -59,6 +59,75 @@ export const APP_SETTINGS = {
     type: 'toggle',
     default: true,
   },
+  // --- cards, motion, reading (`attr` is written to <html>; preferences.css
+  //     does the rest, so these work on top of any theme) ---
+  cardHover: {
+    label: 'Card hover effect',
+    description: 'Cards rise a little and get a shadow when you point at them.',
+    type: 'toggle', default: true, attr: 'data-pref-card-hover',
+  },
+  cardGlow: {
+    label: 'Card glow',
+    description: 'A soft light follows your mouse across a card.',
+    type: 'toggle', default: true, attr: 'data-pref-card-glow',
+  },
+  cardDescriptions: {
+    label: 'Card descriptions',
+    description: 'The short text on character, gadget and catalogue cards.',
+    type: 'toggle', default: true, attr: 'data-pref-card-text',
+  },
+  cardBadges: {
+    label: 'Card labels',
+    description: 'The episode number and story count in the corners of a picture.',
+    type: 'toggle', default: true, attr: 'data-pref-card-badges',
+  },
+  // Chosen with the buttons above each list, not on the settings page.
+  twoCards: {
+    label: 'Two cards per row',
+    description: 'On phones, show lists two cards wide instead of one.',
+    type: 'view', default: false, attr: 'data-pref-two-cards',
+  },
+  animations: {
+    label: 'Animations',
+    description: 'Fades, slides and other movement across the whole site.',
+    type: 'toggle', default: true, attr: 'data-pref-motion',
+  },
+  posterGlow: {
+    label: 'Picture glow',
+    description: 'The colours that shine out from behind the picture on an episode or movie page.',
+    type: 'toggle', default: true, attr: 'data-pref-poster-glow',
+  },
+  paperGrain: {
+    label: 'Dotted background',
+    description: 'The faint dots behind every page.',
+    type: 'toggle', default: true, attr: 'data-pref-grain',
+  },
+  underlineLinks: {
+    label: 'Underline links',
+    description: 'Makes links in text easier to spot.',
+    type: 'toggle', default: false, attr: 'data-pref-underline',
+  },
+  // --- signed-in home page ---
+  homeRecent: {
+    label: 'Jump back in',
+    description: 'Episodes and movies you opened a source of. Turning this off also stops remembering new ones.',
+    type: 'toggle', default: true,
+  },
+  homePicks: {
+    label: 'Daily picks',
+    description: "Today's pick, the episodes under it, and the character and gadget of the day.",
+    type: 'toggle', default: true,
+  },
+  homeHelp: {
+    label: 'Know one of these?',
+    description: 'Episodes that still need a picture or a summary.',
+    type: 'toggle', default: true,
+  },
+  homeEpisodes: {
+    label: 'All episodes',
+    description: 'The first page of the 2005 and 1979 series.',
+    type: 'toggle', default: true,
+  },
   // --- behaviour ---
   showSoonBadges: {
     label: '"Coming soon" badges',
@@ -77,6 +146,13 @@ export const APP_SETTINGS = {
 export const defaultAppSettings = () => Object.fromEntries(
   Object.entries(APP_SETTINGS).map(([key, def]) => [key, def.default]),
 );
+
+/** Writes the settings that change how the site looks onto <html>. */
+export function applyAppSettings(settings, root = document.documentElement) {
+  for (const [key, def] of Object.entries(APP_SETTINGS)) {
+    if (def.attr) root.setAttribute(def.attr, settings[key] ? 'on' : 'off');
+  }
+}
 
 /** Reads and validates the stored settings; anything missing or of the wrong
  *  shape falls back to its default (so a corrupted entry can never break the

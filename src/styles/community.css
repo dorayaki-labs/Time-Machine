@@ -225,7 +225,9 @@ a.attribution__who:hover { color: var(--accent); }
 .donut svg { max-width: 100%; height: auto; display: block; }
 .donut__track { stroke: var(--surface-3); }
 .donut__slice { transition: stroke-dasharray 0.7s var(--ease), stroke-dashoffset 0.7s var(--ease); }
-.donut__center { display: grid; justify-items: center; margin-top: calc(-1 * (180px * 0.32)); margin-bottom: calc(-1 * (180px * 0.08)); pointer-events: none; }
+/* The number shares the ring's grid cell, so it is centred at any size. */
+.donut svg, .donut__center { grid-area: 1 / 1; }
+.donut__center { display: grid; justify-items: center; align-self: center; pointer-events: none; }
 .donut__value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
 .donut__label { font-size: 0.78rem; color: var(--text-3); }
 .donut__legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px 18px; grid-template-columns: repeat(auto-fit, minmax(140px, auto)); width: 100%; }

@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 37,
-  "title": {
-    "en": "Episode 37",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-08-26",
@@ -20,8 +16,28 @@
       "id": "anime-2005-0037-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 37",
-        "ja": null
+        "en": "The Progression-Regression Beam",
+        "ja": "進化退化ビーム"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0037-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "The Castaway Story from Long Ago",
+        "ja": "大むかし漂流記"
       },
       "alternateTitles": [],
       "summary": null,

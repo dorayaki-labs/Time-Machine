@@ -1,6 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
-  APP_SETTINGS_KEY, loadAppSettings, saveAppSettings, defaultAppSettings,
+  APP_SETTINGS_KEY, loadAppSettings, saveAppSettings, defaultAppSettings, applyAppSettings,
 } from '@/lib/appSettings.js';
 
 /**
@@ -15,6 +15,8 @@ export function AppSettingsProvider({ children }) {
   const [settings, setSettings] = useState(() => loadAppSettings());
 
   useEffect(() => { saveAppSettings(settings); }, [settings]);
+  // Before paint, so an effect that is switched off never flashes first.
+  useLayoutEffect(() => { applyAppSettings(settings); }, [settings]);
 
   // Another tab changed the settings: follow along.
   useEffect(() => {

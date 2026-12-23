@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
 import CharacterCard from '@/components/CharacterCard.jsx';
 import GadgetCard from '@/components/GadgetCard.jsx';
+import EpisodeCard from '@/components/EpisodeCard.jsx';
+import MediaCard from '@/components/MediaCard.jsx';
+import ViewSwitch from '@/components/ViewSwitch.jsx';
 import Icon from '@/components/Icon.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
-import { getCharacters, getGadgets, getRecentlyAdded, getSeries, SERIES_IDS } from '@/lib/catalog.js';
+import { getAllEntries, getCharacters, getGadgets, getRecentlyAdded, getSeries, SERIES_IDS } from '@/lib/catalog.js';
 import { getArchiveStats } from '@/lib/statistics.js';
 import { fetchPublicLog, fetchPublicEdits } from '@/lib/stats.js';
 import { useAuth } from '@/hooks/useAuth.jsx';
@@ -18,11 +21,41 @@ import { randomMenuImage, randomSlogan } from '@/lib/menuContent.js';
 const HERO_ART = randomMenuImage();
 const HERO_SLOGAN = randomSlogan();
 
+const FEED_PREVIEW = 3;
+
+/* Shows the first few rows; a bare arrow slides the rest open and closed. */
+function ExpandableFeed({ rows }) {
+  const [expanded, setExpanded] = useState(false);
+  const hidden = rows.slice(FEED_PREVIEW);
+  return (
+    <div className={`recent-feed${expanded ? ' is-open' : ''}`}>
+      <ul className="recent-list">{rows.slice(0, FEED_PREVIEW)}</ul>
+      {hidden.length ? (
+        <>
+          <div className="recent-feed__more" id="recent-feed-more">
+            <ul className="recent-list">{hidden}</ul>
+          </div>
+          <button
+            type="button"
+            className="recent-feed__toggle"
+            aria-expanded={expanded}
+            aria-controls="recent-feed-more"
+            aria-label={expanded ? 'Show fewer contributions' : `Show ${hidden.length} more contributions`}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            <Icon name="chevronDown" size={26} />
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 /* The homepage feed: the latest community contributions and staff edits,
    newest first, each linking to the page it changed. Falls back to the
    "recently added" archive list whenever the backend is not configured,
    has no activity yet, or fails — the section is never empty or broken. */
-function RecentContributions() {
+export function RecentContributions() {
   const { backendConfigured } = useAuth();
   const [events, setEvents] = useState(null);
 
@@ -52,8 +85,8 @@ function RecentContributions() {
     return <ArchiveRecentList />;
   }
   return (
-    <ul className="recent-list">
-      {events.map(({ key, row }) => {
+    <ExpandableFeed
+      rows={events.map(({ key, row }) => {
         if (row.id !== undefined && row.action) {
           const meta = EDIT_EVENT[row.action?.replace(/\./g, '_')] ?? { label: 'edited the archive', icon: 'edit' };
           const path = entryPath(row.entity_id);
@@ -91,7 +124,7 @@ function RecentContributions() {
           </li>
         );
       })}
-    </ul>
+    />
   );
 }
 
@@ -99,8 +132,8 @@ function RecentContributions() {
 function ArchiveRecentList() {
   const recent = getRecentlyAdded(10);
   return (
-    <ul className="recent-list">
-      {recent.map((e) => (
+    <ExpandableFeed
+      rows={recent.map((e) => (
         <li key={e.id}>
           <Link to={e.url} className="recent-row">
             <span className={`recent-row__type mono${e.kind === 'movie' ? ' recent-row__type--movie' : ''}`}>
@@ -112,7 +145,7 @@ function ArchiveRecentList() {
           </Link>
         </li>
       ))}
-    </ul>
+    />
   );
 }
 
@@ -135,8 +168,30 @@ function HeroArt({ src }) {
   );
 }
 
+/* One catalogue as a card, wearing the artwork of its first illustrated entry. */
+export function CatalogueCard({ id }) {
+  const series = getSeries(id);
+  const cover = series.entries.find((e) => e.image?.url)?.image;
+  return (
+    <MediaCard
+      to={series.basePath}
+      kind="episode"
+      seed={id}
+      image={cover?.url ?? null}
+      title={series.label}
+      badge={<span className="chip chip--mono">{series.entries.length}</span>}
+      glow
+    >
+      <p className="media-card__meta">{series.yearsCovered}</p>
+      <p className="media-card__desc">{series.description.split('. ')[0].replace(/\.$/, '')}.</p>
+    </MediaCard>
+  );
+}
+
 export default function Home() {
   useDocumentTitle();
+  // The first episodes that have artwork, so nobody starts on an empty record.
+  const starters = getAllEntries().filter((e) => e.kind === 'episode' && e.image?.url).slice(0, 4);
   const stats = getArchiveStats();
   const characters = getCharacters().slice(0, 4);
   const gadgets = getGadgets().slice(0, 4);
@@ -171,22 +226,19 @@ export default function Home() {
           <h2>The catalogues</h2>
           <p>Start anywhere — everything links together.</p>
         </header>
-        <ul className="catalogue-index">
-          {SERIES_IDS.map((id) => {
-            const series = getSeries(id);
-            return (
-              <li key={id}>
-                <Link to={series.basePath} className="catalogue-row">
-                  <span className="catalogue-row__label">{series.label}</span>
-                  <span className="catalogue-row__desc">{series.description.split('. ')[0]}.</span>
-                  <span className="catalogue-row__count mono">{series.entries.length}</span>
-                  <Icon name="arrowRight" size={18} className="catalogue-row__arrow" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="grid home-catalogues">
+          {SERIES_IDS.map((id) => <CatalogueCard key={id} id={id} />)}
+        </div>
       </PageContainer>
+
+      {starters.length ? (
+        <PageContainer className="home-section" as="section">
+          <header className="section-head section-head--switch"><h2>Get Started</h2><ViewSwitch /></header>
+          <div className="grid grid--episodes">
+            {starters.map((e) => <EpisodeCard key={e.id} entry={e} showSeries />)}
+          </div>
+        </PageContainer>
+      ) : null}
 
       <PageContainer className="home-section" as="section">
         <header className="section-head section-head--row">

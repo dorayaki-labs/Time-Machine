@@ -1,0 +1,21 @@
+/* Switches from the settings page (lib/appSettings.js writes the attributes).
+   They only ever turn something off, or add underlines, so they work on top of
+   every theme. Loaded last. */
+:root[data-pref-card-hover='off'] .media-card:hover,
+:root[data-pref-card-hover='off'] .give-card:hover,
+:root[data-pref-card-hover='off'] .daily:hover {
+  transform: none; border-color: var(--border); background: var(--panel-tint, var(--surface)); box-shadow: var(--shadow-card);
+}
+:root[data-pref-card-glow='off'] .media-card--glow::after { content: none; }
+:root[data-pref-card-text='off'] .media-card__desc { display: none; }
+:root[data-pref-card-badges='off'] .media-card__badge { display: none; }
+:root[data-pref-poster-glow='off'] .ambient-poster::before,
+:root[data-pref-poster-glow='off'] .ambient-poster::after { content: none; }
+:root[data-pref-grain='off'] body::before { content: none; }
+:root[data-pref-underline='on'] main a:not(.btn, .icon-btn, .media-card__link, .catalogue-row, .recent-row, .daily, .settings-link) {
+  text-decoration: underline; text-underline-offset: 3px;
+}
+:root[data-pref-motion='off'] *, :root[data-pref-motion='off'] *::before, :root[data-pref-motion='off'] *::after {
+  animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important; transition-delay: 0s !important;
+}

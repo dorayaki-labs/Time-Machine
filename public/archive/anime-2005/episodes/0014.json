@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 14,
-  "title": {
-    "en": "Episode 14",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-06-03",
@@ -20,8 +16,28 @@
       "id": "anime-2005-0014-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 14",
-        "ja": null
+        "en": "The Debut of the Mood-Changing Orchestra!",
+        "ja": "ムードもりあげ楽団登場!"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0014-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "The Friend Circle",
+        "ja": "友だちの輪"
       },
       "alternateTitles": [],
       "summary": null,

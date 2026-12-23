@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import MetadataSection from './MetadataSection.jsx';
 import { handlerFor } from '@/handlers/index.js';
+import { useRecordWatch } from '@/hooks/useMember.js';
+import { useAppSettings } from '@/hooks/useAppSettings.jsx';
+import useTheatre from '@/hooks/useTheatre.js';
 
 function SourceIcon({ type }) {
   return <Icon name={type === 'direct' ? 'play' : 'film'} size={16} />;
@@ -47,14 +50,14 @@ function SourceOption({ source, index, selected, onSelect, onOpenPlayer }) {
         {externalUrl && !selected ? (
           <span
             className="source-option__open"
-            title="Open in the fullscreen player"
+            title="Play in fullscreen"
             role="button"
             tabIndex={0}
-            aria-label={`Open ${name} in the fullscreen player`}
+            aria-label={`Play ${name} in fullscreen`}
             onClick={(e) => { e.stopPropagation(); onOpenPlayer(index); }}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onOpenPlayer(index); } }}
           >
-            <Icon name="external" size={13} />
+            <Icon name="expand" size={13} />
           </span>
         ) : null}
       </span>
@@ -64,9 +67,9 @@ function SourceOption({ source, index, selected, onSelect, onOpenPlayer }) {
   );
 }
 
-function LinkRow({ source }) {
+function LinkRow({ source, onOpen }) {
   return (
-    <a className="source-item__link" href={source.data} target="_blank" rel="noopener noreferrer nofollow">
+    <a className="source-item__link" href={source.data} target="_blank" rel="noopener noreferrer nofollow" onClick={onOpen}>
       <span className="source-item__provider">External page</span>
       <SourceChips source={source} />
       <Icon name="external" size={15} />
@@ -103,11 +106,14 @@ export function embedUrlOf(source) {
  * quality), and one click fills the stage. The Direct handler plays plain
  * media URLs through video.js; the Embed handler shows a provider iframe
  * as-is. Non-playable entries fall through to plain link rows. Embed
- * sources also offer the fullscreen player page (/play) instead of handing
- * the raw embed URL to a new browser tab.
+ * sources can also grow to fill the window and shrink back (useTheatre).
  */
 export default function SourceList({ sources = [], noun = 'entry', entryId = null }) {
-  const navigate = useNavigate();
+  const theatre = useTheatre();
+  const expandNext = useRef(false);
+  const { settings } = useAppSettings();
+  const remember = useRecordWatch();
+  const recordWatch = (id) => { if (settings.homeRecent) remember(id); };
   const [selected, setSelected] = useState(null);
   const playable = sources.filter((s) => handlerFor(s));
   const links = sources.filter((s) => !handlerFor(s));
@@ -115,9 +121,14 @@ export default function SourceList({ sources = [], noun = 'entry', entryId = nul
   const handler = current ? handlerFor(current) : null;
   const externalUrl = embedUrlOf(current);
 
-  // The fullscreen player page for one playable source, by picker index.
-  const playPath = (index) => `/play?e=${encodeURIComponent(entryId ?? '')}&s=${index}`;
-  const openPlayer = (index) => { if (entryId) navigate(playPath(index)); };
+  // The small button on a source: start it and grow it in one go.
+  const playExpanded = (index) => { recordWatch(entryId); expandNext.current = true; setSelected(index); };
+  useLayoutEffect(() => {
+    if (!expandNext.current || selected === null) return;
+    expandNext.current = false;
+    theatre.open();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
 
   // A different record's sources arrived: nothing should keep playing.
   useEffect(() => { setSelected(null); }, [sources]);
@@ -142,21 +153,28 @@ export default function SourceList({ sources = [], noun = 'entry', entryId = nul
               <p className="source-stage__bar">
                 <SourceIcon type={current.type} />
                 <span>Playing <strong>{current.label ?? handler.label}</strong></span>
-                {externalUrl && entryId ? (
-                  <button type="button" className="source-stage__external"
-                    title="Open this source in the fullscreen player"
-                    onClick={() => openPlayer(selected)}>
-                    <Icon name="external" size={13} /> Fullscreen player
+                {externalUrl ? (
+                  <button type="button" className="source-stage__external" title="Fill the whole window" onClick={theatre.open}>
+                    <Icon name="expand" size={13} /> Fullscreen
                   </button>
                 ) : null}
                 <button type="button" className="source-stage__stop" onClick={() => setSelected(null)}>Stop</button>
               </p>
-              <handler.Player data={current.data} />
+              <div className={`theatre${theatre.expanded ? ' is-expanded' : ''}`} ref={theatre.slotRef}>
+                <div className="theatre__shade" ref={theatre.shadeRef} />
+                <div className="theatre__frame" ref={theatre.frameRef}>
+                  <handler.Player data={current.data} />
+                </div>
+                {theatre.expanded ? (
+                  <button type="button" className="theatre__exit" ref={theatre.exitRef} onClick={theatre.close} aria-label="Leave fullscreen" title="Leave fullscreen (Esc)">
+                    <Icon name="shrink" size={20} />
+                  </button>
+                ) : null}
+              </div>
               {current.type === 'embed' ? (
                 <p className="source-stage__note muted small">
-                  An external player, shown as submitted. Some providers block being embedded —
-                  if the frame stays blank or refuses to load, the fullscreen player can open it
-                  at the provider instead.
+                  An external player, shown as submitted. If the frame stays blank, the provider
+                  blocks being embedded{externalUrl ? <>: <a href={externalUrl} target="_blank" rel="noopener noreferrer nofollow">open it at the provider</a> instead</> : null}.
                 </p>
               ) : null}
             </div>
@@ -179,8 +197,11 @@ export default function SourceList({ sources = [], noun = 'entry', entryId = nul
                   source={s}
                   index={i}
                   selected={selected === i}
-                  onSelect={() => setSelected(selected === i ? null : i)}
-                  onOpenPlayer={openPlayer}
+                  onSelect={() => {
+                    if (selected !== i) recordWatch(entryId);
+                    setSelected(selected === i ? null : i);
+                  }}
+                  onOpenPlayer={playExpanded}
                 />
               ))}
             </div>
@@ -194,7 +215,7 @@ export default function SourceList({ sources = [], noun = 'entry', entryId = nul
       {links.length > 0 ? (
         <ul className="source-list source-list--extra">
           {links.map((s, i) => (
-            <li key={i} className="source-item"><LinkRow source={s} /></li>
+            <li key={i} className="source-item"><LinkRow source={s} onOpen={() => recordWatch(entryId)} /></li>
           ))}
         </ul>
       ) : null}

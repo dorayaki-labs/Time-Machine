@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 33,
-  "title": {
-    "en": "Episode 33",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-08-12",
@@ -20,8 +16,28 @@
       "id": "anime-2005-0033-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 33",
-        "ja": null
+        "en": "The Smoke Monster of the Lamp",
+        "ja": "ランプのけむりオバケ"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0033-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "The New Year's Party in the Wallpaper",
+        "ja": "かべ紙の中で新年会"
       },
       "alternateTitles": [],
       "summary": null,

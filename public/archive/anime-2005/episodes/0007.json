@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 7,
-  "title": {
-    "en": "Episode 7",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-05-06",
@@ -20,8 +16,8 @@
       "id": "anime-2005-0007-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 7",
-        "ja": null
+        "en": "Nobita's Underground Country",
+        "ja": "のび太の地底国"
       },
       "alternateTitles": [],
       "summary": null,

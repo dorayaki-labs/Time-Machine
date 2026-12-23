@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 4,
-  "title": {
-    "en": "Episode 4",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-04-22",
@@ -44,6 +40,26 @@
       "description": null,
       "image": {
         "url": "https://static.wikia.nocookie.net/doraemon/images/a/a5/2005_EP004a_1.png/revision/latest?cb=20230427180458&path-prefix=en",
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0004-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "The Almighty Pass",
+        "ja": "オールマイティーパス"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
         "alt": null
       },
       "screenshots": [],

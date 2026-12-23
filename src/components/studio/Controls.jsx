@@ -101,7 +101,7 @@ export function ToggleControl({ label, value, fallback = true, help, onChange, o
     <ControlRow
       label={label}
       help={help}
-      action={value !== undefined && value !== null ? <ResetButton onReset={onReset} /> : null}
+      action={onReset && value !== undefined && value !== null ? <ResetButton onReset={onReset} /> : null}
     >
       <button
         type="button"

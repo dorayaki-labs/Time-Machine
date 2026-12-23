@@ -27,7 +27,7 @@
       "segmentNumber": 1,
       "title": {
         "en": "The Time Cloth",
-        "ja": null
+        "ja": "タイムふろしき"
       },
       "alternateTitles": [],
       "summary": "Nobita and Doraemon are watching a superhero show when their television suddenly breaks. Nobita's parents are also having trouble with their old camera and washing machine, so Doraemon introduces the Time Cloth, a special gadget that can restore old objects to their original condition or make them older.\n\nExcited by its abilities, Nobita comes up with an idea: collect unwanted old items, restore them with the cloth, and sell them for money.\n\nHowever, Suneo discovers their secret and steals the gadget. Things get even more chaotic when Gian gets involved and starts using it himself. Soon, the Time Cloth ends up changing hands, leading to a frantic chase as Nobita and Doraemon try to get it back",
@@ -37,9 +37,153 @@
         "alt": null
       },
       "screenshots": [],
-      "characters": [],
+      "characters": [
+        "char-doraemon",
+        "char-nobita",
+        "char-tamako",
+        "char-nobisuke",
+        "char-shizuka",
+        "char-suneo",
+        "char-gian"
+      ],
+      "gadgets": [
+        "gadget-time-cloth",
+        "gadget-bamboo-copter"
+      ],
+      "voiceActors": [
+        {
+          "name": {
+            "en": "Wasabi Mizuta",
+            "ja": "水田わさび"
+          },
+          "characterId": "char-doraemon",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Megumi Ōhara",
+            "ja": "大原めぐみ"
+          },
+          "characterId": "char-nobita",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Kotono Mitsuishi",
+            "ja": "三石琴乃"
+          },
+          "characterId": "char-tamako",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Yasunori Matsumoto",
+            "ja": "松本保典"
+          },
+          "characterId": "char-nobisuke",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Yumi Kakazu",
+            "ja": "かかずゆみ"
+          },
+          "characterId": "char-shizuka",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Tomokazu Seki",
+            "ja": "関智一"
+          },
+          "characterId": "char-suneo",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Subaru Kimura",
+            "ja": "木村昴"
+          },
+          "characterId": "char-gian",
+          "language": "ja"
+        }
+      ],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0005-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "The Dandelion Goes Across the Sky",
+        "ja": "タンポポ空を行く"
+      },
+      "alternateTitles": [],
+      "summary": "A dandelion sprouts in the case where Nobita once kept his rhinoceros beetle. He is ready to throw it out, until Doraemon's Fanta Glasses let him see and hear how the flower feels. Nobita starts caring for it, and learns something about growing up when its seeds are ready to leave home.",
+      "description": "Doraemon notices that a dandelion has come up in the old case where Nobita kept a rhinoceros beetle last year. Nobita sees no use for it and wants to throw it away. Doraemon hands him the Fanta Glasses, a gadget that shows the feelings of plants and animals as if they were people. Through them, Nobita sees that the little flower is crying.\n\nStartled, he changes his mind and looks after the dandelion with great care. The two become close, and Nobita spends so much time with his new friend that he starts to pull away from everyone else. The flower's company changes him in good ways too: one evening, Tamako and Doraemon are amazed to find him studying without being told.\n\nIn time the dandelion's seeds are ready, and they fly off into the sky one after another. Only one timid seedling refuses to go. That night, its mother tells it about her own journey: how she set out from a station platform in the mountains, rested on the roof of a train, was comforted by the moon when she felt lonely, and crossed the shining sea before drifting into Nobita's room.\n\nTravelling, she says, is what made her a bigger and more beautiful flower. Her story gives the seedling courage, and it decides to begin its own journey the next day. Watching over them, Nobita learns a lesson of his own about being brave enough to go out into the world.",
+      "image": {
+        "url": "https://static.wikia.nocookie.net/doraemon/images/4/48/Go_to_Dandelion_Sky_2005_Anime.png/revision/latest?cb=20250702212044&path-prefix=en",
+        "alt": "Nobita, wearing the Fanta Glasses and holding a watering can, stands in the garden next to Doraemon"
+      },
+      "screenshots": [],
+      "characters": [
+        "char-nobita",
+        "char-doraemon",
+        "char-tamako",
+        "char-nobisuke",
+        "char-gian",
+        "char-suneo"
+      ],
       "gadgets": [],
-      "voiceActors": [],
+      "voiceActors": [
+        {
+          "name": {
+            "en": "Megumi Ōhara",
+            "ja": "大原めぐみ"
+          },
+          "characterId": "char-nobita",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Wasabi Mizuta",
+            "ja": "水田わさび"
+          },
+          "characterId": "char-doraemon",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Kotono Mitsuishi",
+            "ja": "三石琴乃"
+          },
+          "characterId": "char-tamako",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Yasunori Matsumoto",
+            "ja": "松本保典"
+          },
+          "characterId": "char-nobisuke",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Subaru Kimura",
+            "ja": "木村昴"
+          },
+          "characterId": "char-gian",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Tomokazu Seki",
+            "ja": "関智一"
+          },
+          "characterId": "char-suneo",
+          "language": "ja"
+        }
+      ],
       "durationMinutes": null
     }
   ],

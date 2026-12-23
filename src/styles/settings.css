@@ -8,6 +8,33 @@
 .settings-controls { display: grid; gap: 2px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); padding: var(--s-2) var(--s-4); }
 .settings-section--danger { border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); background: var(--surface); }
 
+/* --- settings screens --- */
+.settings-page { max-width: 860px; padding-block: var(--s-6) var(--s-8); }
+.settings-back { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-5); }
+.settings-back h1 { margin: 0; }
+.customize__back { margin-bottom: var(--s-4); }
+.settings-links { display: grid; gap: var(--s-3); margin-bottom: var(--s-6); }
+.settings-link {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-4); padding: var(--s-4); color: inherit;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); transition: border-color 0.15s, background 0.15s;
+}
+.settings-link:hover { color: inherit; border-color: var(--accent-line); background: var(--surface-2); }
+.settings-link__icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); }
+.settings-link strong { display: block; }
+.settings-link strong + span { color: var(--text-2); font-size: 0.9rem; }
+.settings-link__chev { color: var(--text-3); transition: transform 0.16s var(--ease); }
+.settings-link:hover .settings-link__chev { transform: translateX(3px); color: var(--accent); }
+
+/* Text on the left, switch on the right, one row per setting. */
+.settings-controls .studio-control { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-4); padding-block: var(--s-3); }
+.settings-controls .studio-control:last-child { border-bottom: 0; }
+.settings-controls .studio-control__head, .settings-controls .studio-control__help { grid-column: 1; }
+.settings-controls .studio-control__label { font-size: 0.95rem; }
+.settings-controls .studio-control__help { font-size: 0.84rem; }
+.settings-controls .studio-switch { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+/* Pages that open with a heading and bring no padding of their own. */
+.site-main > .container:not(.settings-page, .customize) > .page-opening:first-child { padding-top: var(--s-6); }
+
 /* --- top bar layout editor --- */
 .nav-editor { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .nav-editor__row {

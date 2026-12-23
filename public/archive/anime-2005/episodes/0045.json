@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 45,
-  "title": {
-    "en": "Episode 45",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-09-23",
@@ -20,8 +16,28 @@
       "id": "anime-2005-0045-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 45",
-        "ja": null
+        "en": "The City of Dreams, Nobita Land",
+        "ja": "ゆめの町、ノビタランド"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0045-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "I'm Gonna Become a Fine Dad!",
+        "ja": "りっぱなパパになるぞ!"
       },
       "alternateTitles": [],
       "summary": null,

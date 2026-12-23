@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 32,
-  "title": {
-    "en": "Episode 32",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-08-05",
@@ -20,8 +16,48 @@
       "id": "anime-2005-0032-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 32",
-        "ja": null
+        "en": "Romance in the Snowy Mountain",
+        "ja": "雪山のロマンス"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0032-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "The Big R/C Naval Battle",
+        "ja": "ラジコン大海戦"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0032-03",
+      "segmentNumber": 3,
+      "title": {
+        "en": "Eight Days in Ryugu Castle",
+        "ja": "竜宮城の八日間"
       },
       "alternateTitles": [],
       "summary": null,

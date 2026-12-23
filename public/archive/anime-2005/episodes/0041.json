@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 41,
-  "title": {
-    "en": "Episode 41",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-09-09",
@@ -20,8 +16,8 @@
       "id": "anime-2005-0041-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 41",
-        "ja": null
+        "en": "Giant Monster of the Uninhabited Island",
+        "ja": "無人島の大怪物"
       },
       "alternateTitles": [],
       "summary": null,

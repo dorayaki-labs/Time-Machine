@@ -20,6 +20,8 @@ import './styles/community.css';
 import './styles/studio.css';
 import './styles/responsive.css';
 import './styles/backend.css';
+import './styles/preferences.css';
+import './styles/mobile.css';
 import App from './App.jsx';
 import { ThemeProvider, applySavedThemeToDocument } from '@/hooks/useTheme.jsx';
 import { AppSettingsProvider } from '@/hooks/useAppSettings.jsx';

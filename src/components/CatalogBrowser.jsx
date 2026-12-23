@@ -7,6 +7,7 @@ import EmptyState from './EmptyState.jsx';
 import EpisodeCard from './EpisodeCard.jsx';
 import MovieCard from './MovieCard.jsx';
 import PageContainer from './PageContainer.jsx';
+import ViewSwitch from './ViewSwitch.jsx';
 import { getSeries, getCharacter, getCategories, languageName, PRESERVATION_STATUSES } from '@/lib/catalog.js';
 import { getSeriesStats } from '@/lib/statistics.js';
 import { filterEntries, sortEntries, paginate, availableYears, availableLanguages, EPISODE_SORTS, MOVIE_SORTS } from '@/lib/filters.js';
@@ -87,9 +88,12 @@ export default function CatalogBrowser({ seriesId, before = null }) {
 
       <FilterPanel fields={fields} values={values} onChange={update} onReset={() => reset()} />
 
-      <p className="results-count" aria-live="polite">
-        {page.total ? <>Showing {first}–{first + page.items.length - 1} of {page.total} {noun}</> : `No ${noun} match`}
-      </p>
+      <div className="results-bar">
+        <p className="results-count" aria-live="polite">
+          {page.total ? <>Showing {first}–{first + page.items.length - 1} of {page.total} {noun}</> : `No ${noun} match`}
+        </p>
+        {page.total ? <ViewSwitch /> : null}
+      </div>
 
       {page.total === 0 ? (
         <EmptyState

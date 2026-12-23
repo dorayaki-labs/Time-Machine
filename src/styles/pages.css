@@ -8,6 +8,7 @@
 @keyframes hero-in { from { opacity: 0; transform: translatey(20px) scale(0.97); } to { opacity: 1; transform: none; } }
 
 .home-section { padding-block: var(--s-6); }
+.home-catalogues { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 .explore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
 .explore-block__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); margin-bottom: var(--s-3); }
 
@@ -175,6 +176,24 @@
 .source-stage__player, .source-stage__embed { width: 100%; border-radius: var(--r-md); overflow: hidden; background: #000; }
 .source-stage__embed { aspect-ratio: 16 / 9; }
 .source-stage__embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* The player's place in the page. Expanded, the same player becomes fixed and
+   window-sized while this box keeps its spot open. */
+.theatre { position: relative; }
+.theatre.is-expanded { aspect-ratio: 16 / 9; }
+.theatre__shade { display: none; }
+.theatre.is-expanded .theatre__shade { display: block; position: fixed; inset: 0; z-index: 94; background: #000; }
+.theatre.is-expanded .theatre__frame { position: fixed; inset: 0; z-index: 95; background: #000; transform-origin: center; }
+.theatre.is-expanded .source-stage__embed { height: 100%; aspect-ratio: auto; border-radius: 0; }
+.theatre__exit {
+  position: fixed; z-index: 96; top: calc(14px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left));
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer; color: #fff;
+  background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: var(--r-sm);
+  animation: fade-in 0.2s 0.22s var(--ease) backwards; transition: background 0.15s, opacity 0.12s;
+}
+.theatre__exit:hover { background: rgba(0, 0, 0, 0.85); }
+.theatre__exit.is-leaving { opacity: 0; }
+/* The story switcher floats above everything else on the page: not above this. */
+body:has(.theatre.is-expanded) .segment-dock { opacity: 0; visibility: hidden; }
 .source-stage__bar {
   display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2);
   font-size: 0.82rem; color: var(--text-2);
@@ -409,19 +428,32 @@
 /* The whole stage sits centred: the carousel block is capped and centred in
    the column, so the frame, its arrows and the filmstrip all move together;
    the strip centres its thumbs when they fit (and scrolls when they do not). */
-.carousel { position: relative; margin-top: var(--s-3); max-width: min(100%, 900px); margin-inline: auto; }
-.carousel__frame {
-  flex: 1; position: relative; overflow: hidden; padding: 0;
-  border: 1px solid var(--border); border-radius: var(--r-lg);
-  background: var(--surface-2); cursor: zoom-in; min-height: 220px;
+.carousel { position: relative; width: 100%; margin-top: var(--s-3); max-width: min(100%, 900px); margin-inline: auto; }
+/* The slides stand side by side on one track and only the track moves, so the
+   strip always travels as one piece. The stage reaches past its column
+   (--bleed) to give the neighbours a long, soft fade. */
+.carousel__stage {
+  --slide: 66%; --gap: 14px; --bleed: 24px;
+  position: relative; width: calc(100% + 2 * var(--bleed)); margin-inline: calc(var(--bleed) * -1);
+  aspect-ratio: 2.694; /* makes a slide of that width 16:9 */
+  overflow: hidden; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 5%, rgba(0, 0, 0, 0.45) 12%, #000 22%, #000 78%, rgba(0, 0, 0, 0.45) 88%, rgba(0, 0, 0, 0.12) 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 5%, rgba(0, 0, 0, 0.45) 12%, #000 22%, #000 78%, rgba(0, 0, 0, 0.45) 88%, rgba(0, 0, 0, 0.12) 95%, transparent);
 }
-.carousel__frame img {
-  width: 100%; height: 100%; max-height: 480px; object-fit: contain; display: block;
+.carousel__track {
+  position: absolute; inset: 0 auto 0 calc((100% - var(--slide)) / 2); width: var(--slide);
+  transform: translateX(calc(var(--position) * (-100% - var(--gap)))); transition: transform 0.42s var(--ease);
 }
-.carousel { position: relative; }
-.carousel__frame img { transition: opacity 0.2s var(--ease); }
+.carousel__slide {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--place) * (100% + var(--gap))); width: 100%; padding: 0; overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface-2); cursor: pointer;
+}
+.carousel__slide.is-active { cursor: zoom-in; }
+.carousel__slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.carousel__stage--single { --slide: 100%; --bleed: 0px; aspect-ratio: 16 / 9; -webkit-mask-image: none; mask-image: none; }
+:root[data-motion='none'] .carousel__track { transition: none; }
 .carousel__nav {
-  position: absolute; top: 50%; transform: translatey(-50%); z-index: 2;
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 2; /* not transform: the hover lift uses that */
   background: var(--surface); border: 1px solid var(--border-strong);
 }
 .carousel__nav--prev { left: var(--s-2); }
@@ -493,59 +525,32 @@
    and the stripped-down segment menu (?menu=segment).
    ------------------------------------------------------------------------- */
 
-/* The unified segment switcher: one sliding pill ("thumb") under the labels.
-   The thumb moves with a single transform, so switching feels instantaneous
-   without animating layout. Each tab shows the segment's real name (the
-   number sits above it as the eyebrow); long names wrap to at most two
-   lines, centred, instead of trailing off in an ellipsis. Compact height:
-   tight paddings, no extra leading. */
-.segment-nav {
-  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  padding: 4px 0; border-block: 1px solid var(--border);
+/* The story switcher: a small pill floating at the bottom of the window. */
+.segment-dock {
+  position: fixed; z-index: 55; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; gap: 2px; max-width: calc(100vw - 24px); padding: 4px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; box-shadow: var(--shadow-soft);
+  animation: dock-in 0.3s var(--ease) backwards; transition: transform 0.26s var(--ease), opacity 0.2s, visibility 0s;
 }
-.segment-nav__thumb {
-  position: absolute; top: 6px; bottom: 2px; left: 0;
-  border-radius: var(--r-sm);
-  background: var(--accent-soft); border: 1px solid var(--accent-line);
-  transition: transform 0.26s var(--ease);
-  pointer-events: none;
+@keyframes dock-in { from { opacity: 0; transform: translate(-50%, 24px); } }
+.segment-dock.is-away { opacity: 0; visibility: hidden; transform: translate(-50%, 24px); transition: transform 0.26s var(--ease), opacity 0.2s, visibility 0s 0.26s; }
+.segment-dock__end { display: block; height: 1px; }
+.segment-dock__thumb { position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 999px; background: var(--accent); pointer-events: none; }
+.segment-dock__thumb.is-ready { transition: transform 0.22s cubic-bezier(0.45, 0.05, 0.2, 1), width 0.22s cubic-bezier(0.45, 0.05, 0.2, 1); }
+.segment-dock.is-measuring, .segment-dock.is-measuring * { visibility: hidden; animation: none; transition: none; }
+.segment-dock__tab {
+  position: relative; display: flex; align-items: center; min-width: 0; height: 36px; padding: 0 12px 0 4px; cursor: pointer;
+  background: none; border: 0; border-radius: 999px; color: var(--text-2); font-size: 0.86rem; font-weight: 500;
+  transition: background 0.2s, color 0.2s, padding 0.22s cubic-bezier(0.45, 0.05, 0.2, 1);
 }
-.segment-nav__tab {
-  position: relative; z-index: 1; appearance: none; background: none; border: 0;
-  cursor: pointer; font: inherit;
-  display: grid; gap: 1px; justify-items: center; align-content: center;
-  text-align: center; min-width: 0;
-  padding: 5px 8px; color: var(--text-2);
-  transition: color 0.18s;
-}
-.segment-nav__tab:hover { color: var(--text); }
-.segment-nav__tab.is-active { color: var(--accent); }
-.segment-nav__num {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase;
-  letter-spacing: 0.08em; color: var(--text-3);
-}
-.segment-nav__num .icon { color: currentColor; opacity: 0.7; }
-.segment-nav__tab.is-active .segment-nav__num { color: var(--accent); }
-.segment-nav__name {
-  max-width: 100%;
-  font-size: 0.98rem; font-weight: 600; line-height: 1.3;
-  /* Wrap to two lines at most; the full name stays on the tab's title. */
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; overflow-wrap: anywhere;
-}
-.segment-nav__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
-@media (prefers-reduced-motion: reduce) {
-  .segment-nav__thumb { transition: none; }
-}
-@media (max-width: 600px) {
-  /* On a phone the tabs stack as a list; centred, matching the desktop
-     control. */
-  .segment-nav { grid-auto-flow: row; }
-  .segment-nav__thumb { display: none; }
-  .segment-nav__tab { padding: 7px 10px; }
-}
-.segment-heading { display: grid; gap: var(--s-1); border-top: 1px solid var(--border); padding-top: var(--s-4); }
+.segment-dock__tab:hover { color: var(--text); background: var(--surface-2); }
+/* The colour behind it is the sliding thumb. */
+.segment-dock__tab.is-active { color: var(--on-accent); background: none; }
+.segment-dock__num { display: grid; place-items: center; flex: none; width: 28px; height: 28px; font-weight: 700; }
+.segment-dock__name { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: max-width 0.22s cubic-bezier(0.45, 0.05, 0.2, 1), opacity 0.2s; }
+.segment-dock__tab:focus-visible { border-radius: 999px; }
+:root[data-motion='none'] .segment-dock, :root[data-motion='none'] .segment-dock * { animation: none; transition: none; }
+.segment-heading { scroll-margin-top: 90px; display: grid; gap: var(--s-1); border-top: 1px solid var(--border); padding-top: var(--s-4); }
 .segment-heading h2 { margin: 0; font-size: 1.3rem; }
 
 /* The record block leads the page: artwork beside the information table.
@@ -605,6 +610,27 @@ h2.ev-section-title {
 .collapsible__content { overflow: hidden; min-height: 0; }
 .collapsible__content .prose { margin-top: var(--s-2); margin-bottom: 0; }
 .collapsible__content .muted { margin-top: var(--s-2); margin-bottom: 0; }
+
+/* Summary and full synopsis: no box. The synopsis shows its first lines fading
+   out until it is opened. */
+.synopsis h2 { margin: 0; font-size: 1.15rem; }
+.synopsis__row {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 0; text-align: left;
+  font: inherit; letter-spacing: inherit; color: var(--text); background: none; border: 0;
+}
+button.synopsis__row { cursor: pointer; }
+.synopsis__row .icon { flex: none; color: var(--accent); }
+.synopsis__row .synopsis__arrow { margin-left: auto; color: var(--text-3); transition: transform 0.24s var(--ease), color 0.15s; }
+.synopsis__row:hover .synopsis__arrow { color: var(--accent); transform: translateY(3px); }
+.synopsis.is-open .synopsis__arrow { transform: rotate(180deg); }
+.synopsis.is-open .synopsis__row:hover .synopsis__arrow { transform: translateY(-3px) rotate(180deg); }
+.synopsis__clip { --preview: 6.4; /* four lines, in em */ overflow: hidden; }
+.synopsis__clip .prose { max-width: none; margin: 0; }
+.synopsis.is-long:not(.is-open) .synopsis__clip {
+  max-height: calc(var(--preview) * 1em);
+  -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent);
+}
+:root[data-motion='none'] .synopsis__arrow { transition: none; }
 
 .prose--secondary { color: var(--text-2); margin-top: var(--s-3); }
 

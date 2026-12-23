@@ -66,32 +66,37 @@ html { overscroll-behavior-y: none; }
   border-radius: 5px; padding: 0 5px; color: var(--text-3);
 }
 
-/* ---------- mobile navigation sheet ----------
-   A slide-down panel that sticks under the header and scrolls on its own —
-   the button is always inside the viewport because the sheet never pushes
-   layout (absolute, not in-flow). */
-.mobile-nav {
-  position: absolute; left: 0; right: 0; top: 100%;
-  display: none; border-bottom: 1px solid var(--border); background: var(--bg);
-  box-shadow: var(--shadow-soft);
-  max-height: calc(100vh - 68px); overflow-y: auto;
-  overscroll-behavior: contain;
+/* ---------- menu drawer ----------
+   Slides in from the left over a dimmed page. It stays mounted so closing is
+   animated too; `visibility` keeps it out of the way while it is shut. */
+.drawer { position: fixed; inset: 0; z-index: 88; visibility: hidden; transition: visibility 0s linear 0.26s; }
+.drawer.is-open { visibility: visible; transition: visibility 0s; }
+.drawer__scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity 0.26s var(--ease); }
+.drawer.is-open .drawer__scrim { opacity: 1; }
+.drawer__panel {
+  position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; width: min(320px, 84vw);
+  background: var(--bg); border-right: 1px solid var(--border-strong); box-shadow: var(--shadow-soft);
+  transform: translateX(-102%); transition: transform 0.26s var(--ease);
 }
-.mobile-nav.is-open { display: block; animation: sheet-in 0.24s var(--ease); }
-@keyframes sheet-in {
-  from { opacity: 0; transform: translatey(-8px); }
-  to { opacity: 1; transform: none; }
+.drawer.is-open .drawer__panel { transform: none; }
+.drawer__head {
+  display: flex; align-items: center; justify-content: space-between; flex: none;
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4); border-bottom: 1px solid var(--border);
 }
-.mobile-nav__link {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  min-height: 48px; /* a comfortable touch target, not a desktop row */
-  padding: var(--s-2) var(--s-5); color: var(--text-2);
-  border-bottom: 1px solid var(--border); font-weight: 500;
-  transition: background 0.15s, color 0.15s;
+.drawer__head img { height: 30px; width: auto; }
+.drawer__list { flex: 1; min-height: 0; padding: var(--s-2); overflow-y: auto; overscroll-behavior: contain; }
+.drawer__link {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 46px;
+  padding: 0 var(--s-3); border-radius: var(--r-sm); color: var(--text); font-weight: 500; transition: background 0.15s, color 0.15s;
 }
-.mobile-nav__link:hover, .mobile-nav__link.is-active { color: var(--accent); background: var(--accent-soft); }
-.mobile-nav__soon { font-size: 0.62rem; }
-.mobile-nav__foot { display: flex; justify-content: flex-end; padding: var(--s-3) var(--s-5); }
+.drawer__link > span:first-child { display: inline-flex; align-items: center; gap: 10px; }
+.drawer__link:hover { color: var(--text); background: var(--surface-2); }
+.drawer__link.is-active { color: var(--accent); background: var(--accent-soft); }
+.drawer__foot {
+  display: grid; gap: var(--s-2); flex: none; border-top: 1px solid var(--border);
+  padding: var(--s-2) var(--s-2) calc(var(--s-3) + env(safe-area-inset-bottom));
+}
+.drawer__foot .btn { justify-content: center; min-height: 46px; }
 .menu-btn { display: none; }
 
 /* ---------- search overlay ---------- */

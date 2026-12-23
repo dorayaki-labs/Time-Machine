@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 23,
-  "title": {
-    "en": "Episode 23",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-07-01",
@@ -20,8 +16,28 @@
       "id": "anime-2005-0023-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 23",
-        "ja": null
+        "en": "Ah, Love, Love, Love!",
+        "ja": "ああ、好き、好き、好き!"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0023-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "Operation: Sleeping Dekisugi",
+        "ja": "出木杉グッスリ作戦"
       },
       "alternateTitles": [],
       "summary": null,

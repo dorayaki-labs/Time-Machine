@@ -8,11 +8,14 @@
 :root[data-theme='ocean'] .media,
 :root[data-theme='forest'] .media,
 :root[data-theme='amethyst'] .media { background: hsl(var(--hue) 18% 16%); }
-/* Gadgets keep one fixed slate background instead of a random per-record
-   hue; #212530 reads as neutral in both themes, and the corner label gets a
-   lighter colour for contrast on it. */
-.media--gadget, :root[data-theme='dark'] .media--gadget { background: #212530; }
-.media--gadget .media__label { color: #8b93a7; }
+/* Gadget pictures are see-through, so they sit on the card's own colour, a
+   touch brighter. On the dark theme that is exactly #212530. The selector has to
+   outweigh the per-record hues above. */
+:root .media.media--gadget {
+  background: var(--surface-2);
+  background: rgb(from var(--surface) calc(r + 5) calc(g + 3) calc(b + 3));
+}
+.media--gadget .media__label { color: var(--text-3); }
 .media--episode { --ratio: 16 / 9; }
 .media--movie { --ratio: 2 / 3; }
 .media--character, .media--gadget { --ratio: 1 / 1; }
@@ -132,6 +135,28 @@
 .catalogue-row__arrow { color: var(--text-3); transition: color 0.16s, transform 0.16s var(--ease); align-self: center; }
 
 .recent-list { display: grid; gap: 8px; }
+/* Same open/close technique as the filter panel: 0fr to 1fr animates both ways. */
+.recent-feed__more {
+  display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0;
+  transition: grid-template-rows 0.24s var(--ease), opacity 0.16s var(--ease), visibility 0s linear 0.24s;
+}
+.recent-feed.is-open .recent-feed__more {
+  grid-template-rows: 1fr; visibility: visible; opacity: 1;
+  transition: grid-template-rows 0.24s var(--ease), opacity 0.24s var(--ease), visibility 0s;
+}
+.recent-feed__more > .recent-list { min-height: 0; overflow: hidden; }
+.recent-feed__more > .recent-list > :first-child { margin-top: 8px; }
+.recent-feed__toggle {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: var(--s-1) auto 0; padding: 0;
+  background: none; border: 0; cursor: pointer; color: var(--text-3); transition: color 0.15s;
+}
+.recent-feed__toggle:hover { color: var(--accent); }
+.recent-feed__toggle svg { transition: transform 0.24s var(--ease); }
+.recent-feed__toggle:hover svg { transform: translatey(3px); }
+.recent-feed.is-open .recent-feed__toggle svg { transform: rotate(180deg); }
+.recent-feed.is-open .recent-feed__toggle:hover svg { transform: translatey(-3px) rotate(180deg); }
+:root[data-motion='none'] .recent-feed__more,
+:root[data-motion='none'] .recent-feed__toggle svg { transition: none; }
 .recent-row {
   display: grid; grid-template-columns: 44px 64px 1fr auto auto; gap: var(--s-4); align-items: baseline;
   padding: 10px var(--s-4); border: 1px solid var(--border); border-radius: var(--r-sm);

@@ -1,4 +1,4 @@
-import { createElement as h } from 'react';
+import { createElement as h, memo } from 'react';
 
 /**
  * Embed handler: shows an embed exactly as the provider serves it — no player
@@ -9,7 +9,7 @@ import { createElement as h } from 'react';
  * Written with createElement rather than JSX so the file can stay .js — the
  * bundler only parses JSX in .jsx files here.
  */
-export default function EmbedPlayer({ data }) {
+function EmbedPlayer({ data }) {
   if (data.trim().startsWith('<')) {
     return h('div', {
       className: 'source-stage__embed',
@@ -25,6 +25,10 @@ export default function EmbedPlayer({ data }) {
       referrerPolicy: 'strict-origin-when-cross-origin',
     }));
 }
+
+// Memoised: rendering provider HTML again would replace the iframe and restart
+// whatever is playing.
+export default memo(EmbedPlayer);
 
 export const meta = {
   id: 'embed',

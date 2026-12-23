@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import MobileNavigation from './MobileNavigation.jsx';
@@ -13,6 +13,11 @@ import { LOGO } from '@/config.js';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuBtnRef = useRef(null);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    menuBtnRef.current?.focus({ preventScroll: true });
+  }, []);
   const { openSearch } = useSearchOverlay();
   const { settings } = useAppSettings();
   const location = useLocation();
@@ -37,6 +42,9 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="site-header__panel">
+        <button type="button" className="icon-btn menu-btn" ref={menuBtnRef} onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} aria-controls="mobile-nav">
+          <Icon name="menu" size={22} />
+        </button>
         <Link to="/" className="brand" aria-label="Time Machine — home">
           <img className="brand__img" src={LOGO} alt="Time Machine" width="170" height="46" />
         </Link>
@@ -76,12 +84,9 @@ export default function Header() {
               <kbd className="search-btn__kbd" aria-hidden="true">/</kbd>
             </button>
           ) : null}
-          <button type="button" className="icon-btn menu-btn" onClick={() => setMenuOpen((o) => !o)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-nav">
-            <Icon name={menuOpen ? 'close' : 'menu'} size={22} />
-          </button>
         </div>
       </div>
-      <MobileNavigation open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+      <MobileNavigation open={menuOpen} onClose={closeMenu} />
     </header>
   );
 }

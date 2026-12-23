@@ -4,10 +4,6 @@
   "type": "episode",
   "seriesId": "anime-2005",
   "number": 50,
-  "title": {
-    "en": "Episode 50",
-    "ja": null
-  },
   "originalLanguage": "ja",
   "release": {
     "date": "2005-11-04",
@@ -20,8 +16,28 @@
       "id": "anime-2005-0050-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 50",
-        "ja": null
+        "en": "Don't Cry, Jaiko",
+        "ja": "泣くなジャイ子よ"
+      },
+      "alternateTitles": [],
+      "summary": null,
+      "description": null,
+      "image": {
+        "url": null,
+        "alt": null
+      },
+      "screenshots": [],
+      "characters": [],
+      "gadgets": [],
+      "voiceActors": [],
+      "durationMinutes": null
+    },
+    {
+      "id": "anime-2005-0050-02",
+      "segmentNumber": 2,
+      "title": {
+        "en": "Jaiko's New Comic",
+        "ja": "ジャイ子の新作マンガ"
       },
       "alternateTitles": [],
       "summary": null,

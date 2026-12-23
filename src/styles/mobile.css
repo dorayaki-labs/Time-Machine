@@ -1,0 +1,150 @@
+/* Phones and small tablets. Loaded last, so it can settle every page in one
+   place; the desktop layout is not touched from here. */
+
+/* The menu button leads the bar. */
+.menu-btn { flex: none; }
+
+/* One or two cards per row: only phones have the choice. */
+.view-switch { display: none; }
+.section-head--switch { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.section-head--switch h2 { margin-bottom: 0; }
+
+@media (max-width: 860px) {
+  /* `1fr` alone lets wide pictures push a column past the screen. */
+  .detail-columns, .detail-columns--after-film, .detail-columns--record { grid-template-columns: minmax(0, 1fr); }
+  .detail-columns__media .media { max-width: none; }
+  .detail-columns--record .detail-columns__media { display: block; }
+  .detail > *, .detail-columns > * { min-width: 0; }
+  /* The glow around a picture may not make the page scroll sideways. */
+  .site-main { overflow-x: clip; }
+}
+
+@media (max-width: 600px) {
+  .site-header__panel { width: 100%; padding-inline: 10px; }
+  .brand { min-width: 0; flex-shrink: 1; }
+  .brand__img { width: auto; height: 38px; max-width: 100%; object-fit: contain; object-position: left center; }
+  .page-opening__lead, .page-head__lead, .catalog-header__desc { font-size: 0.95rem; }
+  h1 { font-size: 1.65rem; }
+  /* Below 16px, phones zoom the page in when a field is tapped. */
+  input, select, textarea, .field input, .field select, .field textarea, .searchbar input { font-size: 16px; }
+
+  /* The bar has room for one of the two: settings. Discord is in the menu. */
+  .header-actions .settings-btn { display: inline-flex; }
+  .header-actions .discord-btn { display: none; }
+
+  /* ---------- cards ---------- */
+  .view-switch { display: flex; flex: none; margin-left: auto; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
+  .view-switch button {
+    display: grid; place-items: center; width: 40px; height: 34px; padding: 0; cursor: pointer; color: var(--text-3);
+    background: none; border: 0; border-radius: calc(var(--r-sm) - 3px); transition: color 0.15s, background 0.15s;
+  }
+  .view-switch button.is-active { background: var(--accent); color: var(--on-accent); }
+  .results-bar { display: flex; align-items: center; gap: var(--s-3); margin-block: var(--s-3); }
+  .results-bar .results-count { margin: 0; }
+
+  .grid--episodes, .grid--movies { grid-template-columns: minmax(0, 1fr); }
+  .grid--people, .grid--compact, .grid--compact-movies,
+  :root[data-pref-two-cards='on'] :is(.grid--episodes, .grid--movies) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+
+  /* Small cards, wherever two share a row. */
+  :is(.grid--people, .grid--compact, .grid--compact-movies, .home-catalogues, .member-meet, :root[data-pref-two-cards='on'] :is(.grid--episodes, .grid--movies)) {
+    .media-card__body { padding: 10px 12px 12px; gap: 4px; align-content: start; }
+    .media-card__title { font-size: 0.9rem; }
+    .media-card__subtitle, .media-card__meta { font-size: 0.74rem; }
+    .media-card__desc { font-size: 0.8rem; -webkit-line-clamp: 2; }
+    .media-card__badge { top: 7px; right: 7px; }
+    .media-card__badge--left { left: 7px; right: auto; }
+    .media-card__badge .chip { padding: 1px 7px; font-size: 0.66rem; }
+    .media__label { left: 8px; bottom: 7px; font-size: 0.66rem; }
+  }
+
+  /* Catalogues read as a list: picture on the left, text beside it. */
+  .home-catalogues { gap: var(--s-3); }
+  .home-catalogues .media-card__link { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; }
+  .home-catalogues .media-card__art, .home-catalogues .media { height: 100%; }
+  .home-catalogues .media { min-height: 104px; aspect-ratio: auto; }
+  /* Out of the flow, so a tall poster cannot stretch its row. */
+  .home-catalogues .media__img { position: absolute; inset: 0; }
+  .home-catalogues .media-card .media-card__title { font-size: 1rem; }
+
+  /* ---------- home ---------- */
+  .hero { padding: var(--s-5) 0 var(--s-4); }
+  .hero__art img { width: min(170px, 44vw); }
+  .hero .btn-row .btn { flex: 1; justify-content: center; white-space: nowrap; padding-inline: 12px; }
+  .home-section { padding-block: var(--s-5); }
+  .member-home { gap: var(--s-6); padding-top: var(--s-5); }
+  .welcome { gap: var(--s-3); margin-bottom: calc(var(--s-3) * -1); }
+  .welcome__stats { width: 100%; justify-content: space-around; }
+  /* Today's pick: the picture spans the card, everything else sits below it. */
+  .daily, .daily--movie { grid-template-columns: minmax(0, 1fr); }
+  .daily .media { min-height: 0; }
+  .daily--movie .media { aspect-ratio: 4 / 5; }
+  .daily h3 { font-size: 1.4rem; }
+  h2.daily__label--above { margin-bottom: var(--s-3); }
+  p.daily__label--inside { display: none; }
+  .daily__open { width: 100%; justify-content: center; min-height: 46px; }
+  .daily__summary { font-size: 0.92rem; -webkit-line-clamp: 3; }
+  .help-list li { gap: var(--s-3); padding: var(--s-3); }
+
+  /* ---------- episode and movie lists ---------- */
+  .catalog { padding-top: var(--s-4); }
+  .catalog-header { padding-top: 0; }
+  .catalog-header .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  .stat-row dt { font-size: 0.68rem; }
+  .catalog-controls { flex-direction: column; align-items: stretch; }
+  .catalog-controls .searchbar { flex: none; }
+  .pagination { gap: 4px; }
+  .pagination__btn { min-width: 40px; height: 42px; }
+
+  /* ---------- episode, movie, character and gadget pages ---------- */
+  .detail { gap: var(--s-5); padding-top: var(--s-4); }
+  .facts > div { grid-template-columns: 8.4rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline; }
+  .facts dd { overflow-wrap: anywhere; }
+  .film-record, .profile { padding: var(--s-4); }
+  .film-record__poster, .profile__portrait { width: min(200px, 60%); max-width: none; margin-inline: auto; }
+  .detail-section--boxed { padding: var(--s-4); }
+  .entry-actions .btn { flex: 1; justify-content: center; min-height: 42px; }
+  .data-table th, .data-table td { padding: var(--s-2); }
+
+  /* Swiping, tapping a neighbour and the small pictures replace the arrows,
+     which would cover the neighbours here. */
+  .carousel__stage:not(.carousel__stage--single) { --slide: 72%; --gap: 10px; --bleed: 16px; aspect-ratio: 2.469; }
+  .carousel__nav { display: none; }
+
+  /* Only the current story has room for its name. */
+  .segment-dock__tab { height: 42px; }
+  .segment-dock__tab:not(.is-active) { padding-inline: 7px; }
+  .segment-dock__tab:not(.is-active) .segment-dock__name { max-width: 0; opacity: 0; }
+  .segment-dock__name { max-width: 56vw; }
+
+  /* ---------- statistics ---------- */
+  .stats-progress { padding: var(--s-4); }
+  .stats-progress__facts { grid-template-columns: 1fr 1fr; }
+  .stats-progress__facts dt { font-size: 0.64rem; }
+  .donut__legend { grid-template-columns: 1fr; }
+
+  /* ---------- top bar settings ---------- */
+  .nav-editor__row { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-rows: auto; gap: var(--s-2); padding: 6px 8px 6px 12px; }
+  .nav-editor__path { display: none; }
+  .nav-editor__label { flex-wrap: wrap; gap: 2px 8px; }
+  .nav-editor__scope { font-size: 0.62rem; }
+  .nav-editor__actions { grid-column: auto; justify-self: end; }
+  .nav-editor__actions .icon-btn, .nav-editor__actions .btn { width: 40px; height: 40px; }
+  /* Only the eye fits; the word stays for screen readers. */
+  .nav-editor__actions .btn { justify-content: center; gap: 0; padding: 0; font-size: 0; }
+  .settings-link { padding: var(--s-3); gap: var(--s-3); }
+
+  /* ---------- contribute ---------- */
+  .contribute { padding-top: var(--s-5); }
+  .give-how { margin-block: var(--s-7); }
+  .give-how li { padding-bottom: var(--s-5); }
+  .modal-overlay:has(.give-dialog) { padding: 0; justify-content: flex-end; }
+  .modal.give-dialog { width: 100%; height: 100%; max-height: 100%; border: 0; border-radius: 0; }
+  .give-stage { min-height: 400px; }
+  .give-dialog__form .btn-row .btn { flex: 1; justify-content: center; min-height: 46px; }
+}
+
+/* Very narrow phones: one card per row reads better than two slivers. */
+@media (max-width: 330px) {
+  .grid--people { grid-template-columns: minmax(0, 1fr); }
+}

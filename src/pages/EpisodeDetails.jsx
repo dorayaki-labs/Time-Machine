@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
 import LoadingState from '@/components/LoadingState.jsx';
 import StatusIndicator from '@/components/StatusIndicator.jsx';
@@ -11,11 +11,14 @@ import MetadataSection, { FactList } from '@/components/MetadataSection.jsx';
 import EntryActions from '@/components/EntryActions.jsx';
 import PageContributions from '@/components/PageContributions.jsx';
 import EntryAttribution from '@/components/EntryAttribution.jsx';
+import Icon from '@/components/Icon.jsx';
 import SegmentNav from '@/components/SegmentNav.jsx';
+import Synopsis from '@/components/Synopsis.jsx';
 import { CharactersSection, GadgetsSection, VoiceActorsSection, Completeness, PrevNext } from '@/components/EntrySections.jsx';
 import NotFound from './NotFound.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
 import useAsync from '@/hooks/useAsync.js';
+import useKeepPlace from '@/hooks/useKeepPlace.js';
 import { getEntry, loadRecord, getNeighbors, displayTitle, secondaryTitle, segmentTitle, SERIES, languageName, preservationLabel } from '@/lib/catalog.js';
 import { formatRelease } from '@/lib/dates.js';
 import { metadataChecklist } from '@/lib/statistics.js';
@@ -24,9 +27,8 @@ const pad = (n) => String(n).padStart(3, '0');
 
 /**
  * The episode page. The record leads: artwork and episode information come
- * first, editing and contribution controls sit after the content. SegmentNav
- * under the heading is the single segment switcher — each tab carries its
- * segment's own name. Summary and full synopsis each sit in their own boxed
+ * first, editing and contribution controls sit after the content. SegmentNav,
+ * a pill floating at the bottom of the window, is the single segment switcher. Summary and full synopsis each sit in their own boxed
  * panel.
  */
 export default function EpisodeDetails({ seriesId }) {
@@ -46,11 +48,16 @@ export default function EpisodeDetails({ seriesId }) {
   const current = Math.max(0, selected - 1);
   const segment = segments[current] ?? null;
 
+  const { state } = useLocation();
+  const notePlace = useKeepPlace('.detail > .detail-section, .detail-columns .detail-section', selected);
   const selectSegment = (n) => {
+    if (n === current) return;
+    notePlace();
     setSelected(n + 1);
     const next = new URLSearchParams(params);
     if (n > 0) next.set('segment', String(n + 1)); else next.delete('segment');
-    setParams(next, { replace: true });
+    // Keep the history state: losing it would scroll the page to the top.
+    setParams(next, { replace: true, state });
   };
 
   // Arriving from a segment search result scrolls the segment area into view.
@@ -96,18 +103,6 @@ export default function EpisodeDetails({ seriesId }) {
         </div>
       </header>
 
-      {multi ? (
-        // One tab per segment, labelled by the segment's own name (the
-        // "Segment N" eyebrow sits above it). The tabs are the single
-        // segment switcher on the page.
-        <SegmentNav
-          segments={segments}
-          names={segments.map((_s, i) => segmentTitle(entry, i))}
-          current={current}
-          onSelect={selectSegment}
-        />
-      ) : null}
-
       {/* The record first: artwork + information. The artwork frame
           stretches to the info column's height (fill mode) — no dead space
           under the image. */}
@@ -137,7 +132,7 @@ export default function EpisodeDetails({ seriesId }) {
       </div>
 
       {multi && segment ? (
-        <header className="segment-heading">
+        <header className="segment-heading" id="segment-content">
           <p className="eyebrow">Segment {segment.segmentNumber ?? current + 1}</p>
           <h2>{segmentTitle(entry, current)}</h2>
           {segment.durationMinutes ? <p className="muted small mono">{segment.durationMinutes} min</p> : null}
@@ -146,24 +141,33 @@ export default function EpisodeDetails({ seriesId }) {
 
       <Gallery screenshots={display.screenshots ?? []} title={segmentTitle(entry, current)} />
 
-      {/* Summary and full synopsis each in their own boxed panel. */}
-      <MetadataSection id="summary" title="Summary" className="detail-section--boxed">
+      <section id="summary" className="detail-section synopsis" aria-labelledby="summary-title">
+        <h2 id="summary-title"><span className="synopsis__row"><Icon name="lines" size={20} /> <span>Summary</span></span></h2>
         {display.summary
-          ? <p className="prose">{display.summary}</p>
+          ? <div className="synopsis__clip"><p className="prose">{display.summary}</p></div>
           : <p className="muted">No summary has been documented for this {multi ? 'segment' : 'episode'} yet.</p>}
-      </MetadataSection>
+      </section>
 
-      <MetadataSection id="synopsis" title="Full synopsis" className="detail-section--boxed">
-        {display.description
-          ? <p className="prose prose--secondary">{display.description}</p>
-          : <p className="muted">No full synopsis has been documented for this {multi ? 'segment' : 'episode'} yet.</p>}
-      </MetadataSection>
+      <Synopsis
+        text={display.description || null}
+        missing={`No full synopsis has been documented for this ${multi ? 'segment' : 'episode'} yet.`}
+      />
 
       <SourceList sources={record.sources ?? []} noun="episode" entryId={record.id} />
 
       <CharactersSection ids={display.characters ?? []} />
       <GadgetsSection ids={display.gadgets ?? []} />
       <VoiceActorsSection voiceActors={display.voiceActors ?? []} />
+      {/* The floating story switcher. It sits here because this is where the
+          story content ends, which is when it slides away. */}
+      {multi ? (
+        <SegmentNav
+          segments={segments}
+          names={segments.map((_s, i) => segmentTitle(entry, i))}
+          current={current}
+          onSelect={selectSegment}
+        />
+      ) : null}
       <PrevNext previous={previous} next={next} label="episode" />
 
       {/* Editing and contribution controls: after the record, where they

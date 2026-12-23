@@ -38,6 +38,7 @@ export default function DiscordPopup() {
     }
 
     const timer = setTimeout(() => {
+      if (document.querySelector('.gift')) return; // not on top of the surprise
       try { sessionStorage.setItem(SHOWN_KEY, '1'); } catch { /* ignore */ }
       setOpen(true);
     }, 1400);
