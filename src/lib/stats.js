@@ -5,6 +5,9 @@
 
 import { supabase, backendConfigured } from './backend.js';
 
+/** Titles saved before the site stopped using em dashes still carry one. */
+export const tidyTitles = (rows) => (rows ?? []).map((row) => (row?.title ? { ...row, title: row.title.replaceAll(' \u2014 ', ': ') } : row));
+
 /** Live counters from the public_stats view (no authentication needed). */
 export async function fetchPublicStats() {
   if (!backendConfigured || !supabase) return null;
@@ -26,7 +29,7 @@ export async function fetchPublicLog({ limit = 60 } = {}) {
     .order('submitted_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return tidyTitles(data);
 }
 
 /** Direct archive edits and deletions (public metadata only). */
@@ -50,9 +53,9 @@ export async function fetchMyContributions() {
     .from('contributions')
     .select('id, number, type, title, entry_id, status, reviewer_id, reviewed_at, review_reason, created_at, commit_sha, payload, payload_edited')
     .order('created_at', { ascending: false })
-    .limit(100);
+    .limit(500);
   if (error) throw new Error(error.message);
-  const rows = data ?? [];
+  const rows = tidyTitles(data);
   const ids = [...new Set(rows.map((r) => r.reviewer_id).filter(Boolean))];
   if (!ids.length) return rows;
   const { data: people, error: peopleError } = await supabase
@@ -83,7 +86,7 @@ export async function fetchSubmissions({ status = 'all', type = 'all', search = 
   if (search.trim()) query = query.or(`title.ilike.%${search.trim()}%,entry_id.ilike.%${search.trim()}%`);
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  const rows = data ?? [];
+  const rows = tidyTitles(data);
   const ids = [...new Set(rows.flatMap((r) => [r.contributor_id, r.reviewer_id].filter(Boolean)))];
   if (!ids.length) return rows;
   const { data: people, error: peopleError } = await supabase

@@ -296,3 +296,41 @@ a.barchart__link:hover .barchart__label { color: var(--accent); }
   .barchart__link { grid-template-columns: minmax(76px, 120px) 1fr auto; }
   .notifications__panel { right: -44px; }
 }
+
+/* ---------- my profile: activity and what it added ---------- */
+.profile-header__action { flex: none; margin-left: auto; }
+.profile-header--own .profile-header__action { margin-top: calc((clamp(1.5rem, 3.2vw, 2rem) * 1.25 - 34px) / 2); }
+/* Room to breathe, most of all above the name. */
+.my-profile { padding-block: 104px var(--s-8); }
+.my-profile .profile-header { padding-block: 0 var(--s-6); margin-bottom: var(--s-6); }
+.my-profile .profile-stats { margin-block: 0 var(--s-7); }
+.profile-history { margin-top: var(--s-7); }
+.my-profile .profile-history { margin-top: var(--s-8); }
+.profile-history .recent-list { margin: 0; padding: 0; list-style: none; }
+.profile-activity { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-4); align-items: stretch; }
+.profile-activity > :only-child { max-width: 660px; }
+.impact { display: flex; flex-direction: column; gap: var(--s-5); padding: var(--s-5); background: var(--panel-tint, var(--surface)); border: 1px solid var(--border); border-radius: var(--r-md); }
+.impact__lead { margin: 0 0 var(--s-3); font-size: 1.25rem; font-weight: 500; }
+.impact__lead strong { color: var(--accent); }
+.impact__note { margin: var(--s-2) 0 0; color: var(--text-2); font-size: 0.86rem; }
+.impact__facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin: 0; padding-block: var(--s-4); border-block: 1px solid var(--border); }
+.impact__facts dt { color: var(--text-2); font-size: 0.86rem; }
+.impact__facts dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 600; }
+.impact__facts small { color: var(--text-2); font-size: 0.86rem; font-weight: 400; }
+.impact__kinds h3 { margin: 0 0 var(--s-3); font-size: 1rem; }
+.impact__kinds ul { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.impact__kinds li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 2.2em; align-items: center; gap: var(--s-3); font-size: 0.92rem; }
+.impact__kinds b { text-align: right; font-variant-numeric: tabular-nums; }
+.impact__bar { height: 8px; overflow: hidden; background: var(--surface-3); border-radius: 999px; }
+.impact__bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+@media (max-width: 860px) { .profile-activity { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .my-profile { padding-top: 56px; }
+  .stats-grid.profile-stats { grid-template-columns: 1fr 1fr; }
+  .profile-stats .stat-card { padding: var(--s-4); }
+  .profile-header--own { flex-wrap: wrap; }
+  .profile-header--own .profile-header__main { flex: 1; }
+  .profile-header--own .profile-header__action { width: 100%; margin: 0; justify-content: center; }
+  .impact { padding: var(--s-4); }
+  .impact__kinds li { grid-template-columns: 8em minmax(0, 1fr) 1.8em; }
+}

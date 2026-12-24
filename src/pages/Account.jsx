@@ -4,12 +4,14 @@
 // details, editing and withdrawing. Everything private stays behind the
 // sign-in: the public counterpart lives at /{username}.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
 import LoadingState from '@/components/LoadingState.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
+import ArchiveImpact from '@/components/ArchiveImpact.jsx';
 import Avatar from '@/components/Avatar.jsx';
+import ExpandableList from '@/components/ExpandableList.jsx';
 import Icon from '@/components/Icon.jsx';
 import RoleBadge from '@/components/RoleBadge.jsx';
 import ContributionCalendar from '@/components/ContributionCalendar.jsx';
@@ -140,6 +142,8 @@ export default function Account() {
     return () => { active = false; };
   }, [user]);
 
+  const activity = useMemo(() => activityByDay(rows ?? []), [rows]);
+
   if (!backendConfigured) {
     return (
       <PageContainer>
@@ -166,7 +170,6 @@ export default function Account() {
   }
 
   const tally = tallyContributions(rows ?? []);
-  const activity = activityByDay(rows ?? []);
   const name = profile?.display_name ?? 'Member';
   // Public profiles live at /account/<username> (see PublicProfile).
   const publicPath = profile?.username ? `/account/${profile.username}` : null;
@@ -184,15 +187,7 @@ export default function Account() {
   };
 
   return (
-    <PageContainer>
-      <div className="page-opening">
-        <p className="eyebrow">Account</p>
-        <h1>My profile</h1>
-        <p className="page-opening__cta">
-          <Link to="/contribute" className="btn btn--primary btn--sm"><Icon name="plus" size={15} /> Contribute</Link>
-        </p>
-      </div>
-
+    <PageContainer className="my-profile">
       <div className="profile-header profile-header--own">
         <Avatar name={name} url={profile?.avatar_url} size={72} />
         <div className="profile-header__main">
@@ -200,7 +195,7 @@ export default function Account() {
             {name}
             <RoleBadge role={profile?.role} showMember />
           </h1>
-          <p className="profile-header__handle mono">@{profile?.username ?? 'member'}</p>
+          {profile?.username ? <p className="profile-header__handle mono">@{profile.username}</p> : null}
           <p className="profile-header__meta muted">
             <Icon name="clock" size={13} /> Member since {fmtDate(profile?.created_at)}
             {profile?.role === 'owner' ? ' · owner of the archive' : ''}
@@ -215,6 +210,7 @@ export default function Account() {
             </div>
           ) : null}
         </div>
+        <Link to="/contribute" className="btn btn--primary btn--sm profile-header__action"><Icon name="plus" size={15} /> Contribute</Link>
       </div>
 
       {error ? <p className="notice notice--warn">Your history could not be loaded right now ({error}).</p> : null}
@@ -231,15 +227,17 @@ export default function Account() {
       <section className="detail-section" aria-labelledby="my-activity-title">
         <header className="detail-section__head">
           <h2 id="my-activity-title">Activity</h2>
-          <span className="detail-section__aside muted small">contributions per day</span>
         </header>
-        <ContributionCalendar activity={activity} />
+        <div className="profile-activity">
+          <ContributionCalendar activity={activity} />
+          {rows ? <ArchiveImpact rows={rows} activity={activity} /> : null}
+        </div>
       </section>
 
-      <section className="detail-section" aria-labelledby="my-history-title">
+      <section className="detail-section profile-history" aria-labelledby="my-history-title">
         <header className="detail-section__head">
           <h2 id="my-history-title">My contributions</h2>
-          <span className="detail-section__aside muted small">private, only you see this list</span>
+          <span className="detail-section__aside muted small">only you see this</span>
         </header>
 
         {rows === null && !error ? <LoadingState label="Loading your history…" /> : null}
@@ -251,9 +249,7 @@ export default function Account() {
         ) : null}
 
         {rows !== null && rows.length > 0 ? (
-          <ul className="log-list" style={{ listStyle: 'none' }}>
-            {rows.map((row) => <HistoryRow key={row.id} row={row} onChanged={load} />)}
-          </ul>
+          <ExpandableList first={5} rows={rows.map((row) => <HistoryRow key={row.id} row={row} onChanged={load} />)} />
         ) : null}
 
         <p className="muted small">

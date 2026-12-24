@@ -5,6 +5,7 @@
 // exposed by the public_log view. Tokens, Discord ids, ban state and every
 // other profile column stay in the database.
 
+import { tidyTitles } from './stats.js';
 import { supabase, backendConfigured } from './backend.js';
 
 /**
@@ -43,5 +44,5 @@ export async function fetchPublicContributions(username, { limit = 200 } = {}) {
     .order('submitted_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return tidyTitles(data);
 }

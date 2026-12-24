@@ -137,7 +137,7 @@ export default function PublicProfile() {
         <ContributionCalendar activity={activity} />
       </section>
 
-      <section className="detail-section" aria-labelledby="profile-history-title">
+      <section className="detail-section profile-history" aria-labelledby="profile-history-title">
         <header className="detail-section__head">
           <h2 id="profile-history-title">Contributions</h2>
           <span className="detail-section__aside muted small">{rows === null ? '…' : `${rows.length} shown`}</span>

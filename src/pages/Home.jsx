@@ -6,6 +6,7 @@ import GadgetCard from '@/components/GadgetCard.jsx';
 import EpisodeCard from '@/components/EpisodeCard.jsx';
 import MediaCard from '@/components/MediaCard.jsx';
 import ViewSwitch from '@/components/ViewSwitch.jsx';
+import ExpandableList from '@/components/ExpandableList.jsx';
 import Icon from '@/components/Icon.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
 import { getAllEntries, getCharacters, getGadgets, getRecentlyAdded, getSeries, SERIES_IDS } from '@/lib/catalog.js';
@@ -22,34 +23,6 @@ const HERO_ART = randomMenuImage();
 const HERO_SLOGAN = randomSlogan();
 
 const FEED_PREVIEW = 3;
-
-/* Shows the first few rows; a bare arrow slides the rest open and closed. */
-function ExpandableFeed({ rows }) {
-  const [expanded, setExpanded] = useState(false);
-  const hidden = rows.slice(FEED_PREVIEW);
-  return (
-    <div className={`recent-feed${expanded ? ' is-open' : ''}`}>
-      <ul className="recent-list">{rows.slice(0, FEED_PREVIEW)}</ul>
-      {hidden.length ? (
-        <>
-          <div className="recent-feed__more" id="recent-feed-more">
-            <ul className="recent-list">{hidden}</ul>
-          </div>
-          <button
-            type="button"
-            className="recent-feed__toggle"
-            aria-expanded={expanded}
-            aria-controls="recent-feed-more"
-            aria-label={expanded ? 'Show fewer contributions' : `Show ${hidden.length} more contributions`}
-            onClick={() => setExpanded((open) => !open)}
-          >
-            <Icon name="chevronDown" size={26} />
-          </button>
-        </>
-      ) : null}
-    </div>
-  );
-}
 
 /* The homepage feed: the latest community contributions and staff edits,
    newest first, each linking to the page it changed. Falls back to the
@@ -85,7 +58,8 @@ export function RecentContributions() {
     return <ArchiveRecentList />;
   }
   return (
-    <ExpandableFeed
+    <ExpandableList
+      first={FEED_PREVIEW}
       rows={events.map(({ key, row }) => {
         if (row.id !== undefined && row.action) {
           const meta = EDIT_EVENT[row.action?.replace(/\./g, '_')] ?? { label: 'edited the archive', icon: 'edit' };
@@ -132,7 +106,8 @@ export function RecentContributions() {
 function ArchiveRecentList() {
   const recent = getRecentlyAdded(10);
   return (
-    <ExpandableFeed
+    <ExpandableList
+      first={FEED_PREVIEW}
       rows={recent.map((e) => (
         <li key={e.id}>
           <Link to={e.url} className="recent-row">
