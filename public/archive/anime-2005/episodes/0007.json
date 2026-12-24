@@ -13,12 +13,18 @@
   "sources": [
     {
       "type": "embed",
-      "data": "https://gotakuplay.nl/embed/1bNL50I5UdOXRgBcYBCMlVY4UD7I_sQZlRKMQnsm0yi5e5sc?autoplay=true",
+      "data": "https://gotakuplay.nl/embed/umdgvBYgYpOG2Q9boUxP0AWnBx8GPnp08l2wYsz3WsHQQ16D?autoplay=true",
       "label": "Gotaku",
-      "language": null,
-      "subtitles": "none",
-      "quality": null,
-      "notes": null
+      "language": "ja",
+      "subtitles": {
+        "has": true,
+        "type": null,
+        "languages": [
+          "English"
+        ]
+      },
+      "quality": "HD",
+      "notes": "hard subs, logo burnt in."
     }
   ],
   "segments": [
@@ -48,7 +54,7 @@
         "gadget-bamboo-copter"
       ],
       "voiceActors": [],
-      "durationMinutes": null
+      "durationMinutes": 22
     }
   ],
   "updatedAt": "2026-11-02"
