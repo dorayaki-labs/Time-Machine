@@ -10,7 +10,17 @@
     "precision": "day",
     "region": "JP"
   },
-  "sources": [],
+  "sources": [
+    {
+      "type": "embed",
+      "data": "https://gotakuplay.nl/embed/1bNL50I5UdOXRgBcYBCMlVY4UD7I_sQZlRKMQnsm0yi5e5sc?autoplay=true",
+      "label": "Gotaku",
+      "language": null,
+      "subtitles": "none",
+      "quality": null,
+      "notes": null
+    }
+  ],
   "segments": [
     {
       "id": "anime-2005-0007-01",
@@ -23,12 +33,20 @@
       "summary": null,
       "description": null,
       "image": {
-        "url": null,
+        "url": "https://i.postimg.cc/V6rYr6C6/image.png",
         "alt": null
       },
       "screenshots": [],
-      "characters": [],
-      "gadgets": [],
+      "characters": [
+        "char-doraemon",
+        "char-nobita",
+        "char-shizuka",
+        "char-suneo",
+        "char-gian"
+      ],
+      "gadgets": [
+        "gadget-bamboo-copter"
+      ],
       "voiceActors": [],
       "durationMinutes": null
     }
