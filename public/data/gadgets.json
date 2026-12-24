@@ -242,5 +242,23 @@
       "note": null
     },
     "howItWorks": "Simply swallow a Fast Pill to boost your body's energy and speed up your movements for a limited time."
+  },
+  {
+    "id": "gadget-dictator-switch",
+    "name": {
+      "en": "DIctator Switch",
+      "ja": "どくさいスイッチ"
+    },
+    "aliases": [],
+    "description": "The Dictator Switch is a gadget from the 22nd century that makes people disappear as if they had never existed. It looks like the perfect way to get rid of anyone you don't like, but it was really made to teach selfish people a lesson.",
+    "image": {
+      "url": "https://i.postimg.cc/J4TnYGWX/dict-Sw-itch.png",
+      "alt": null
+    },
+    "firstAppearance": {
+      "entryId": null,
+      "note": "Manga, chapter 279: Dictator Switch"
+    },
+    "howItWorks": "Say who should disappear and press the button. That person is gone at once, and everyone except the user forgets they ever existed. Pressing the switch again undoes it. It doesn't work on Doraemon."
   }
 ]
