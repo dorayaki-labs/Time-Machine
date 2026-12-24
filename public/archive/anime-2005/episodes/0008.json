@@ -10,7 +10,17 @@
     "precision": "day",
     "region": "JP"
   },
-  "sources": [],
+  "sources": [
+    {
+      "type": "embed",
+      "data": "<iframe src=\"https://megaplay.buzz/stream/mal/8687/8/sub\" width=\"100%\" height=\"100%\" frameborder=\"0\" scrolling=\"no\" allowfullscreen></iframe>",
+      "label": "Anikoto",
+      "language": null,
+      "subtitles": "soft",
+      "quality": null,
+      "notes": null
+    }
+  ],
   "segments": [
     {
       "id": "anime-2005-0008-01",
