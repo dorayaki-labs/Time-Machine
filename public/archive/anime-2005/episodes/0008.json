@@ -20,16 +20,63 @@
         "ja": "入れかえロープ物語"
       },
       "alternateTitles": [],
-      "summary": null,
-      "description": null,
+      "summary": "Shizuka has always wanted to climb trees like Gian and Suneo, but her mother won't let her. When Nobita suggests swapping bodies, Doraemon lends them the Substitution Rope. Shizuka finally climbs a tree and becomes a baseball star for the Giants, while Nobita struggles to fit into her life and gets scolded by her mother. Nobita wants to switch back, but Shizuka is having too much fun, until an awkward moment changes their mind.",
+      "description": "Shizuka has admired the way Gian and Suneo climb trees ever since she was little, but her mother won't allow it. While she and Nobita wonder whether life would be better as someone else, Nobita suggests swapping bodies, and Doraemon lends them the Substitution Rope.\n\nNobita heads out to play as Shizuka. Shizuka is too embarrassed to leave the house as Nobita, until Doraemon gives her a push. She finally climbs a tree on the mountain and sees the whole city, just as Gian described it. Later she joins a baseball game and scores for the Giants with a brilliant performance.\n\nNobita has a much harder time. Shizuka's friends think she has completely changed, he gets tangled up while skipping rope, and her mother scolds him for his manners.\n\nMissing his old life, Nobita asks to switch back, but Shizuka is enjoying all the praise and refuses. It takes an awkward moment at bath time to change her mind, and the two finally agree to swap back.",
       "image": {
-        "url": null,
+        "url": "https://i.postimg.cc/hvGW3k6L/image.png",
         "alt": null
       },
       "screenshots": [],
-      "characters": [],
+      "characters": [
+        "char-doraemon",
+        "char-nobita",
+        "char-shizuka",
+        "char-gian",
+        "char-suneo"
+      ],
       "gadgets": [],
-      "voiceActors": [],
+      "voiceActors": [
+        {
+          "name": {
+            "en": "Wasabi Mizuta",
+            "ja": "水田わさび"
+          },
+          "characterId": "char-doraemon",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Megumi Ohara",
+            "ja": "大原めぐみ"
+          },
+          "characterId": "char-nobita",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Yumi Kakazu",
+            "ja": "かかずゆみ"
+          },
+          "characterId": "char-shizuka",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Subaru Kimura",
+            "ja": "木村昴"
+          },
+          "characterId": "char-gian",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Tomokazu Seki",
+            "ja": "関智一"
+          },
+          "characterId": "char-suneo",
+          "language": "ja"
+        }
+      ],
       "durationMinutes": null
     },
     {
@@ -40,16 +87,74 @@
         "ja": "まんが家ジャイ子"
       },
       "alternateTitles": [],
-      "summary": null,
-      "description": null,
+      "summary": "Gian orders everyone to laugh at his sister Jaiko's new manga, or else. Nobita gets help from a gadget to fake it, but then her story turns out to be a sad one.",
+      "description": "Gian makes the boys laugh at a funny manga drawn by his little sister Jaiko, and punches Nobita for finding it boring. When Jaiko learns the truth, she takes the manga back and stays up all night working on a new one.\n\nGian warns everyone that they had better laugh at it. Doraemon lends Nobita the Magic Belly, which makes him laugh whenever its plate is rubbed, until Suneo grabs it for himself and Doraemon switches it off.\n\nWhen Nobita reads the new manga, he bursts into tears, because it is a sad story, and Gian praises him for it. Suneo reads it next and starts laughing at the worst possible moment, so Gian beats him up.",
       "image": {
-        "url": null,
+        "url": "https://i.postimg.cc/sxMHWstM/image.png",
         "alt": null
       },
       "screenshots": [],
-      "characters": [],
-      "gadgets": [],
-      "voiceActors": [],
+      "characters": [
+        "char-doraemon",
+        "char-nobita",
+        "char-shizuka",
+        "char-gian",
+        "char-suneo",
+        "char-jaiko"
+      ],
+      "gadgets": [
+        "gadget-bamboo-copter"
+      ],
+      "voiceActors": [
+        {
+          "name": {
+            "en": "Wasabi Mizuta",
+            "ja": "水田わさび"
+          },
+          "characterId": "char-doraemon",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Megumi Ohara",
+            "ja": "大原めぐみ"
+          },
+          "characterId": "char-nobita",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Yumi Kakazu",
+            "ja": "かかずゆみ"
+          },
+          "characterId": "char-shizuka",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Subaru Kimura",
+            "ja": "木村昴"
+          },
+          "characterId": "char-gian",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Tomokazu Seki",
+            "ja": "関智一"
+          },
+          "characterId": "char-suneo",
+          "language": "ja"
+        },
+        {
+          "name": {
+            "en": "Vanilla Yamazaki",
+            "ja": "山崎バニラ"
+          },
+          "characterId": "char-jaiko",
+          "language": "ja"
+        }
+      ],
       "durationMinutes": null
     }
   ],
