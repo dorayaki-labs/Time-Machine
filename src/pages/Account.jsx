@@ -2,7 +2,7 @@
 // member since, the public profile URL, prominent contribution statistics,
 // the activity calendar and the private contribution history with review
 // details, editing and withdrawing. Everything private stays behind the
-// sign-in — the public counterpart lives at /{username}.
+// sign-in: the public counterpart lives at /{username}.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -100,7 +100,7 @@ function HistoryRow({ row, onChanged }) {
             ) : null}
             {editing ? (
               <div className="field">
-                <label>Submission answers <span className="field__opt">(JSON — same shape you submitted)</span></label>
+                <label>Submission answers <span className="field__opt">(JSON, same shape you submitted)</span></label>
                 <textarea rows={10} className="mono" value={json} spellCheck={false} onChange={(e) => setJson(e.target.value)} />
                 <div className="btn-row" style={{ marginTop: '0.5rem' }}>
                   <button type="button" className="btn btn--primary" disabled={busy} onClick={saveEdit}>Save changes</button>
@@ -239,7 +239,7 @@ export default function Account() {
       <section className="detail-section" aria-labelledby="my-history-title">
         <header className="detail-section__head">
           <h2 id="my-history-title">My contributions</h2>
-          <span className="detail-section__aside muted small">private — only you see this list</span>
+          <span className="detail-section__aside muted small">private, only you see this list</span>
         </header>
 
         {rows === null && !error ? <LoadingState label="Loading your history…" /> : null}
@@ -257,7 +257,7 @@ export default function Account() {
         ) : null}
 
         <p className="muted small">
-          Review details — reasons, notes and your submitted answers — are visible to you and the reviewing staff only.
+          Review details (reasons, notes and your submitted answers) are visible to you and the reviewing staff only.
         </p>
       </section>
     </PageContainer>

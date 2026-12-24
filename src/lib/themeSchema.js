@@ -1,6 +1,6 @@
 // Theme schema: the contract between the Customization Studio, the theme
 // storage and the document. Everything a theme can customize is declared
-// here once — its bounds, its CSS variable, and how it is validated — so the
+// here once: its bounds, its CSS variable, and how it is validated, so the
 // editor, the exporter and the importer can never disagree about what a
 // theme is.
 //
@@ -85,7 +85,7 @@ const HEX_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 export const isValidColor = (value) => typeof value === 'string' && HEX_RE.test(value.trim());
 
 // ---------------------------------------------------------------------------
-// Font stacks. All four ship with the site already — no font downloads are
+// Font stacks. All four ship with the site already, no font downloads are
 // ever triggered by switching families.
 // ---------------------------------------------------------------------------
 
@@ -136,7 +136,7 @@ export const MOTION_OPTIONS = [
 
 const num = (v, min, max, fallback) => {
   const n = Number(v);
-  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n * 100) / 100)) : fallback;
 };
 
 export const SETTINGS_SCHEMA = {
@@ -150,6 +150,23 @@ export const SETTINGS_SCHEMA = {
       baseSize: {
         label: 'Base text size', type: 'range', min: 15, max: 18, step: 0.5, default: 16, unit: 'px',
         apply: (v, vars) => { vars['--fs-base'] = `${num(v, 15, 18, 16)}px`; },
+      },
+      headingFont: {
+        label: 'Heading font', type: 'enum', options: [{ value: 'same', label: 'Same as text' }, ...FONT_OPTIONS], default: 'same',
+        apply: (v, vars) => { vars['--font-heading'] = fontStack(v) ?? 'var(--font)'; },
+      },
+      headingWeight: {
+        label: 'Heading thickness', type: 'range', min: 400, max: 700, step: 100, default: 600,
+        apply: (v, vars) => { vars['--heading-weight'] = String(num(v, 400, 700, 600)); },
+      },
+      lineHeight: {
+        label: 'Line spacing', type: 'range', min: 1.4, max: 1.9, step: 0.05, default: 1.6,
+        apply: (v, vars) => { vars['--line-height'] = String(num(v, 1.4, 1.9, 1.6)); },
+      },
+      smallText: {
+        label: 'Small labels', type: 'enum', options: [{ value: 'code', label: 'Code style' }, { value: 'normal', label: 'Normal' }], default: 'code',
+        help: 'The font of numbers, dates and little labels.',
+        apply: (v, vars) => { if (v === 'normal') vars['--mono'] = 'var(--font)'; },
       },
     },
   },
@@ -173,13 +190,17 @@ export const SETTINGS_SCHEMA = {
     label: 'Surfaces',
     fields: {
       radius: {
-        label: 'Corner radius', type: 'range', min: 4, max: 22, step: 1, default: 12, unit: 'px',
+        label: 'Corner radius', type: 'range', min: 0, max: 22, step: 1, default: 12, unit: 'px',
         apply: (v, vars) => {
-          const r = num(v, 4, 22, 12);
-          vars['--r-sm'] = `${Math.max(2, Math.round(r * 0.66))}px`;
+          const r = Math.round(num(v, 0, 22, 12));
+          vars['--r-sm'] = `${Math.round(r * 0.66)}px`;
           vars['--r-md'] = `${r}px`;
           vars['--r-lg'] = `${Math.round(r * 1.5)}px`;
         },
+      },
+      buttons: {
+        label: 'Buttons', type: 'enum', options: [{ value: 'theme', label: 'Same corners' }, { value: 'square', label: 'Square' }, { value: 'pill', label: 'Pill' }], default: 'theme',
+        apply: (v, vars) => { if (v !== 'theme') vars['--r-btn'] = v === 'pill' ? '999px' : '2px'; },
       },
       shadow: {
         label: 'Shadows', type: 'enum', options: SHADOW_OPTIONS, default: 'soft',
@@ -197,7 +218,7 @@ export const SETTINGS_SCHEMA = {
         },
       },
       glass: {
-        label: 'Glass effect', type: 'enum', options: GLASS_OPTIONS, default: 'balanced',
+        label: 'Blur behind windows', type: 'enum', options: GLASS_OPTIONS, default: 'balanced',
         apply: (v, vars) => {
           const blur = { none: 0, subtle: 5, balanced: 10, prominent: 18 }[v] ?? 10;
           vars['--glass-blur'] = `${blur}px`;
@@ -207,8 +228,74 @@ export const SETTINGS_SCHEMA = {
         },
       },
       grain: {
-        label: 'Paper grain background', type: 'toggle', default: true,
+        // Replaced by background.pattern; still read for themes saved before it.
+        label: 'Paper grain background', type: 'toggle', default: true, hidden: true,
         apply: (v, _vars, attrs) => { attrs['data-grain'] = v ? 'on' : 'off'; },
+      },
+    },
+  },
+  // Works on every theme. The GlassMorphism theme is simply one that starts
+  // with it switched on (see glassIsOn).
+  glass: {
+    label: 'Glass',
+    fields: {
+      on: {
+        label: 'Glass', type: 'toggle', default: false, hidden: true, // the studio draws this one itself
+        help: 'Turns panels into frosted glass, on any theme.',
+        apply: () => {}, // themeToStyle sets it, because the default depends on the theme
+      },
+      opacity: {
+        label: 'Solidness', type: 'range', min: 10, max: 95, step: 1, default: 62, unit: '%',
+        help: 'Lower lets more of the background through.',
+        apply: (v, vars) => { vars['--panel-alpha'] = `${num(v, 10, 95, 62)}%`; },
+      },
+      blur: {
+        label: 'Blur', type: 'range', min: 0, max: 40, step: 1, default: 14, unit: 'px',
+        apply: (v, vars) => { vars['--panel-blur'] = `${num(v, 0, 40, 14)}px`; },
+      },
+      saturation: {
+        label: 'Colour boost', type: 'range', min: 100, max: 220, step: 5, default: 120, unit: '%',
+        help: 'How lively the colours behind the glass are.',
+        apply: (v, vars) => { vars['--glass-saturation'] = `${num(v, 100, 220, 120)}%`; },
+      },
+      edge: {
+        label: 'Edge light', type: 'range', min: 0, max: 100, step: 1, default: 22, unit: '%',
+        apply: (v, vars) => { vars['--glass-edge'] = `${num(v, 0, 100, 22)}%`; },
+      },
+      shine: {
+        label: 'Shine', type: 'range', min: 0, max: 30, step: 1, default: 0, unit: '%',
+        help: 'A soft light falling on the top of each panel.',
+        apply: (v, vars) => { vars['--glass-shine'] = `${num(v, 0, 30, 0)}%`; },
+      },
+      header: { label: 'On the top bar', type: 'toggle', default: true, apply: (v, _vars, attrs) => { attrs['data-glass-header'] = v ? 'on' : 'off'; } },
+      cards: { label: 'On cards and panels', type: 'toggle', default: true, apply: (v, _vars, attrs) => { attrs['data-glass-cards'] = v ? 'on' : 'off'; } },
+      windows: { label: 'On pop-ups and menus', type: 'toggle', default: true, apply: (v, _vars, attrs) => { attrs['data-glass-windows'] = v ? 'on' : 'off'; } },
+    },
+  },
+  background: {
+    label: 'Background',
+    fields: {
+      style: {
+        label: 'Style', type: 'enum', options: [{ value: 'plain', label: 'Plain' }, { value: 'gradient', label: 'Gradient' }, { value: 'glow', label: 'Glow' }], default: 'plain',
+        apply: (v, _vars, attrs) => { attrs['data-backdrop'] = v; },
+      },
+      color1: { label: 'First colour', type: 'color', fallback: 'accent', apply: (v, vars) => { vars['--backdrop-1'] = v; } },
+      color2: { label: 'Second colour', type: 'color', fallback: 'review', apply: (v, vars) => { vars['--backdrop-2'] = v; } },
+      strength: {
+        label: 'Strength', type: 'range', min: 5, max: 100, step: 1, default: 35, unit: '%',
+        apply: (v, vars) => { vars['--backdrop-strength'] = String(num(v, 5, 100, 35) / 100); },
+      },
+      angle: {
+        label: 'Direction', type: 'range', min: 0, max: 360, step: 5, default: 160, unit: '°',
+        apply: (v, vars) => { vars['--backdrop-angle'] = `${num(v, 0, 360, 160)}deg`; },
+      },
+      pattern: {
+        label: 'Pattern', type: 'enum', options: [{ value: 'dots', label: 'Dots' }, { value: 'grid', label: 'Grid' }, { value: 'lines', label: 'Lines' }, { value: 'none', label: 'None' }], default: 'dots',
+        apply: (v, _vars, attrs) => { attrs['data-pattern'] = v; attrs['data-grain'] = v === 'none' ? 'off' : 'on'; },
+      },
+      patternStrength: {
+        label: 'Pattern strength', type: 'range', min: 5, max: 100, step: 5, default: 50, unit: '%',
+        apply: (v, vars) => { vars['--grain-opacity'] = String(num(v, 5, 100, 50) / 100); },
       },
     },
   },
@@ -263,9 +350,7 @@ export const SETTINGS_SCHEMA = {
 // Colors are handled separately (they are a flat map, not grouped fields).
 export const EMPTY_SETTINGS = () => {
   const settings = { colors: {} };
-  for (const group of Object.values(SETTINGS_SCHEMA)) {
-    for (const key of Object.keys(group.fields)) settings[key] = {};
-  }
+  for (const key of Object.keys(SETTINGS_SCHEMA)) settings[key] = {};
   return settings;
 };
 
@@ -281,15 +366,18 @@ export const COLOR_VAR_ENTRIES = Object.entries(COLOR_KEYS).map(([key, def]) => 
 // Turning a theme into document state
 // ---------------------------------------------------------------------------
 
+/** Glass can be switched on for any theme; one built-in theme starts with it. */
+export const glassIsOn = ({ baseTheme, settings }) => settings?.glass?.on ?? baseTheme === 'glass';
+
 /**
  * Computes the inline CSS custom properties and data attributes for a theme.
  * Returns { vars: Record<string,string>, attrs: Record<string,string> }.
- * Only values actually present in `settings` are produced; the base theme
+ * Apart from data-glass, only values actually present in `settings` are produced; the base theme
  * block in variables.css supplies everything else.
  */
-export function themeToStyle({ settings }) {
+export function themeToStyle({ baseTheme, settings }) {
   const vars = {};
-  const attrs = {};
+  const attrs = { 'data-glass': glassIsOn({ baseTheme, settings }) ? 'on' : 'off' };
 
   for (const [key, value] of Object.entries(settings.colors ?? {})) {
     const def = COLOR_KEYS[key];
@@ -301,10 +389,13 @@ export function themeToStyle({ settings }) {
     vars['--accent-line'] = `color-mix(in srgb, ${accent.trim()} 40%, transparent)`;
   }
 
+  if (isValidColor(settings.colors?.borderStrong)) vars['--scrollbar-thumb'] = settings.colors.borderStrong.trim();
+
   for (const [groupKey, group] of Object.entries(SETTINGS_SCHEMA)) {
     for (const [fieldKey, field] of Object.entries(group.fields)) {
       const value = settings[groupKey]?.[fieldKey];
       if (value === undefined || value === null) continue;
+      if (field.type === 'color' && !isValidColor(value)) continue;
       field.apply(value, vars, attrs);
     }
   }
@@ -313,7 +404,7 @@ export function themeToStyle({ settings }) {
 
 // ---------------------------------------------------------------------------
 // Validation (import + save). Unknown keys are dropped, out-of-range numbers
-// are clamped, bad colours are rejected — a hostile or hand-edited file can
+// are clamped, bad colours are rejected, a hostile or hand-edited file can
 // never inject CSS or code, because only values from the schema above ever
 // reach the document.
 // ---------------------------------------------------------------------------
@@ -338,6 +429,9 @@ export function validateSettings(input, { collect = null } = {}) {
         else dropped += 1;
       } else if (field.type === 'range') {
         clean[groupKey][fieldKey] = num(value, field.min, field.max, field.default);
+      } else if (field.type === 'color') {
+        if (isValidColor(value)) clean[groupKey][fieldKey] = value.trim();
+        else dropped += 1;
       } else if (field.type === 'toggle') {
         clean[groupKey][fieldKey] = Boolean(value);
       }
@@ -345,9 +439,6 @@ export function validateSettings(input, { collect = null } = {}) {
     for (const key of Object.keys(raw)) {
       if (!(key in group.fields)) dropped += 1;
     }
-  }
-  for (const key of Object.keys(input?.colors ?? {})) {
-    if (!COLOR_KEYS[key]) dropped += 1;
   }
 
   if (collect) collect.dropped = dropped;
@@ -363,7 +454,7 @@ const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
 
 /**
  * Validates a whole imported theme file. Returns
- * { ok, theme, dropped } — theme is a ready-to-save custom theme object.
+ * { ok, theme, dropped }, theme is a ready-to-save custom theme object.
  * Never throws: every problem is reported through the result.
  */
 export function parseThemeFile(json) {

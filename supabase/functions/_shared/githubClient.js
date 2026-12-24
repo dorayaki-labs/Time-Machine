@@ -1,5 +1,5 @@
 // Builds the GitHub helper injected into handlers. Reads the GITHUB_TOKEN /
-// GITHUB_REPO / GITHUB_REF function secrets — these never leave the server.
+// GITHUB_REPO / GITHUB_REF function secrets, these never leave the server.
 
 import { getJsonFile, commitFiles } from './github.js';
 

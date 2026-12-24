@@ -2,7 +2,7 @@
 // the Supabase Auth API and loads their profile (roles are never trusted
 // from the request body). Ban enforcement lives HERE, on the one code path
 // every protected function already passes through, so a banned account
-// cannot reach any protected operation — not by hiding buttons, not by
+// cannot reach any protected operation, not by hiding buttons, not by
 // calling the functions directly, not by editing frontend JavaScript.
 // The profile (and its ban state) is re-read from the database on every
 // single request, so a ban takes effect immediately for logged-in users.
@@ -13,7 +13,7 @@ export async function authenticate({ authApi, db }, req) {
   if (!token) return { error: { code: 401, message: 'Sign in to continue.' } };
 
   const { data, error } = await authApi.getUser(token);
-  if (error || !data?.user) return { error: { code: 401, message: 'Your session has expired — sign in again.' } };
+  if (error || !data?.user) return { error: { code: 401, message: 'Your session has expired. Sign in again.' } };
 
   let profile = await db.profileById(data.user.id);
   if (!profile) {

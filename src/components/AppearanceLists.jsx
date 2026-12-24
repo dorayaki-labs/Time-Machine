@@ -24,7 +24,7 @@ function EpisodeRows({ entries, filterQuery }) {
             <Link to={e.url} className="entry-row">
               <span className="entry-row__num mono">#{e.number}</span>
               <span className="entry-row__title">{displayTitle(e)}</span>
-              <span className="entry-row__date muted">{formatRelease(e.release, '—')}</span>
+              <span className="entry-row__date muted">{formatRelease(e.release, '-')}</span>
               <StatusIndicator kind="availability" value={e.availability} compact />
             </Link>
           </li>

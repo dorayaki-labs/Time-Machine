@@ -1,7 +1,7 @@
 // Data access for the public statistics page, the public contribution log
 // and private account history. Everything degrades gracefully: when the
 // backend is not configured, or a request fails, callers get null and show
-// a friendly notice — the archive itself never breaks.
+// a friendly notice, the archive itself never breaks.
 
 import { supabase, backendConfigured } from './backend.js';
 
@@ -13,7 +13,7 @@ export async function fetchPublicStats() {
   return data;
 }
 
-/** Every contribution event, newest first — the public activity feed. One
+/** Every contribution event, newest first, the public activity feed. One
     row per submission with its current status; payloads and review reasons
     never leave the database. */
 export async function fetchPublicLog({ limit = 60 } = {}) {

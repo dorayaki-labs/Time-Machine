@@ -9,7 +9,7 @@ import { attributionFor } from '../src/lib/attribution.js';
 
 let failed = 0;
 const check = (label, ok, detail = '') => {
-  console.log(`${ok ? '✓' : '✗'} ${label}${ok ? '' : ` — ${detail}`}`);
+  console.log(`${ok ? '✓' : '✗'} ${label}${ok ? '' : `: ${detail}`}`);
   if (!ok) failed += 1;
 };
 
@@ -25,7 +25,7 @@ const check = (label, ok, detail = '') => {
   ];
   const tally = tallyContributions(rows);
   check('tally: submitted counts every row (6)', tally.submitted === 6, JSON.stringify(tally));
-  check('tally: accepted/pending/declined/deleted split (3/1/1/1 — null-dated row still counts)',
+  check('tally: accepted/pending/declined/deleted split (3/1/1/1, null-dated row still counts)',
     tally.accepted === 3 && tally.pending === 1 && tally.declined === 1 && tally.deleted === 1);
 
   const activity = activityByDay(rows);
@@ -148,7 +148,7 @@ const check = (label, ok, detail = '') => {
     editsOnly?.originally?.name === 'Staff' && editsOnly.lastBy === null, JSON.stringify(editsOnly));
 
   const single = attributionFor('e1', [logRows[0]], []);
-  check('attribution: one act, once — last-updated not duplicated',
+  check('attribution: one act, once, last-updated not duplicated',
     single.originally.name === 'Ann' && single.lastBy === null && single.verifiedBy?.name === 'Checker',
     JSON.stringify(single));
 }

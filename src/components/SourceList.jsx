@@ -78,10 +78,10 @@ function LinkRow({ source, onOpen }) {
 }
 
 /**
- * The raw embed URL behind a source, when it is a real http(s) address —
+ * The raw embed URL behind a source, when it is a real http(s) address,
  * either the URL itself, or the src of an iframe HTML snippet. Returns null
  * for anything unusable; the fullscreen-player option simply hides then.
- * The URL only feeds the /play page's iframe — iframe and CSP restrictions
+ * The URL only feeds the /play page's iframe, iframe and CSP restrictions
  * are the provider's, and this does not try to bypass them.
  */
 export function embedUrlOf(source) {
@@ -180,7 +180,7 @@ export default function SourceList({ sources = [], noun = 'entry', entryId = nul
             </div>
           ) : (
             // Nothing is playing: the player container is removed from the
-            // layout entirely — no empty frame, no reserved height. The
+            // layout entirely: no empty frame, no reserved height. The
             // guidance collapses into a single quiet line above the picker.
             <p className="source-viewer__idle muted">
               {playable.length

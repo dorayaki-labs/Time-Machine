@@ -1,12 +1,13 @@
 // Role-aware actions shown on every archive detail page (episode, movie,
 // character, gadget). Everyone signed in gets the direct "edit & send for
-// review" dialog; staff additionally get a one-click jump into the archive
-// editor. All rules are enforced again server-side — this row is convenience.
+// review" dialog; staff additionally get the archive editor, as a pop-up on
+// the same page. All rules are enforced again server-side, this row is convenience.
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import EntryEditDialog from './EntryEditDialog.jsx';
+import ArchiveEditorDialog from './ArchiveEditorDialog.jsx';
 import { useAuth, isStaff } from '@/hooks/useAuth.jsx';
 
 export function entityTypeFor(entry) {
@@ -20,6 +21,7 @@ export function entityTypeFor(entry) {
 export default function EntryActions({ entry }) {
   const { user, profile, backendConfigured } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const staff = isStaff(profile);
   const type = entityTypeFor(entry);
   if (!type) return null;
@@ -47,14 +49,12 @@ export default function EntryActions({ entry }) {
         ? <span className="muted small entry-actions__hint">Sign in to edit this entry directly.</span>
         : null}
       {staff ? (
-        <Link
-          className="btn btn--ghost btn--sm"
-          to={`/staff?tab=editor&entityType=${type}&entityId=${encodeURIComponent(entry.id)}`}
-        >
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setArchiveOpen(true)}>
           <Icon name="archive" size={15} /> Open in archive editor
-        </Link>
+        </button>
       ) : null}
       {editOpen ? <EntryEditDialog entry={entry} onClose={() => setEditOpen(false)} /> : null}
+      {archiveOpen ? <ArchiveEditorDialog preset={{ entityType: type, entityId: entry.id }} onClose={() => setArchiveOpen(false)} /> : null}
     </div>
   );
 }

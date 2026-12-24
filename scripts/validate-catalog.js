@@ -71,7 +71,7 @@ function checkImage(file, image) {
 function checkSources(file, record) {
   const sources = record.sources ?? [];
   if (typeof sources === 'string') {
-    warn(file, 'sources is a bare string — write an array: [{ "type": "direct", "data": "…" }]. The app copes, but fix the shape.');
+    warn(file, 'sources is a bare string. Write an array: [{ "type": "direct", "data": "…" }]. The app copes, but fix the shape.');
     return;
   }
   if (!Array.isArray(sources)) { err(file, 'sources must be an array of { type, data } entries'); return; }
@@ -82,9 +82,9 @@ function checkSources(file, record) {
     else if (!/^(https?:)?\/\//.test(s.data.trim()) && !s.data.trim().startsWith('<')) {
       err(file, `${at}: "data" should be an http(s) URL or an <iframe> snippet`);
     }
-    if (s.type === undefined) warn(file, `${at}: no "type" — the app guesses (add "direct" or "embed" to be explicit)`);
+    if (s.type === undefined) warn(file, `${at}: no "type". The app guesses (add "direct" or "embed" to be explicit)`);
     else if (!SOURCE_TYPES.has(String(s.type).toLowerCase())) err(file, `${at}: unknown type "${s.type}" (use "direct" or "embed")`);
-    if (s.url !== undefined) warn(file, `${at}: legacy "url" field — rename it to "data"`);
+    if (s.url !== undefined) warn(file, `${at}: legacy "url" field. Rename it to "data"`);
     for (const key of ['label', 'language', 'quality', 'notes']) {
       if (s[key] !== undefined && s[key] !== null && typeof s[key] !== 'string') err(file, `${at}: "${key}" must be a string`);
     }
@@ -96,7 +96,7 @@ function checkSources(file, record) {
       if (subs.type !== undefined && !['hard', 'soft', 'none', null].includes(subs.type)) err(file, `${at}: subtitles.type must be "hard", "soft", "none", or null`);
       if (subs.languages !== undefined && !Array.isArray(subs.languages)) err(file, `${at}: subtitles.languages must be an array of names`);
     }
-    if (s.status !== undefined) warn(file, `${at}: "status" is not a source field — the app computes availability itself`);
+    if (s.status !== undefined) warn(file, `${at}: "status" is not a source field. The app computes availability itself`);
   });
 }
 
@@ -145,7 +145,7 @@ function checkEpisodeRecord(file, record, cat) {
   // `title` is the exception: it is the episode's broadcast name ("Episode 1")
   // and lives on the episode, while segment titles stay the story names.
   for (const f of STORY_FIELDS) {
-    if (f in record) err(file, `"${f}" belongs on a segment now — remove it from the episode record`);
+    if (f in record) err(file, `"${f}" belongs on a segment now. Remove it from the episode record`);
   }
   if ('title' in record) {
     const t = record.title;
@@ -164,8 +164,8 @@ function checkRecord(file, record, cat) {
   if (record.type !== cat.kind) err(file, `type must be "${cat.kind}"`);
   if (record.seriesId !== cat.id) err(file, `seriesId must be "${cat.id}"`);
   if (!Number.isInteger(record.number)) err(file, 'number must be an integer');
-  if ('status' in record) warn(file, 'records no longer carry "status" — the app computes it from the filled fields; remove this field');
-  if ('availability' in record || 'sourceCount' in record) warn(file, 'availability/sourceCount are derived from sources — remove them from the record');
+  if ('status' in record) warn(file, 'records no longer carry "status". The app computes it from the filled fields; remove this field');
+  if ('availability' in record || 'sourceCount' in record) warn(file, 'availability/sourceCount are derived from sources. Remove them from the record');
   const release = record.release ?? {};
   if (release.date !== null && release.date !== undefined && !DATE.test(release.date)) err(file, `release.date "${release.date}" is not YYYY-MM-DD, YYYY-MM or YYYY`);
   if (release.precision !== undefined && !['day', 'month', 'year'].includes(release.precision)) err(file, `release.precision "${release.precision}" is invalid`);
@@ -203,7 +203,7 @@ function checkCatalogue(cat) {
     if (numbers.has(e.number)) err(indexFile, `duplicate number ${e.number}`);
     numbers.add(e.number);
     for (const stale of ['title', 'release', 'availability', 'sourceCount', 'status', 'languages', 'characters', 'gadgets', 'updatedAt']) {
-      if (stale in e) warn(indexFile, `entry ${e.id}: roster entries carry only {id, number, path} — "${stale}" is ignored, edit the record file`);
+      if (stale in e) warn(indexFile, `entry ${e.id}: roster entries carry only {id, number, path}; "${stale}" is ignored, edit the record file`);
     }
     const recordFile = join(DATA, cat.dir, e.path ?? '');
     if (!existsSync(recordFile)) { err(indexFile, `entry ${e.id}: file "${e.path}" does not exist`); continue; }

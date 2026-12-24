@@ -16,7 +16,7 @@ function baseUrlPlugin(basePath) {
 
 const r = (p) => fileURLToPath(new URL(p, import.meta.url));
 
-// GitHub Pages serves project sites under /<repo>/ — the build must know that
+// GitHub Pages serves project sites under /<repo>/, the build must know that
 // prefix or every asset URL lands at the domain root. Cloudflare Pages (and
 // any other root-domain host) must instead build with base "/". Resolution
 // order: an explicit VITE_BASE_PATH (set by the build scripts and CI) →

@@ -1,7 +1,7 @@
 // Header theme picker. The palette button opens a dropdown with every
 // built-in theme, every theme the user saved in the Customisation Studio,
 // and a Customise entry into the studio itself. Switching applies the theme
-// immediately and persists (localStorage 'tm-theme' via useTheme) — no
+// immediately and persists (localStorage 'tm-theme' via useTheme), no
 // second theme system: this is the same applyBuiltin/applyCustom the studio
 // uses, wrapped in a menu.
 
@@ -14,8 +14,8 @@ import { BASE_THEMES } from '@/lib/themeSchema.js';
 function Swatch({ theme }) {
   // Works for both shapes: a built-in base theme ({ id, swatch }) and a
   // saved/previewed custom theme ({ baseTheme, settings }). Colours always
-  // come from the theme configuration itself — the user's overrides when
-  // present, the base palette otherwise — never a hardcoded pair (the old
+  // come from the theme configuration itself, the user's overrides when
+  // present, the base palette otherwise, never a hardcoded pair (the old
   // code looked up `theme.baseTheme` on built-ins, where it is undefined,
   // so every swatch fell back to Classic Light's white-and-blue).
   const base = BASE_THEMES.find((t) => t.id === (theme.baseTheme ?? theme.id)) ?? BASE_THEMES[0];

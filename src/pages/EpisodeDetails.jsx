@@ -41,7 +41,7 @@ export default function EpisodeDetails({ seriesId }) {
   const segments = valid && Array.isArray(record?.segments) ? record.segments : [];
 
   // Selected segment: the first by default, or the one a search result asked
-  // for (?segment=N). Switching updates the URL silently — never a reload.
+  // for (?segment=N). Switching updates the URL silently, never a reload.
   const requested = Math.min(Math.max(1, Number(params.get('segment')) || 1), Math.max(1, segments.length));
   const [selected, setSelected] = useState(requested);
   useEffect(() => { setSelected(requested); }, [requested, id]);
@@ -103,17 +103,16 @@ export default function EpisodeDetails({ seriesId }) {
         </div>
       </header>
 
-      {/* The record first: artwork + information. The artwork frame
-          stretches to the info column's height (fill mode) — no dead space
-          under the image. */}
+      {/* The record first: artwork and how complete it is, next to the facts. */}
       <div className="detail-columns detail-columns--record">
         {/* AmbientPoster: the artwork's own edge colours bleed out from
             behind the frame (see components/AmbientPoster.jsx). */}
         <div className="detail-columns__media">
           <AmbientPoster src={display.image?.url ?? null}>
             <MediaImage kind="episode" seed={segment?.id ?? record.id} src={display.image?.url ?? null} alt={display.image?.alt ?? ''}
-              label={`EP ${pad(record.number)}`} priority fill />
+              label={`EP ${pad(record.number)}`} priority />
           </AmbientPoster>
+          <Completeness checklist={metadataChecklist(record)} />
         </div>
         <MetadataSection id="info" title="Episode information" className="detail-columns__info">
           <FactList items={[
@@ -127,7 +126,6 @@ export default function EpisodeDetails({ seriesId }) {
             { label: 'Preservation', value: record.preservation ? preservationLabel(record.preservation) : null },
             { label: 'Record ID', value: <span className="mono">{segment?.id ?? record.id}</span> },
           ]} />
-          <Completeness checklist={metadataChecklist(record)} />
         </MetadataSection>
       </div>
 

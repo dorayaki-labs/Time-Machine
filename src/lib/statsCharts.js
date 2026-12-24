@@ -1,4 +1,4 @@
-// Pure computations behind the statistics page. No fetching, no React — the
+// Pure computations behind the statistics page. No fetching, no React, the
 // page feeds in the loaded catalogue (entries, characters, gadgets) and the
 // public activity rows, and gets back chart-ready series. Everything here is
 // unit-testable (scripts/test-profile-stats.mjs) and deliberately honest:
@@ -6,7 +6,7 @@
 // DATA INTEGRITY RULES (do not "fix"):
 //   * "Documented" = the entry exists in the archive (an index record with
 //     a record file). The archive does not define an EXPECTED episode total,
-//     so no percentage of "all episodes ever" is invented — progress is
+//     so no percentage of "all episodes ever" is invented, progress is
 //     completeness WITHIN the documented set.
 //   * "Fully documented" = every metadataChecklist item done (the same rule
 //     as the record status chips).
@@ -14,7 +14,7 @@
 //     ENTRY; a two-segment episode is one documented episode.
 //   * Character/gadget appearances: one entry counts one character once,
 //     even if the record lists it twice (dedup per entry). Missing refs are
-//     not zero — they are absent from the ranking entirely.
+//     not zero: they are absent from the ranking entirely.
 //   * Community numbers come from public_log rows only; rows without the
 //     field needed for a chart are skipped, never counted as zero.
 
@@ -48,7 +48,7 @@ export function entriesByYear(entries) {
 /**
  * Appearance ranking over a set of entries. `records` is the catalog array
  * ([{ id, name }]), `refKey` the entry field that references them
- * ('characters' | 'gadgets') — passed in explicitly so this module stays
+ * ('characters' | 'gadgets'), passed in explicitly so this module stays
  * importable outside the browser. Returns every record that is referenced
  * at least once, most first; records never referenced are absent (a ranking
  * of absent items would read as "zero appearances confirmed", which the
@@ -96,7 +96,7 @@ export function communityStats(rows) {
 }
 
 /** Submissions per year, from the community's first contribution to the
- *  latest — one bar per year, no trailing/leading empty years invented. */
+ *  latest: one bar per year, no trailing/leading empty years invented. */
 export function yearlyActivity(rows) {
   const counts = new Map();
   for (const row of rows ?? []) {

@@ -13,7 +13,7 @@ on:
     branches: [main]
     # Archive JSON edits (episodes, movies, characters, gadgets, indexes,
     # categories/languages) are committed straight to the repository by the
-    # backend and fetched live by the site from raw.githubusercontent.com —
+    # backend and fetched live by the site from raw.githubusercontent.com,
     # they do not change the built website, so they must NOT redeploy it.
     # A commit that mixes JSON with real website files still deploys:
     # paths-ignore only skips the run when EVERY changed file matches.
@@ -45,12 +45,12 @@ jobs:
 
       - name: Install and build
         env:
-          # Public frontend values — set these as repository secrets
+          # Public frontend values, set these as repository secrets
           # (Settings → Secrets and variables → Actions):
           #   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          # The Pages site lives at /<repo>/ — match it so assets resolve.
+          # The Pages site lives at /<repo>/, match it so assets resolve.
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
           # Stamped into the bundle and logged in the browser console, so a
           # stale cached deploy is identifiable at a glance.

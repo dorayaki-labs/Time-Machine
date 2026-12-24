@@ -4,12 +4,12 @@
 # Archive JSON (episodes, movies, characters, gadgets, indexes, data files)
 # is committed straight to the repository by the backend and has its OWN
 # notification pipeline (the notification_outbox → Discord webhook in the
-# Edge Functions) — those pushes are excluded here at the trigger, so a
+# Edge Functions): those pushes are excluded here at the trigger, so a
 # batch of archive edits never produces a "code change" notification, and a
 # commit that mixes archive JSON with real code still notifies (with the
 # JSON files filtered out of the file list).
 #
-# Per-file statistics come from `git show --numstat` in a full checkout —
+# Per-file statistics come from `git show --numstat` in a full checkout,
 # real diff data, not guesses. Counting method (documented, no double
 # counting): "modified" = min(additions, deletions) per file, because a
 # modified line appears once as a deletion and once as an addition; pure
@@ -100,7 +100,7 @@ jobs:
                 })
                 .filter(Boolean);
               if (files.length) return { files, source: 'git' };
-            } catch (error) { /* commit not in the checkout — fall back */ }
+            } catch (error) { /* commit not in the checkout, fall back */ }
             const files = [
               ...(commit.added || []),
               ...(commit.modified || []),
@@ -116,7 +116,7 @@ jobs:
               : file.path;
             const head = `**📄 ${name}**`;
             if (file.binary) {
-              return `${head}\n📦 Binary file — no line statistics available`;
+              return `${head}\n📦 Binary file, no line statistics available`;
             }
             const modified = Math.min(file.added, file.deleted);
             return `${head}\n- 🟢 Added: ${file.added} line${file.added === 1 ? '' : 's'}`
@@ -145,7 +145,7 @@ jobs:
 
             const commits = event.commits || [];
             if (!commits.length) {
-              console.log('No commits in this push event — nothing to notify.');
+              console.log('No commits in this push event, nothing to notify.');
               return;
             }
 
@@ -156,7 +156,7 @@ jobs:
                 + `~${(commit.modified || []).length} -${(commit.removed || []).length}`;
 
               if (!changed.length) {
-                console.log(`Commit ${id7} has no changed files (${source}; ${payloadCounts}) — skipped.`);
+                console.log(`Commit ${id7} has no changed files (${source}; ${payloadCounts}), skipped.`);
                 continue;
               }
 
@@ -169,7 +169,7 @@ jobs:
               if (!codeFiles.length) {
                 console.log(
                   `Commit ${id7} only touches JSON `
-                  + `(${jsonCount} file(s) from ${source}; ${payloadCounts}) — skipped.`,
+                  + `(${jsonCount} file(s) from ${source}; ${payloadCounts}), skipped.`,
                 );
                 continue;
               }

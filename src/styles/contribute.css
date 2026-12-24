@@ -93,6 +93,24 @@
 @media (max-width: 600px) {
   .give-cards { grid-template-columns: 1fr; }
 }
+/* The record editors in the same pop-up. */
+.draft-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-4); }
+.draft-notice > span { flex: 1; min-width: 200px; }
+.give-dialog__body--single { grid-template-columns: minmax(0, 1fr); }
+.give-dialog__id { color: var(--text-2); font-size: 0.86rem; font-weight: 500; }
+.give-dialog__ask {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) var(--s-5);
+  background: var(--surface-2); border-bottom: 1px solid var(--border-strong); font-weight: 500;
+}
+.give-dialog__ask span { flex: 1; min-width: 200px; }
+.archive-popup .contribution-form__grid { gap: var(--s-4); align-items: start; }
+.archive-popup .contribution-form__grid > * { min-width: 0; }
+.archive-popup .changes-table { display: block; max-width: 100%; overflow-x: auto; }
+/* The buttons stay in reach however long the record is. */
+.archive-popup .submission__actions {
+  position: sticky; z-index: 3; bottom: calc(var(--s-5) * -1); margin: var(--s-4) calc(var(--s-5) * -1) calc(var(--s-5) * -1); padding: var(--s-3) var(--s-5);
+  background: var(--surface); border-top: 1px solid var(--border-strong);
+}
 /* A locked field, and the question mark that says why. */
 .field__top { display: flex; align-items: center; gap: 8px; }
 .field.is-locked label { color: var(--text-3); }
@@ -115,6 +133,18 @@
 @media (max-width: 760px) {
   .give-dialog .give-dialog__body { display: block; overflow-y: auto; }
   .give-dialog .give-dialog__form { overflow: visible; padding: var(--s-4); }
+  .archive-popup .submission__actions { bottom: 0; margin: var(--s-4) calc(var(--s-4) * -1) calc(var(--s-4) * -1); padding: var(--s-3) var(--s-4); }
   .give-dialog .give-dialog__preview { border-left: 0; border-top: 1px solid var(--border-strong); }
   .give-dialog__form .contribution-form__grid { grid-template-columns: 1fr; }
+}
+
+/* A low window, for example at 300% zoom: the pop-up takes all of it and scrolls
+   as one piece, without anything stuck to the bottom. */
+@media (max-height: 520px) {
+  .modal-overlay:has(> .give-dialog) { padding: 0; }
+  .modal.give-dialog { width: 100%; max-height: none; min-height: 100%; border: 0; border-radius: 0; }
+  .give-dialog .give-dialog__body { display: block; }
+  .give-dialog .give-dialog__form { overflow: visible; }
+  .give-dialog .give-dialog__preview { border-left: 0; border-top: 1px solid var(--border-strong); }
+  .archive-popup .submission__actions { position: static; }
 }

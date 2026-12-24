@@ -1,5 +1,5 @@
 // In-app notification access for the signed-in user (the notifications
-// table, migration 0004). RLS isolates rows per user on the server — these
+// table, migration 0004). RLS isolates rows per user on the server, these
 // helpers only ever see the caller's own notifications. Everything degrades
 // to null/[] when the backend is not configured.
 

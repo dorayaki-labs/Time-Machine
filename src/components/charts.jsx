@@ -1,5 +1,5 @@
 // The statistics page's chart primitives: an animated SVG donut and an
-// animated horizontal bar chart. Hand-rolled on purpose — the project has no
+// animated horizontal bar chart. Hand-rolled on purpose, the project has no
 // charting dependency, the site's design system (CSS variables, dark themes,
 // reduced-motion) stays in control, and both charts are fully theme-aware
 // because every colour is a theme token.
@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from 'react';
 
-/** Run `fn` on the next animation frame — used to trigger enter transitions
+/** Run `fn` on the next animation frame, used to trigger enter transitions
  *  after the first paint. The flag is a per-effect local (not a ref) so the
  *  StrictMode double-mount resets it correctly. */
 function useEnterTransition() {
@@ -38,7 +38,7 @@ export function DonutChart({ slices = [], center = null, unit = '', size = 180, 
   const circumference = 2 * Math.PI * radius;
 
   if (!total) {
-    return <p className="chart-empty muted small">Nothing to chart yet — this data is not documented.</p>;
+    return <p className="chart-empty muted small">Nothing to chart yet. This data is not documented.</p>;
   }
 
   let offset = 0;
@@ -89,7 +89,7 @@ export function DonutChart({ slices = [], center = null, unit = '', size = 180, 
 }
 
 /**
- * Horizontal bar chart. `bars`: [{ label, value, href? }] — bars with an href
+ * Horizontal bar chart. `bars`: [{ label, value, href? }], bars with an href
  * render as links. Bars animate from zero width on mount. Ticks and exact
  * values are printed on every bar, so colour is never the only carrier of the
  * data (and the numbers survive greyscale/print).
@@ -100,7 +100,7 @@ export function BarChart({ bars = [], unit = '', max, highlight = 0 }) {
   const top = Math.max(max ?? 0, ...data.map((b) => b.value), 1);
 
   if (!data.length) {
-    return <p className="chart-empty muted small">Nothing to chart yet — this data is not documented.</p>;
+    return <p className="chart-empty muted small">Nothing to chart yet. This data is not documented.</p>;
   }
 
   return (

@@ -1,10 +1,10 @@
 // The notifications bell in the top bar (signed-in users). Unread count on
-// the badge; opening the panel lists notifications with their status icon —
-// green check (accepted), red cross (declined), red trash (deleted) — the
+// the badge; opening the panel lists notifications with their status icon,
+// green check (accepted), red cross (declined), red trash (deleted), the
 // message, the entry link and the date. Clicking marks the item read and
 // navigates to the entry (or the contributor's own history when the entry
 // is unknown). The badge refreshes on mount and whenever the visitor returns
-// to the tab — no polling loop, no duplicate generation (that is the
+// to the tab, no polling loop, no duplicate generation (that is the
 // backend's job, see migration 0004 and _shared/notifications.js).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -61,13 +61,13 @@ export default function NotificationsMenu() {
     if (!user) return;
     fetchUnreadCount()
       .then(setUnread)
-      .catch(() => { /* the badge is cosmetic — failures stay silent */ });
+      .catch(() => { /* the badge is cosmetic, failures stay silent */ });
   }, [user]);
 
   useEffect(() => {
     refreshBadge();
     // Re-check when the visitor comes back to the tab, like the account
-    // banner does — statuses change while people are away.
+    // banner does: statuses change while people are away.
     const recheck = () => {
       if (document.visibilityState !== 'visible') return;
       if (!open) refreshBadge();
@@ -144,7 +144,7 @@ export default function NotificationsMenu() {
           {items === null && !error ? <p className="muted small notifications__loading">Loading…</p> : null}
           {items !== null && items.length === 0 ? (
             <p className="notifications__empty muted small">
-              You&rsquo;re all caught up — notifications about your contributions appear here.
+              You&rsquo;re all caught up. Notifications about your contributions appear here.
             </p>
           ) : null}
           {items !== null && items.length > 0 ? (

@@ -1,5 +1,5 @@
 /* Self-hosted Japanese font. The file ships with the site in public/fonts, so
-   kanji always render — no network font service, no reliance on system fonts,
+   kanji always render, no network font service, no reliance on system fonts,
    works offline in every browser. One variable file covers weights 100–900. */
 @font-face {
   font-family: 'Noto Sans JP';
@@ -84,7 +84,6 @@
   --lift-sm: translatey(-1px);/* hover lift on buttons */
   /* GlassMorphism support: the base themes are opaque; the glass theme opts
      its surfaces into translucency and blur through these. */
-  --panel-alpha: 100%;
   --header-tint: var(--bg);
   --panel-tint: var(--surface);
   --panel-tint-2: var(--surface-2);
@@ -136,7 +135,7 @@
 
 /* ---------------------------------------------------------------------------
    Five custom themes. Each block is a full design system: surfaces, ink,
-   accent, status colours, shadows and scrollbars — not just a background
+   accent, status colours, shadows and scrollbars, not just a background
    swap. Keep ids in sync with THEMES in src/hooks/useTheme.js and the
    inline script in index.html.
    --------------------------------------------------------------------------- */
@@ -326,7 +325,7 @@
    panels of one shared hue (a deep teal-blue), each blurred over the page
    behind it; hierarchy comes from three panel depths plus a light-catching
    border on the raised ones. Everything reads through `--panel-*` tokens, so
-   the studio (custom themes on this base, import/export) keeps working —
+   the studio (custom themes on this base, import/export) keeps working,
    a translucent surface is just a different value of the same variables.
    --------------------------------------------------------------------------- */
 :root[data-theme='glass'] {
@@ -365,11 +364,7 @@
   --scrollbar-thumb-hover: #3a5874;
   --scrollbar-track: transparent;
 
-  /* The glass itself: translucent panels, frosted header, stronger blur. */
-  --panel-alpha: 62%;
-  --header-tint: color-mix(in srgb, var(--bg) 68%, transparent);
-  --panel-tint: color-mix(in srgb, var(--surface) var(--panel-alpha), transparent);
-  --panel-tint-2: color-mix(in srgb, var(--surface-2) var(--panel-alpha), transparent);
+  /* The glass itself lives in glass.css, where every theme can use it. */
   --glass-blur: 16px;
   --overlay-tint: color-mix(in srgb, var(--bg) 48%, rgba(0, 0, 0, 0.5));
   --search-tint: color-mix(in srgb, var(--bg) 55%, transparent);

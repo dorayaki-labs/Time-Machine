@@ -6,7 +6,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
-import { getLanguages, getCategories, getCharacters, getGadgets, getRawEntry } from '@/lib/catalog.js';
+import PeoplePicker from './PeoplePicker.jsx';
+import VideoLinkInput from './VideoLinkInput.jsx';
+import { getLanguages, getCategories, getCharacters, getGadgets, getRawEntry, PRESERVATION_STATUSES } from '@/lib/catalog.js';
 
 /** One field bound to a deep path of the draft record. */
 export function RecordField({ label, value, onChange, multiline, rows = 3, optional = true, placeholder, options = null, listId = null, listOptions = null, help }) {
@@ -39,7 +41,7 @@ export function RecordField({ label, value, onChange, multiline, rows = 3, optio
 
 /** Language select options built from data/languages.json. */
 export function languageOptions() {
-  return getLanguages().map((l) => ({ value: l.code, label: `${l.name}${l.native && l.native !== l.name ? ` — ${l.native}` : ''}` }));
+  return getLanguages().map((l) => ({ value: l.code, label: `${l.name}${l.native && l.native !== l.name ? ` (${l.native})` : ''}` }));
 }
 
 /** Character category options from data/categories.json. */
@@ -47,56 +49,29 @@ export function categoryOptions() {
   return (getCategories().characterCategories ?? []).map((c) => ({ value: c.id, label: c.label }));
 }
 
-/**
- * A list of ids (characters on an entry, gadgets on an entry) edited as
- * removable chips: pick from the catalogue with a datalist, or type a new id.
- */
+/** The characters or gadgets of an entry. */
 export function IdListField({ label, ids = [], onChange, kind }) {
-  const options = kind === 'character'
-    ? getCharacters().map((c) => ({ value: c.id, label: c.name?.en ?? c.id }))
-    : getGadgets().map((g) => ({ value: g.id, label: g.name?.en ?? g.id }));
-  const listId = `ids-${kind}`;
-  const add = (value) => {
-    const v = String(value ?? '').trim();
-    if (!v || ids.includes(v)) return;
-    onChange([...ids, v]);
-  };
   return (
     <div className="field span-2">
-      <label>{label} <span className="field__opt">(pick from the list or type an id)</span></label>
-      {ids.length ? (
-        <p className="chip-row">
-          {ids.map((id) => (
-            <span key={id} className="chip chip--removable">
-              <span className="mono">{id}</span>
-              <button type="button" aria-label={`Remove ${id}`} onClick={() => onChange(ids.filter((x) => x !== id))}>
-                <Icon name="close" size={12} />
-              </button>
-            </span>
-          ))}
-        </p>
-      ) : null}
-      <input type="text" list={listId} placeholder={kind === 'character' ? 'e.g. char-nobita' : 'e.g. gadget-anywhere-door'}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(e.target.value); e.target.value = ''; } }}
-        onBlur={(e) => { add(e.target.value); e.target.value = ''; }} />
-      <datalist id={listId}>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</datalist>
+      <label>{label} <span className="field__opt">(optional)</span></label>
+      <PeoplePicker kind={kind} ids={ids} onChange={onChange} label={label} />
     </div>
   );
 }
 
 /**
  * Voice actors: repeatable rows.
- *  - On characters: { name, language, version } — a character is voiced by
+ *  - On characters: { name, language, version }, a character is voiced by
  *    different people across the 1979/2005 series, so rows carry a version.
- *  - On episodes and movies (withCharacter): { name, characterId, language }
- *    — the row is about WHO voiced WHICH character in THIS entry, so it
+ *  - On episodes and movies (withCharacter): { name, characterId, language },
+ *    the row is about WHO voiced WHICH character in THIS entry, so it
  *    carries a character instead of a version (each entry is itself a
  *    version). Rows keep no `version` key: legacy values are stripped the
  *    moment the list is edited so committed JSON matches the schema.
  *
  * With `withCharacter`, picking a character loads that character's known
  * voice actors (from the Characters catalogue) as one-click suggestions for
- * the name fields — typing anything else by hand stays fully supported.
+ * the name fields, typing anything else by hand stays fully supported.
  */
 function characterVoiceActorOptions(characterId) {
   const character = characterId ? getCharacters().find((c) => c.id === characterId) : null;
@@ -168,7 +143,6 @@ export function VoiceActorRows({ value = [], onChange, withCharacter = false }) 
     ? { name: { en: '', ja: null }, characterId: null, language: null }
     : { name: { en: '', ja: null }, language: null, version: null }]));
   const langs = languageOptions();
-  const charOptions = getCharacters().map((c) => ({ value: c.id, label: c.name?.en ?? c.id }));
   return (
     <div className="field span-2">
       <label>Voice actors <span className="field__opt">{withCharacter ? '(who voiced which character in this entry)' : '(who voiced this character)'}</span></label>
@@ -185,9 +159,8 @@ export function VoiceActorRows({ value = [], onChange, withCharacter = false }) 
           </div>
           {withCharacter ? (
             <>
-              <input type="text" list="va-character-ids" placeholder="Character (e.g. char-nobita)" value={v.characterId ?? ''}
-                onChange={(e) => update(i, { characterId: e.target.value || null })}
-                aria-label={`Voice actor ${i + 1} character`} />
+              <PeoplePicker single kind="character" ids={v.characterId ? [v.characterId] : []} label={`Voice actor ${i + 1} character`}
+                onChange={([id = null]) => update(i, { characterId: id })} />
               <VoiceActorSuggest
                 rowIndex={i + 1}
                 characterId={v.characterId || null}
@@ -200,7 +173,6 @@ export function VoiceActorRows({ value = [], onChange, withCharacter = false }) 
           <button type="button" className="btn btn--ghost btn--danger" onClick={() => remove(i)} aria-label={`Remove voice actor ${i + 1}`}><Icon name="trash" size={15} /></button>
         </div>
       ))}
-      <datalist id="va-character-ids">{charOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</datalist>
       <div className="btn-row"><button type="button" className="btn btn--ghost btn--sm" onClick={add}><Icon name="plus" size={15} /> Add a voice actor</button></div>
     </div>
   );
@@ -235,6 +207,18 @@ export function ScreenshotRows({ value = [], onChange }) {
   );
 }
 
+const subtitleKind = (subtitles) => {
+  if (subtitles && typeof subtitles === 'object') return subtitles.has === false ? 'none' : subtitles.type ?? 'yes';
+  return subtitles === true ? 'yes' : subtitles || 'none';
+};
+
+/** Changes the kind of subtitles without losing the languages typed in already. */
+const withSubtitleKind = (subtitles, kind) => {
+  if (kind === 'none') return 'none';
+  if (subtitles && typeof subtitles === 'object') return { ...subtitles, has: true, type: kind === 'yes' ? null : kind };
+  return kind === 'yes' ? true : kind;
+};
+
 /** Viewing sources: repeatable rows with dropdowns for type and subtitles. */
 export function SourceRows({ sources, onChange }) {
   const update = (i, patch) => onChange(sources.map((s, j) => (j === i ? { ...s, ...patch } : s)));
@@ -256,7 +240,11 @@ export function SourceRows({ sources, onChange }) {
                 <Icon name="chevronDown" size={16} className="select-wrap__chev" />
               </div>
             </dd></div>
-            <div className="row"><dt>URL / iframe</dt><dd><input type="text" value={s.data ?? ''} onChange={(e) => update(i, { data: e.target.value })} /></dd></div>
+            <div className="row"><dt>URL / iframe</dt><dd>
+              <VideoLinkInput value={s.data} placeholder="Paste a video link or embed code" aria-label={`Source ${i + 1} link`}
+                onChange={(data) => update(i, { data })}
+                onFound={({ type, data, site }) => update(i, { type, data, ...(s.label || !site ? {} : { label: site }) })} />
+            </dd></div>
             <div className="row"><dt>Label</dt><dd><input type="text" value={s.label ?? ''} onChange={(e) => update(i, { label: e.target.value || null })} /></dd></div>
             <div className="row"><dt>Audio language</dt><dd>
               <div className="select-wrap">
@@ -269,8 +257,8 @@ export function SourceRows({ sources, onChange }) {
             </dd></div>
             <div className="row"><dt>Subtitles</dt><dd>
               <div className="select-wrap">
-                <select value={typeof s.subtitles === 'object' ? (s.subtitles.type ?? 'yes') : (s.subtitles ?? 'none')}
-                  onChange={(e) => update(i, { subtitles: e.target.value === 'none' ? 'none' : e.target.value === 'yes' ? true : e.target.value })}>
+                <select value={subtitleKind(s.subtitles)}
+                  onChange={(e) => update(i, { subtitles: withSubtitleKind(s.subtitles, e.target.value) })}>
                   <option value="none">none</option><option value="hard">hard sub</option>
                   <option value="soft">soft sub</option><option value="yes">yes (unknown)</option>
                 </select>
@@ -407,6 +395,10 @@ export default function RecordEditor({ entityType, draft, setField }) {
           help="Used when the full date is not known." />
         <RecordField label="Original language" value={draft.originalLanguage} onChange={(v) => setField('originalLanguage', v)} options={langs} />
         <RecordField label="Region" placeholder="e.g. Japan" value={draft.release?.region} onChange={(v) => setField('release.region', v)} />
+        {draft.seriesId === 'anime-1973' ? (
+          <RecordField label="Preservation" value={draft.preservation} onChange={(v) => setField('preservation', v)}
+            options={PRESERVATION_STATUSES.map((s) => ({ value: s.id, label: s.label }))} help="How much of this broadcast still exists." />
+        ) : null}
         <SourceRows sources={draft.sources ?? []} onChange={(list) => setField('sources', list)} />
 
         <h3 className="section-heading span-2">Segments <span className="muted small">({segments.length}; each holds one story)</span></h3>
@@ -432,6 +424,8 @@ export default function RecordEditor({ entityType, draft, setField }) {
       <div className="contribution-form__grid">
         <RecordField label="English title" value={draft.title?.en} onChange={(v) => setField('title.en', v ?? '')} optional={false} />
         <RecordField label="Japanese title" value={draft.title?.ja} onChange={(v) => setField('title.ja', v)} />
+        <RecordField label="Alternate titles" placeholder="Comma-separated" value={(draft.alternateTitles ?? []).join(', ')}
+          onChange={(v) => setField('alternateTitles', v ? v.split(',').map((x) => x.trim()).filter(Boolean) : [])} />
         <RecordField label="Release date" placeholder="YYYY, YYYY-MM or YYYY-MM-DD" value={draft.release?.date} onChange={(v) => setField('release.date', v)} />
         <RecordField label="Date precision" value={draft.release?.precision} onChange={(v) => setField('release.precision', v)}
           options={[{ value: 'day', label: 'Exact day' }, { value: 'month', label: 'Month only' }, { value: 'year', label: 'Year only' }]}
@@ -465,12 +459,10 @@ export default function RecordEditor({ entityType, draft, setField }) {
       <RecordField label="Description" multiline rows={5} value={draft.description} onChange={(v) => setField('description', v)} optional={false} />
       <RecordField label="Image URL" value={draft.image?.url} onChange={(v) => setField('image.url', v)} />
       <RecordField label="Image alt text" value={draft.image?.alt} onChange={(v) => setField('image.alt', v)} />
-      <RecordField label="First appearance" placeholder="Entry id (anime-1979-0004) or a short note"
-        value={draft.firstAppearance?.note ?? draft.firstAppearance?.entryId}
-        onChange={(v) => setField('firstAppearance', {
-          entryId: v && /^(anime-(1979|2005|1973)-\d{4}|movie-\d{4})$/.test(v) ? v : null,
-          note: v && !/^(anime-(1979|2005|1973)-\d{4}|movie-\d{4})$/.test(v) ? v : null,
-        })} />
+      <RecordField label="First appearance (entry ID)" placeholder="e.g. anime-1979-0004" value={draft.firstAppearance?.entryId}
+        onChange={(v) => setField('firstAppearance', { entryId: v, note: draft.firstAppearance?.note ?? null })} />
+      <RecordField label="First appearance (note)" placeholder="e.g. Manga, January 1970" value={draft.firstAppearance?.note}
+        onChange={(v) => setField('firstAppearance', { entryId: draft.firstAppearance?.entryId ?? null, note: v })} />
       {entityType === 'character'
         ? <VoiceActorRows value={draft.voiceActors ?? []} onChange={(list) => setField('voiceActors', list)} />
         : null}

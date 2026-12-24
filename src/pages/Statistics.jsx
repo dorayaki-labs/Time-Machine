@@ -1,11 +1,11 @@
-// Public statistics — a data exploration of the archive and its community.
+// Public statistics: a data exploration of the archive and its community.
 // Accessible to everyone, signed out included: archive numbers come from the
 // loaded catalogue, community numbers from the public activity feed (one
 // request feeds every community chart). A category selector (overall, each
 // series, movies) re-scopes every number and chart at once.
 //
 // Honesty rules (see lib/statsCharts.js for the full list): the archive does
-// not define an EXPECTED episode total, so no invented "X of 1,000" — the
+// not define an EXPECTED episode total, so no invented "X of 1,000", the
 // progress bar shows completeness WITHIN the documented set, labelled as
 // such. Charts render nothing rather than fabricate (unknown ≠ zero), and
 // an episode with multiple segments is still one documented episode.
@@ -63,7 +63,7 @@ function ProgressPanel({ title, subtitle, stats, unit, contributions, contributi
         </div>
         <p className="stats-progress__pct muted small">
           {stats.complete.toLocaleString()} of {documented.toLocaleString()} documented {unit} are
-          fully documented ({pct}%) — completeness within the documented set. The archive defines no
+          fully documented ({pct}%), counting completeness within the documented set. The archive defines no
           expected total, so no share of "every episode ever made" is claimed.
         </p>
       </div>
@@ -72,7 +72,7 @@ function ProgressPanel({ title, subtitle, stats, unit, contributions, contributi
         <div><dt>Fully documented</dt><dd><strong>{stats.complete.toLocaleString()}</strong></dd></div>
         <div><dt>Partially documented</dt><dd><strong>{stats.partial.toLocaleString()}</strong></dd></div>
         <div><dt>Community contributions</dt>
-          <dd><strong>{contributionsKnown ? contributions.toLocaleString() : '—'}</strong></dd></div>
+          <dd><strong>{contributionsKnown ? contributions.toLocaleString() : '-'}</strong></dd></div>
       </dl>
     </section>
   );
@@ -156,7 +156,7 @@ export default function Statistics() {
         <h1>Statistics</h1>
         <p className="page-opening__lead">
           How far the archive reaches, who appears in it, and what the community has been
-          doing — computed live from the records, never estimated.
+          doing, computed live from the records, never estimated.
         </p>
       </div>
 
@@ -209,7 +209,7 @@ export default function Statistics() {
           <BarChart bars={characterRanking.slice(0, 8).map((r) => ({ id: r.id, label: r.name, value: r.value, href: `/characters/${r.id}` }))} />
         </ChartCard>
         {characterRanking.length > 3 ? (
-          <ChartCard title="Fewest appearances" note="Among characters that appear at least once — no claim is made about characters with no recorded appearances.">
+          <ChartCard title="Fewest appearances" note="Among characters that appear at least once. No claim is made about characters with no recorded appearances.">
             <BarChart bars={[...characterRanking].reverse().slice(0, 5).map((r) => ({ id: r.id, label: r.name, value: r.value, href: `/characters/${r.id}` }))} />
           </ChartCard>
         ) : null}
@@ -257,7 +257,7 @@ export default function Statistics() {
 
       <p className="muted small stats-footnote">
         <Icon name="alert" size={13} /> Every number on this page is computed live from the archive
-        records and the public activity feed — nothing is estimated, and where the archive is
+        records and the public activity feed. Nothing is estimated, and where the archive is
         silent (no source, no appearance, no date) the charts stay silent too.
       </p>
     </PageContainer>

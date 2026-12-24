@@ -1,6 +1,6 @@
 // Owner-only user management panel. Separate from the Moderation Panel on
 // purpose: the directory lists EVERY account and exposes role changes and
-// ban management. The frontend gate (isOwner) is convenience only — the
+// ban management. The frontend gate (isOwner) is convenience only, the
 // manage-users Edge Function re-verifies the owner role on every call, and
 // the protected-field triggers make ban/role columns unwritable from any
 // browser session.
@@ -14,7 +14,7 @@ import Avatar from '@/components/Avatar.jsx';
 import { useAuth, isOwner } from '@/hooks/useAuth.jsx';
 import { listUsers, setUserRole, banUser, unbanUser } from '@/lib/staffApi.js';
 
-const fmtDay = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—');
+const fmtDay = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '-');
 
 function RoleSelect({ user, busy, disabled, onChange }) {
   return (
@@ -48,7 +48,7 @@ function BanDialog({ user, onClose, onConfirm, busy }) {
         </div>
         <div className="modal__body">
           <p className="muted small">
-            The account immediately loses contributions, edits and staff actions — enforced
+            The account immediately loses contributions, edits and staff actions, enforced
             server-side on every protected request. Their role is preserved and restored when the
             ban is lifted. The reason is shown to them in the site banner.
           </p>
@@ -144,7 +144,7 @@ export default function OwnerPanel() {
       const res = await listUsers({ q: q.trim() || undefined, role: roleFilter || undefined, banned: banFilter === '' ? undefined : banFilter === 'banned' });
       if (seq !== loadSeq.current) return;
       if (res && res.error) throw new Error(res.error);
-      // The list action answers { ok, users: [...] } — unwrap the envelope,
+      // The list action answers { ok, users: [...] }, unwrap the envelope,
       // accepting a bare array too, so users state is always a real array.
       setUsers(Array.isArray(res) ? res : Array.isArray(res?.users) ? res.users : []);
     } catch (err) {
@@ -183,7 +183,7 @@ export default function OwnerPanel() {
   );
   const onUnban = (user) => act(
     () => unbanUser(user.id),
-    `${user.display_name} can contribute again — their previous role is restored.`,
+    `${user.display_name} can contribute again. Their previous role is restored.`,
   );
 
   const filtered = useMemo(() => (Array.isArray(users) ? users : []).filter((u) => {
@@ -221,7 +221,7 @@ export default function OwnerPanel() {
         <h1>User management</h1>
         <p className="page-opening__lead">
           Every registered account, with roles, ban state and contribution statistics. Role ladders
-          and permissions follow the existing checker / admin / owner structure — all actions are
+          and permissions follow the existing checker / admin / owner structure. All actions are
           validated server-side and recorded in the audit log.
         </p>
       </div>
@@ -268,7 +268,7 @@ export default function OwnerPanel() {
       )}
       <p className="muted small" style={{ marginTop: '1rem' }}>
         Roles are ranked member → checker → admin → owner. The owner role itself can never be
-        granted, changed or removed here — recovery follows the documented SQL procedure — and you
+        granted, changed or removed here (recovery follows the documented SQL procedure), and you
         cannot change your own account, so ownership cannot be lost by accident.
       </p>
     </PageContainer>

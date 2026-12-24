@@ -6,8 +6,8 @@
 //
 // Tokens are Supabase session access tokens. The easiest way to get one:
 // sign in on the deployed site, run in the browser console:
-//   (await window.__tm_debug_session())   — or copy from DevTools → Application
-// Alternatively mint one via the CLI: supabase functions … (not available) —
+//   (await window.__tm_debug_session()): or copy from DevTools → Application
+// Alternatively mint one via the CLI: supabase functions … (not available),
 // the browser console route is the intended one.
 //
 // What it verifies (each step prints PASS/FAIL):
@@ -47,7 +47,7 @@ const call = async (name, token, body) => {
 
 let failed = 0;
 const check = (name, ok, detail = '') => {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `: ${detail}` : ''}`);
   if (!ok) failed++;
 };
 

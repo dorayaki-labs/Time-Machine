@@ -1,5 +1,5 @@
 // Ambient poster glow: a blurred halo of the artwork's own colours bleeding
-// out from behind the frame, so the page picks up the poster's palette — a
+// out from behind the frame, so the page picks up the poster's palette, a
 // white-and-blue poster bleeds white on its light side and blue on its blue
 // side. Two symmetric washes are sampled from the picture's left and right
 // edges (an average would muddy everything into one grey), and they fade
@@ -7,7 +7,7 @@
 //
 // Implementation notes:
 //   * The colours are sampled ONCE per image (canvas, 2×16 px strips from
-//     each edge, made robust by try/catch — a tainted canvas, a missing
+//     each edge, made robust by try/catch, a tainted canvas, a missing
 //     image or a data URI that will not decode all degrade to "no glow",
 //     never a broken page).
 //   * The washes are ::before/::after pseudo-elements driven by CSS custom
@@ -35,7 +35,7 @@ function averageOf(img, sx, sy, sw, sh) {
  *
  *  Image hosts split into two kinds: those that send CORS headers (GitHub
  *  raw and same-origin deployments do; `crossOrigin='anonymous'` loads and
- *  the canvas reads cleanly) and those that do not (some external CDNs —
+ *  the canvas reads cleanly) and those that do not (some external CDNs,
  *  the anonymous load itself fails there). For the second kind the poster
  *  is re-fetched WITHOUT the CORS attribute only to check it exists; the
  *  canvas stays untouchable, so the glow gracefully skips: a decorative

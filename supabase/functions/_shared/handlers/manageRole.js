@@ -1,4 +1,4 @@
-// POST /functions/v1/manage-role — appoint or revoke checkers and admins.
+// POST /functions/v1/manage-role: appoint or revoke checkers and admins.
 //
 //   { action: 'grant' | 'revoke', role: 'checker' | 'admin',
 //     discordId?: string, userId?: uuid, reason?: string }
@@ -33,7 +33,7 @@ export async function handleManageRole(req, { db, authApi, env, webhooks }) {
   const target = body.discordId
     ? await db.profileByDiscordId(String(body.discordId).trim())
     : body.userId ? await db.profileById(body.userId) : null;
-  if (!target) return json({ error: 'Target user not found — check the Discord ID or user ID.' }, 404);
+  if (!target) return json({ error: 'Target user not found. Check the Discord ID or user ID.' }, 404);
 
   if (isOwner(target.role)) return json({ error: 'The owner role cannot be changed here.' }, 403);
   if (target.id === actor.id) return json({ error: 'You cannot change your own role.' }, 403);

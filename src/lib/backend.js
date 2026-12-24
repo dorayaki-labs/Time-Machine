@@ -1,5 +1,5 @@
 // Backend client. VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are the ONLY
-// credentials the frontend ever holds — both are public by design (the anon
+// credentials the frontend ever holds, both are public by design (the anon
 // key plus RLS and server-side permission checks are the security boundary).
 // When these are not configured the site runs in "archive-only" mode: all
 // backend-powered pages show a friendly notice and the archive keeps working.
@@ -23,7 +23,7 @@ const url = (() => {
   try {
     const parsed = new URL(withScheme);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
-    // WHATWG URL parsing is lenient — "https://garbage!!" parses instead of
+    // WHATWG URL parsing is lenient, "https://garbage!!" parses instead of
     // throwing. A real backend host has a dot (project-ref.supabase.co);
     // localhost and raw IPs are the explicit development exceptions.
     const host = parsed.hostname;
@@ -36,7 +36,7 @@ const url = (() => {
 
 if (!url && rawUrl) {
   console.error('Time Machine: running in archive-only mode. VITE_SUPABASE_URL is set '
-    + 'but is not a valid http(s) URL — use the Project URL from Supabase → Settings '
+    + 'but is not a valid http(s) URL. Use the Project URL from Supabase → Settings '
     + '→ Data API, e.g. https://<project-ref>.supabase.co');
 } else if (url && !anonKey) {
   console.error('Time Machine: running in archive-only mode. VITE_SUPABASE_ANON_KEY '
@@ -92,9 +92,9 @@ function functionError(message, { status = null, cause = null, timeout = false }
 }
 
 function networkHint(status) {
-  if (status === 401) return 'Your session has expired — sign in again and retry.';
+  if (status === 401) return 'Your session has expired. Sign in again and retry.';
   if (status === 403) return 'Your account does not have permission for this action.';
-  if (status === 429) return 'The backend asked you to slow down — wait a moment and retry.';
+  if (status === 429) return 'The backend asked you to slow down. Wait a moment and retry.';
   return null;
 }
 
@@ -103,12 +103,12 @@ function networkHint(status) {
  *
  * Reliability contract (the fix for randomly unresponsive buttons):
  *   * every request gets a hard 30 s timeout, so `busy` state can never hang
- *     forever — the button re-enables and the user sees a clear message;
+ *     forever: the button re-enables and the user sees a clear message;
  *   * the token is refreshed PROACTIVELY when close to expiry, and a 401
  *     triggers exactly one refresh + retry (safe: the function rejected the
  *     original request before doing any work, so nothing can be duplicated);
  *   * state-changing operations are NEVER automatically retried on network
- *     or timeout errors — an ambiguity could double-apply a commit, so those
+ *     or timeout errors, an ambiguity could double-apply a commit, so those
  *     surface as explicit errors instead.
  */
 export async function callFunction(name, body, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
@@ -132,7 +132,7 @@ export async function callFunction(name, body, { timeoutMs = DEFAULT_TIMEOUT_MS 
       if (err?.name === 'AbortError') {
         throw functionError(
           `The backend did not answer within ${Math.round(timeoutMs / 1000)} seconds. `
-          + 'It may be starting up — try again in a moment.',
+          + 'It may be starting up. Try again in a moment.',
           { timeout: true, cause: err },
         );
       }
@@ -144,7 +144,7 @@ export async function callFunction(name, body, { timeoutMs = DEFAULT_TIMEOUT_MS 
       throw functionError(
         'Could not reach the submission service. Check your connection, then try again. '
         + 'If the site address changed recently, the backend ALLOWED_ORIGINS secret '
-        + 'must include it exactly — see DEPLOYMENT.md, step D8.',
+        + 'must include it exactly. See DEPLOYMENT.md, step D8.',
         { cause: err },
       );
     } finally {
@@ -164,7 +164,7 @@ export async function callFunction(name, body, { timeoutMs = DEFAULT_TIMEOUT_MS 
   if (!res.ok) {
     const hint = networkHint(res.status);
     const base = parsed?.error ?? `The request failed (${res.status}).`;
-    const err = functionError(hint ? `${base} — ${hint}` : base, { status: res.status });
+    const err = functionError(hint ? `${base} ${hint}` : base, { status: res.status });
     err.fieldErrors = parsed?.errors ?? null;
     throw err;
   }

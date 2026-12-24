@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
 import Avatar from '@/components/Avatar.jsx';
 import CharacterCard from '@/components/CharacterCard.jsx';
+import EntryEditDialog from '@/components/EntryEditDialog.jsx';
 import EpisodeCard from '@/components/EpisodeCard.jsx';
 import GadgetCard from '@/components/GadgetCard.jsx';
 import Icon from '@/components/Icon.jsx';
@@ -173,14 +174,12 @@ function Browse() {
   );
 }
 
-const HELP = {
-  picture: { text: 'Has no picture yet', action: 'Add one', form: 'images' },
-  summary: { text: 'Has no summary yet', action: 'Write one', form: 'metadata-correction' },
-};
+const listed = (words) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]);
 
 export default function MemberHome({ member }) {
   useDocumentTitle();
   const { settings } = useAppSettings();
+  const [helping, setHelping] = useState(null); // the record open in the editor
   const entries = getAllEntries();
   const picks = useMemo(
     () => dailyPicks({ entries, characters: getCharacters(), gadgets: getGadgets(), seed: member.id }),
@@ -200,8 +199,11 @@ export default function MemberHome({ member }) {
         <Section title="Jump back in" cards>
           <div className="grid grid--episodes">
             {recent.map((e) => (
-              <MediaCard key={e.id} to={e.url} kind="episode" seed={e.id} image={e.image?.url ?? null} title={displayTitle(e)} glow>
-                <p className="media-card__meta">{SERIES[e.seriesId].label} / #{e.number}</p>
+              // Every card is the same wide shape. A movie's tall poster stands
+              // whole in the middle instead of being squeezed into it.
+              <MediaCard key={e.id} to={e.url} kind="episode" seed={e.id} image={e.image?.url ?? null} title={displayTitle(e)} glow
+                media={e.kind === 'movie' && e.image?.url ? <MediaImage kind="episode" seed={e.id} src={e.image.url} alt={e.image.alt ?? ''} className="media--poster" backdrop /> : null}>
+                <p className="media-card__meta">{e.kind === 'movie' ? `Movie / No. ${e.number}` : `${SERIES[e.seriesId].label} / #${e.number}`}</p>
               </MediaCard>
             ))}
           </div>
@@ -224,15 +226,15 @@ export default function MemberHome({ member }) {
           </Section>
         ) : null}
         {help ? (
-          <Section title="Know one of these?" note="Three episodes that could use your help today.">
+          <Section title="Know one of these?" note="Almost finished. Each one only misses a thing or two.">
             <ul className="help-list">
-              {picks.help.map(({ entry, needs }) => (
-                <li key={entry.id}>
+              {picks.help.map(({ item, needs }) => (
+                <li key={item.id}>
                   <div>
-                    <Link to={entry.url}>{displayTitle(entry)}</Link>
-                    <p>{SERIES[entry.seriesId].label} #{entry.number}. {HELP[needs].text}.</p>
+                    <Link to={item.url ?? (item.id.startsWith('char-') ? `/characters/${item.id}` : `/gadgets/${item.id}`)}>{item.kind ? displayTitle(item) : item.name.en}</Link>
+                    <p>{item.kind ? `${SERIES[item.seriesId].label} #${item.number}` : item.id.startsWith('char-') ? 'Character' : 'Gadget'}. Only needs: {listed(needs)}.</p>
                   </div>
-                  <Link to={`/contribute?category=${HELP[needs].form}&entry=${encodeURIComponent(entry.id)}`} className="btn btn--ghost btn--sm">{HELP[needs].action}</Link>
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => setHelping(item)}>Help out</button>
                 </li>
               ))}
             </ul>
@@ -247,6 +249,7 @@ export default function MemberHome({ member }) {
       {settings.homeEpisodes ? <Browse /> : null}
 
       <Section title="Recent contributions"><RecentContributions /></Section>
+      {helping ? <EntryEditDialog entry={helping} onClose={() => setHelping(null)} /> : null}
     </PageContainer>
   );
 }

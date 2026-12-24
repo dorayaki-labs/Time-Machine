@@ -1,5 +1,5 @@
 // Discord webhook notifications. The webhook URLs live only in the
-// DISCORD_WEBHOOK_URL and DISCORD_BAN_WEBHOOK_URL function secrets — they
+// DISCORD_WEBHOOK_URL and DISCORD_BAN_WEBHOOK_URL function secrets, they
 // never reach the browser.
 //
 // Delivery is outbox-based for idempotence: one row per event key. If the
@@ -19,7 +19,7 @@ const GITHUB_REPO = 'dorayaki-labs/time-machine';
 
 // One visual identity for every log: same author block, per-event icon and
 // accent colour. Discord embed limits: title 256, description 4096, 25
-// fields, field name 256, field value 1024, footer 2048, total 6000 — all
+// fields, field name 256, field value 1024, footer 2048, total 6000, all
 // enforced in finalizeEmbed() below.
 const EVENT_STYLE = {
   submitted:     { icon: '📝', label: 'Contribution Submitted', color: 0x5865f2 },
@@ -97,7 +97,7 @@ function person(p) {
   };
 }
 
-/** "Name (@handle · ID 123)" — the standard identity line used everywhere. */
+/** "Name (@handle · ID 123)", the standard identity line used everywhere. */
 export function personLine(p) {
   const who = person(p);
   if (!who) return 'Unknown';
@@ -119,7 +119,7 @@ function entryLine(entry) {
   if (typeof entry === 'string') return `\`${entry}\``;
   const kind = entry.type ? `${entry.type[0].toUpperCase()}${entry.type.slice(1)}` : null;
   const id = entry.id ? `\`${entry.id}\`` : null;
-  const name = entry.name ? ` — ${truncate(sanitize(entry.name), 80)}` : '';
+  const name = entry.name ? `: ${truncate(sanitize(entry.name), 80)}` : '';
   return [kind, id].filter(Boolean).join(' ') + name;
 }
 
@@ -144,7 +144,7 @@ function changeValue(kind, before, after) {
 }
 
 // Embed field budget for change lists: 25 fields max, and the last one may
-// be the overflow notice — leave headroom for the identity/record fields.
+// be the overflow notice, leave headroom for the identity/record fields.
 const MAX_CHANGE_FIELDS = 16;
 
 function changeFields(changes) {
@@ -163,7 +163,7 @@ function changeFields(changes) {
   if (list.length > MAX_CHANGE_FIELDS) {
     fields.push({
       name: '…and more',
-      value: `${list.length - MAX_CHANGE_FIELDS} further field(s) changed — see the commit for the full diff.`,
+      value: `${list.length - MAX_CHANGE_FIELDS} further field(s) changed. See the commit for the full diff.`,
       inline: false,
     });
   }
@@ -173,7 +173,7 @@ function changeFields(changes) {
 /**
  * Builds the embed body for an event. Payloads are structured (see the
  * handlers): { actor, contributor, reviewer, target, entry, commit, changes,
- * notes, reason, number, title, role } — every field optional, and the
+ * notes, reason, number, title, role }, every field optional, and the
  * builder degrades gracefully when a piece is missing or arrives in the old
  * plain-string shape.
  */
@@ -247,7 +247,7 @@ export function buildBanEmbed(event, data = {}) {
   if (!unbanned) {
     fields.push({
       name: '📜 Reason',
-      value: data.reason ? truncate(sanitize(data.reason), 900) : '*No reason recorded — the hammer strikes in mysterious ways.*',
+      value: data.reason ? truncate(sanitize(data.reason), 900) : '*No reason recorded. The hammer strikes in mysterious ways.*',
       inline: false,
     });
   }

@@ -4,52 +4,17 @@ body {
   margin: 0;
   font-family: var(--font);
   font-size: var(--fs-base, 16px);
-  line-height: 1.6;
+  line-height: var(--line-height, 1.6);
   color: var(--text);
   background: var(--bg);
   transition: background 0.25s var(--ease), color 0.25s var(--ease);
 }
 
-/* ---------------------------------------------------------------------------
-   GlassMorphism support. Every theme defines --panel-tint/--header-tint; in
-   the opaque themes they ARE the plain surfaces, so nothing changes. The
-   glass theme sets them translucent, and this one rule block adds the
-   backdrop blur that finishes the effect — with a solid readable fallback
-   where backdrop-filter is unsupported (@supports gates the translucent
-   tint too, so legacy browsers never get unreadable see-through panels).
-   Only the chrome surfaces (header, cards, dropdowns, modals) route through
-   these tokens; body text areas stay on opaque --surface/--bg so contrast
-   never depends on what sits behind a panel.
-   ------------------------------------------------------------------------- */
-.site-header, .theme-menu__panel, .modal, .search-dialog, .media-card,
-.page-contributions, .collapsible, .film-record, .profile, .contribute-form-wrap,
-.contribution-modal__fields .modal__body, .studio-panel {
-  background: var(--panel-tint, var(--surface));
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header, .theme-menu__panel, .modal, .search-dialog, .media-card,
-  .page-contributions, .collapsible, .film-record, .profile, .contribute-form-wrap {
-    -webkit-backdrop-filter: blur(var(--panel-blur, 0px));
-    backdrop-filter: blur(var(--panel-blur, 0px));
-  }
-}
-:root[data-theme='glass'] { --panel-blur: 14px; }
-/* Raised panels get the light-catching hairline that sells the glass. */
-:root[data-theme='glass'] .media-card,
-:root[data-theme='glass'] .modal,
-:root[data-theme='glass'] .search-dialog {
-  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
-}
-:root[data-theme='glass'] .site-header {
-  background: var(--header-tint);
-  -webkit-backdrop-filter: blur(var(--panel-blur, 14px)) saturate(1.2);
-  backdrop-filter: blur(var(--panel-blur, 14px)) saturate(1.2);
-}
 /* Theme transitions keep the cross-fade smooth. */
 .site-header, .media-card, .modal, .search-dialog { transition: background 0.25s var(--ease), border-color 0.25s var(--ease); }
 
 /* A faint paper grain so large empty areas are not perfectly flat. The grain
-   is a theme setting — [data-grain='off'] removes it entirely. */
+   is a theme setting, [data-grain='off'] removes it entirely. */
 body::before {
   content: '';
   position: fixed;
@@ -65,7 +30,7 @@ body::before {
 #root { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
 .site-main { flex: 1; }
 
-h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 var(--s-3); font-weight: 600; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 var(--s-3); font-family: var(--font-heading, var(--font)); font-weight: var(--heading-weight, 600); letter-spacing: -0.01em; }
 h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
 h2 { font-size: 1.35rem; }
 h3 { font-size: 1.05rem; }
@@ -77,7 +42,7 @@ img { max-width: 100%; display: block; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 button { font: inherit; color: inherit; }
 
-.container { width: min(var(--max), 100% - 2 * var(--s-5)); margin-inline: auto; }
+.container { width: min(max(var(--max), 62vw), 100% - 2 * var(--s-5)); margin-inline: auto; }
 .container--narrow { max-width: 780px; }
 
 /* The slim rounded scrollbar, in theme colours. */
@@ -119,7 +84,7 @@ button { font: inherit; color: inherit; }
 /* page-in must NOT keep its fill state: a retained transform on .site-main
    would become the containing block for every position: fixed descendant
    (modals, lightboxes, dropdown panels), pinning them to the page instead
-   of the viewport — the "dialog opens far down the page" bug. `backwards`
+   of the viewport, the "dialog opens far down the page" bug. `backwards`
    keeps the enter animation and clears the transform when it ends. */
 
 @keyframes rise-in {
@@ -152,9 +117,11 @@ button { font: inherit; color: inherit; }
   margin-bottom: var(--s-2);
 }
 
+.eyebrow--plain { font-family: var(--font); font-size: 0.92rem; letter-spacing: 0; text-transform: none; }
+
 .btn {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  padding: 9px 18px; border-radius: var(--r-sm); border: 1px solid transparent;
+  padding: 9px 18px; border-radius: var(--r-btn, var(--r-sm)); border: 1px solid transparent;
   font-weight: 500; font-size: 0.95rem; cursor: pointer;
   transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
 }
@@ -381,7 +348,7 @@ button { font: inherit; color: inherit; }
   position: fixed; inset: 0; z-index: 90;
   /* margin-top auto/centre: the dialog is ALWAYS centred in the viewport,
      and when it is taller than the viewport the overlay scrolls to reach
-     its top and bottom — instead of the old place-items: center, which
+     its top and bottom, instead of the old place-items: center, which
      pinned a tall dialog's top out of reach above the fold. */
   display: flex; flex-direction: column; justify-content: center;
   align-items: center;

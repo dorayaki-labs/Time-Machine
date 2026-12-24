@@ -1,7 +1,7 @@
 // GitHub-style contribution calendar: one month at a time, Monday-first
 // grid of activity squares. Month arrows page backwards freely and forwards
 // only up to the current month (never into the future). Levels are theme
-// accent mixes, so every theme — built-in or custom — renders correctly.
+// accent mixes, so every theme, built-in or custom, renders correctly.
 //
 // What counts as activity is defined once in lib/profileStats.js:
 // contributions SUBMITTED that day, regardless of outcome.

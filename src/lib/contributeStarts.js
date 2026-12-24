@@ -29,11 +29,17 @@ export function prefillEntry(categoryId, entryId) {
 export const startFor = (formId) => STARTS.find((item) => item.forms.includes(formId)) ?? null;
 export const choicesFor = (start) => start.forms.map((id) => ({ id, label: FORM_NAMES[id] }));
 
-/* Unsent answers per form, kept until the page is refreshed, so they survive
-   closing the pop-up. The entry a link asked
+/* Unsent answers per form, kept in this browser until they are sent, so they
+   survive closing the pop-up, a refresh and a power cut. The entry a link asked
    for is stored too: it fills the ID in once, then the typed answer wins. */
-const drafts = {};
-export const keepDraft = (formId, values, entryId = null) => { drafts[formId] = { values, entryId }; };
+const KEY = 'tm-draft-forms';
+const drafts = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })();
+const typedIn = (value) => (Array.isArray(value) ? value.length > 0 : Boolean(value));
+export const keepDraft = (formId, values, entryId = null) => {
+  if (values && Object.values(values).some(typedIn)) drafts[formId] = { values, entryId };
+  else delete drafts[formId];
+  try { localStorage.setItem(KEY, JSON.stringify(drafts)); } catch { /* no room: they last until a refresh */ }
+};
 export const startingValues = (formId, entryId = null) => {
   const draft = drafts[formId];
   if (draft?.values && draft.entryId === entryId) return draft.values;

@@ -3,7 +3,7 @@
 //   { entityType: 'episode'|'movie'|'character'|'gadget',
 //     entityId:   'anime-1979-0004' | 'char-nobita' | …,
 //     mode:       'update' | 'create' | 'delete',
-//     record:     { …the complete new record… }        — update/create only }
+//     record:     { …the complete new record… }, update/create only }
 //
 // The server never trusts the client's paths: it derives every path from the
 // entity type, series and number, fetches the CURRENT file from GitHub,
@@ -112,7 +112,7 @@ export async function applyArchivePatch(github, patch, opts = {}) {
       if (currentFile.missing) return { error: `${patch.entityId} does not exist in the archive.` };
       if (patch.baseRecord !== undefined
           && deepDiff(patch.baseRecord, currentFile.content).length > 0) {
-        if (!allowStale) return { error: `${patch.entityId} changed since it was loaded — reopen the editor and recheck the deletion.` };
+        if (!allowStale) return { error: `${patch.entityId} changed since it was loaded. Reopen the editor and recheck the deletion.` };
       }
       const indexFile = await github.getJsonFile(paths.indexPath);
       if (indexFile.missing) return { error: `Index file ${paths.indexPath} not found.` };
@@ -133,17 +133,17 @@ export async function applyArchivePatch(github, patch, opts = {}) {
       };
     }
     if (mode === 'update' && currentFile.missing) {
-      return { error: `${patch.entityId} does not exist in the archive — use "create" mode.` };
+      return { error: `${patch.entityId} does not exist in the archive. Use "create" mode.` };
     }
     // Optimistic concurrency: when the caller states which version it based
     // the edit on, refuse to overwrite a record that changed since.
     const stale = mode === 'update' && patch.baseRecord !== undefined
       && deepDiff(patch.baseRecord, currentFile.content).length > 0;
     if (stale && !allowStale) {
-      return { error: `${patch.entityId} changed since it was loaded — reopen the editor with the latest version and reapply your changes.` };
+      return { error: `${patch.entityId} changed since it was loaded. Reopen the editor with the latest version and reapply your changes.` };
     }
     if (mode === 'create' && !currentFile.missing) {
-      return { error: `${patch.entityId} already exists — use "update" mode.` };
+      return { error: `${patch.entityId} already exists. Use "update" mode.` };
     }
     if (record?.id !== paths.entityId) {
       return { error: `record.id must be "${paths.entityId}".` };
@@ -173,9 +173,9 @@ export async function applyArchivePatch(github, patch, opts = {}) {
 
     const changes = mode === 'update'
       ? deepDiff(currentFile.content, record)
-      : [{ field: '(new entry)', before: null, after: `${record.id} — ${recordLabel(record) ?? ''}`.replace(/ — $/, '').trim() }];
+      : [{ field: '(new entry)', before: null, after: `${record.id}: ${recordLabel(record) ?? ''}`.replace(/: $/, '').trim() }];
     if (mode === 'update' && changes.length === 0) {
-      return { error: 'The proposed values are identical to the current record — nothing to change.', noChange: true, current: currentFile.content, entity: { type: entityType, id: paths.entityId, number: paths.number } };
+      return { error: 'The proposed values are identical to the current record, so there is nothing to change.', noChange: true, current: currentFile.content, entity: { type: entityType, id: paths.entityId, number: paths.number } };
     }
     return { files, changes, indexChanged, stale, current: currentFile.content, entity: { type: entityType, id: paths.entityId, number: paths.number } };
   }
@@ -188,7 +188,7 @@ export async function applyArchivePatch(github, patch, opts = {}) {
   if (mode === 'delete') {
     if (index === -1) return { error: `${patch.entityId} does not exist in the archive.` };
     if (patch.baseRecord !== undefined && deepDiff(patch.baseRecord, list[index]).length > 0 && !allowStale) {
-      return { error: `${patch.entityId} changed since it was loaded — reopen the editor and recheck the deletion.` };
+      return { error: `${patch.entityId} changed since it was loaded. Reopen the editor and recheck the deletion.` };
     }
     const nextList = list.filter((_, i) => i !== index);
     const fileValidation = validateEntityFile(nextList, entityType);
@@ -202,15 +202,15 @@ export async function applyArchivePatch(github, patch, opts = {}) {
     };
   }
   if (mode === 'update' && index === -1) {
-    return { error: `${patch.entityId} does not exist — use "create" mode.` };
+    return { error: `${patch.entityId} does not exist. Use "create" mode.` };
   }
   const stale = mode === 'update' && patch.baseRecord !== undefined
     && deepDiff(patch.baseRecord, list[index]).length > 0;
   if (stale && !allowStale) {
-    return { error: `${patch.entityId} changed since it was loaded — reopen the editor with the latest version and reapply your changes.` };
+    return { error: `${patch.entityId} changed since it was loaded. Reopen the editor with the latest version and reapply your changes.` };
   }
   if (mode === 'create' && index !== -1) {
-    return { error: `${patch.entityId} already exists — use "update" mode.` };
+    return { error: `${patch.entityId} already exists. Use "update" mode.` };
   }
   if (record?.id !== patch.entityId) return { error: `record.id must be "${patch.entityId}".` };
 
@@ -229,7 +229,7 @@ export async function applyArchivePatch(github, patch, opts = {}) {
     : [{ field: '(new record)', before: null, after: record.name?.en ?? record.name?.ja ?? record.id }];
 
   if (mode === 'update' && changes.length === 0) {
-    return { error: 'The proposed values are identical to the current record — nothing to change.', noChange: true, current: list[index], entity: { type: entityType, id: patch.entityId, number: null } };
+    return { error: 'The proposed values are identical to the current record, so there is nothing to change.', noChange: true, current: list[index], entity: { type: entityType, id: patch.entityId, number: null } };
   }
   return {
     files: [{ path: paths.arrayPath, content: serialize(nextList) }],

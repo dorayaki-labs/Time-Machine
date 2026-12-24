@@ -14,6 +14,14 @@ import { filterEntries, sortEntries, paginate, availableYears, availableLanguage
 
 const DEFAULTS = { q: '', sort: 'number-asc', numMin: '', numMax: '', year: '', language: '', availability: '', character: '', preservation: '', page: '1' };
 
+// Where and when each series was shown, above its title.
+const AIRED = {
+  'anime-1973': 'Nippon TV · 1973',
+  'anime-1979': 'TV Asahi · 1979 to 2005',
+  'anime-2005': 'TV Asahi · 2005 to now',
+  movies: 'In cinemas since 1980',
+};
+
 /** Shared catalogue page for Anime (1979), Anime (2005), Movies and the historical 1973 section. */
 export default function CatalogBrowser({ seriesId, before = null }) {
   const series = getSeries(seriesId);
@@ -59,7 +67,7 @@ export default function CatalogBrowser({ seriesId, before = null }) {
     <PageContainer className="catalog">
       <header className="catalog-header">
         <div className="catalog-header__body">
-          <p className="eyebrow">{isMovie ? 'Theatrical catalogue' : 'Television catalogue'}</p>
+          {AIRED[series.id] ? <p className="eyebrow eyebrow--plain">{AIRED[series.id]}</p> : null}
           <h1>{series.title}</h1>
           <p className="catalog-header__desc">{series.description}</p>
           <dl className="stat-row">

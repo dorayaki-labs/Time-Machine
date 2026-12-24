@@ -1,6 +1,6 @@
 /* Backend-powered UI: account menu, statistics, contribution log, moderation
-   panel. These pages use the same design tokens as the rest of the site —
-   including user themes from the Customization Studio — so nothing here
+   panel. These pages use the same design tokens as the rest of the site,
+   including user themes from the Customization Studio, so nothing here
    defines its own colours, radii or shadows. */
 
 .account-menu { position: relative; margin-inline-end: 0.35rem; }
@@ -51,7 +51,7 @@
 .log-item__meta { font-size: 0.85rem; color: var(--text-2); }
 .log-item__num { font-family: var(--mono); font-size: 0.8rem; color: var(--text-3); }
 
-/* ---------- status chips (shared — colours come from the theme) ---------- */
+/* ---------- status chips (shared, colours come from the theme) ---------- */
 
 .chip--pending { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
 .chip--accepted { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
@@ -130,3 +130,28 @@
 }
 
 .submission__who { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+
+/* ---------- picking characters and gadgets by name ---------- */
+.picker { min-width: 0; }
+.picker__chosen { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--s-2); padding: 0; list-style: none; }
+.picker__chosen li { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 6px 4px 4px; font-size: 0.88rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.picker__chosen li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker__chosen button { display: grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0; cursor: pointer; color: var(--text-2); background: none; border: 0; border-radius: 4px; }
+.picker__chosen button:hover { color: var(--bad); background: var(--surface-3); }
+.picker--single .picker__chosen { margin: 0; }
+.picker--single .picker__chosen li { width: 100%; min-height: 42px; }
+.picker--single .picker__chosen li > span:nth-child(2) { flex: 1; }
+.picker__face { display: grid; place-items: center; flex: none; width: 28px; height: 28px; overflow: hidden; color: var(--text-3); background: var(--surface-3); border-radius: 5px; }
+.picker__face img { width: 100%; height: 100%; object-fit: cover; }
+.picker__face--gadget img { object-fit: contain; }
+.picker__search { position: relative; }
+.picker__search input { width: 100%; }
+.picker__list {
+  position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; max-height: 264px; margin: 0; padding: 4px; overflow-y: auto; list-style: none;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-sm); box-shadow: var(--shadow-soft);
+}
+.picker__list li { display: flex; align-items: center; gap: 10px; padding: 5px 8px; cursor: pointer; border-radius: 5px; }
+.picker__list li.is-active { background: var(--accent-soft); }
+.picker__list small { margin-left: auto; color: var(--text-3); white-space: nowrap; }
+.picker__list .picker__none { padding: 9px; color: var(--text-2); cursor: default; }
+.repeat-row { align-items: start; }

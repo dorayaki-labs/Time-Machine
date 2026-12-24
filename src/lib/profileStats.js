@@ -1,5 +1,5 @@
 // Pure computations behind the profile experience: contribution tallies and
-// the GitHub-style activity calendar. No fetching, no React — everything
+// the GitHub-style activity calendar. No fetching, no React, everything
 // here is unit-testable (scripts/test-profile-stats.mjs) and shared by the
 // private profile (/account) and the public profile pages, so both always
 // agree on what the numbers mean.
@@ -7,7 +7,7 @@
 // ACTIVITY RULE (one definition, used everywhere):
 //   A day's activity = the number of contributions the account SUBMITTED
 //   that day (created_at), regardless of current status. The calendar shows
-//   work done, not outcomes — accepted/declined/deleted are visible in the
+//   work done, not outcomes, accepted/declined/deleted are visible in the
 //   tallies instead. Entries with a missing created_at are ignored, never
 //   bucketed into a fake "today" (unknown is not zero, and it is not now).
 
@@ -49,7 +49,7 @@ export function activityByDay(rows) {
 /**
  * Intensity level (0..4) for one day's count, given the month's maximum.
  * GitHub-style quartiles: 0 stays 0 (no activity), otherwise the count is
- * scaled against the busiest day of the visible month — an empty-but-active
+ * scaled against the busiest day of the visible month, an empty-but-active
  * month still shows its busiest day at full intensity.
  */
 export function activityLevel(count, maxInMonth) {
@@ -74,7 +74,7 @@ export function monthsAway(month, today = new Date()) {
 
 /**
  * The grid for one calendar month: weeks of 7 days, Monday-first (GitHub
- * layout). Each cell: { key, date, inMonth, level, count } — out-of-month
+ * layout). Each cell: { key, date, inMonth, level, count }, out-of-month
  * cells carry inMonth: false and are rendered as blanks. `maxInMonth` comes
  * from activityByDay over the SAME month so levels are stable per view.
  */

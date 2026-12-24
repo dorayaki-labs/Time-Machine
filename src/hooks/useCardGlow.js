@@ -3,18 +3,18 @@ import { useEffect, useRef } from 'react';
 /**
  * Card pointer glow: a soft light follows the cursor across the card. Written
  * for the episode cards; any card can opt in with `useCardGlow()` and a
- * `media-card--glow` class. Purely decorative — the hover motion itself stays
+ * `media-card--glow` class. Purely decorative, the hover motion itself stays
  * the plain slide-up lift.
  *
  * Performance rules (the site must stay smooth on old hardware):
  *  - zero React state: the position is written to CSS custom properties
  *    (--spot-x/--spot-y) on the element itself, so a pointer move never
  *    re-renders the component;
- *  - writes are coalesced through one requestAnimationFrame — at most one
+ *  - writes are coalesced through one requestAnimationFrame, at most one
  *    style write per frame no matter how fast the pointer moves;
  *  - the listeners live on the card element (no global handlers) and are
  *    removed on leave/unmount;
- *  - pointer: coarse devices (touch) and reduced-motion users get no glow —
+ *  - pointer: coarse devices (touch) and reduced-motion users get no glow,
  *    the effect is decorative only. The studio's "Card pointer glow" toggle
  *    hides it via [data-card-glow='off'] regardless.
  */

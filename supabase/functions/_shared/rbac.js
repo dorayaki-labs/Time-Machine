@@ -13,7 +13,7 @@ export const isAdmin = (role) => atLeast(role, 'admin');
 export const isOwner = (role) => role === 'owner';
 
 // Checkers (and above) review, accept, decline and delete contributions, and
-// may make direct archive edits — but never on their own submissions. The
+// may make direct archive edits, but never on their own submissions. The
 // owner has ultimate authority and may also handle their own submissions.
 export function canReviewContribution(role, reviewerId, contribution) {
   if (!isStaff(role)) return false;
@@ -60,7 +60,7 @@ export function checkRoleAction(actor, action, targetRole) {
 
 // ---------------------------------------------------------------------------
 // Ban management (used by manage-users; the owner panel and the staff admin
-// tab are convenience UIs — every rule here is enforced again server-side).
+// tab are convenience UIs, every rule here is enforced again server-side).
 // ---------------------------------------------------------------------------
 
 /** Admins and the owner may ban; the owner may never be banned. */
@@ -75,7 +75,7 @@ export const canUnbanUser = canBanUser;
 
 /**
  * Role changes through the owner panel: owner-only, by explicit target user,
- * never on an owner row and never on yourself — the owner cannot accidentally
+ * never on an owner row and never on yourself, the owner cannot accidentally
  * remove their own ownership, and privilege escalation via self-edit is
  * structurally impossible. Target roles stay inside the existing ladder.
  */

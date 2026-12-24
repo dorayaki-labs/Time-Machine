@@ -4,7 +4,7 @@ import Icon from './Icon.jsx';
 /**
  * A detail section with its own expand/collapse control (the summary and the
  * synopsis collapse independently of each other). The open/close animation is
- * the CSS grid-rows trick — 0fr ⇄ 1fr — so it works for content of any height
+ * the CSS grid-rows trick, 0fr ⇄ 1fr, so it works for content of any height
  * without JavaScript measuring, and `prefers-reduced-motion` disables it.
  * Collapsed panels are also hidden from assistive technology.
  */

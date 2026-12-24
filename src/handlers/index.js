@@ -3,8 +3,8 @@ import Embed, { meta as embedMeta } from './Embed.js';
 
 /**
  * The source handlers. Each handles one kind of viewing source entry:
- *   direct — a plain media file URL, played through video.js
- *   embed  — an iframe from a provider, shown as-is with no player of ours
+ *   direct: a plain media file URL, played through video.js
+ *   embed: an iframe from a provider, shown as-is with no player of ours
  * Anything else (a bare outbound link, an unknown type) falls through to the
  * plain-link row in SourceList.
  */

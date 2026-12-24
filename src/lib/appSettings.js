@@ -1,6 +1,6 @@
 // Unified app settings: behaviour and layout preferences that are NOT part
 // of a visual theme (the Customisation Studio owns the looks; this owns the
-// "how does the site behave" side — top bar layout, optional buttons,
+// "how does the site behave" side, top bar layout, optional buttons,
 // popups). Kept deliberately tiny: one schema, one storage key, one context.
 
 import { NAV_ITEMS } from '@/components/navItems.js';
@@ -120,7 +120,7 @@ export const APP_SETTINGS = {
   },
   homeHelp: {
     label: 'Know one of these?',
-    description: 'Episodes that still need a picture or a summary.',
+    description: 'Nearly finished entries that only miss a thing or two.',
     type: 'toggle', default: true,
   },
   homeEpisodes: {
@@ -137,7 +137,7 @@ export const APP_SETTINGS = {
   },
   discordPopup: {
     label: 'Discord invite popup',
-    description: 'The occasional "Join our Discord" popup. "Don\'t show again" turns this off — turn it back on here.',
+    description: 'The occasional "Join our Discord" popup. "Don\'t show again" turns this off, and you can turn it back on here.',
     type: 'toggle',
     default: true,
   },

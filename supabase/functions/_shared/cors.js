@@ -68,7 +68,7 @@ export function checkOrigin(req, env) {
 }
 
 /** The browser demands Access-Control-Allow-Origin on the ACTUAL response,
- *  not just on the preflight — without it every POST dies as "NetworkError"
+ *  not just on the preflight, without it every POST dies as "NetworkError"
  *  even when the preflight passed. Wrap each handler's response with this so
  *  every reply to an allowed origin carries the headers. */
 export function withCors(response, req, env) {

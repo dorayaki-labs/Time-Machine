@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
+import PeoplePicker from './PeoplePicker.jsx';
+import VideoLinkInput from './VideoLinkInput.jsx';
 import { SegmentEditor, blankSegment, nextSegmentSuffix } from './RecordEditor.jsx';
 import { validateForm, normalizeUrl } from '@/lib/contributionForms.js';
 import { segmentName, segmentsOf, setPath, withSegments } from '@/lib/segmentDraft.js';
@@ -30,7 +32,12 @@ function Field({ field, value, error, onChange, formId, locked = null }) {
       <label htmlFor={id}>{field.label}{locked ? null : field.required ? <span className="field__req" aria-hidden="true"> *</span> : <span className="field__opt"> (optional)</span>}</label>
       {locked ? <WhyLocked id={`${id}-why`} text={locked} /> : null}
       </div>
-      {field.type === 'textarea' ? <textarea rows={field.rows ?? 3} {...common} />
+      {field.type === 'character' || field.type === 'gadget' ? (
+        <PeoplePicker single kind={field.type} inputId={id} label={field.label} ids={value ? [value] : []} onChange={([picked = '']) => onChange(field.name, picked)} />
+      ) : field.type === 'video' ? (
+        <VideoLinkInput {...common} rows={field.rows ?? 3} placeholder={field.placeholder} onChange={(text) => onChange(field.name, text)}
+          onFound={({ type, data, site }) => { onChange(field.name, data); onChange('sourceType', type); if (site) onChange('label', (label) => label || site); }} />
+      ) : field.type === 'textarea' ? <textarea rows={field.rows ?? 3} {...common} />
         : field.type === 'select' ? (
           <div className="select-wrap">
             <select {...common}><option value="">Choose…</option>{field.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
@@ -60,7 +67,7 @@ export default function ContributionForm({ category, initialValues = null, onVal
 
   // The backend rejects unauthenticated submissions, so the UI shows the
   // login prompt instead of a form that could only fail. Auth state loads
-  // asynchronously — wait for it so a signed-in user never sees a flash of
+  // asynchronously: wait for it so a signed-in user never sees a flash of
   // the prompt.
   if (backendConfigured && ready && !user) {
     return (
@@ -68,7 +75,7 @@ export default function ContributionForm({ category, initialValues = null, onVal
         <span className="submission-result__icon"><Icon name="user" size={24} /></span>
         <h3>Sign in to contribute</h3>
         <p>Contributions are tied to a Discord account so the community can credit you, follow up
-          on your submission, and keep the archive accountable. Browsing never needs an account —
+          on your submission, and keep the archive accountable. Browsing never needs an account;
           contributing always does.</p>
         <div className="btn-row">
           <button type="button" className="btn btn--primary" onClick={signIn}>
@@ -83,7 +90,7 @@ export default function ContributionForm({ category, initialValues = null, onVal
   }
 
   const onChange = (name, value) => {
-    setValues((v) => ({ ...v, [name]: value }));
+    setValues((v) => ({ ...v, [name]: typeof value === 'function' ? value(v[name]) : value }));
     if (errors[name]) setErrors((e) => { const n = { ...e }; delete n[name]; return n; });
   };
 
@@ -178,7 +185,7 @@ export default function ContributionForm({ category, initialValues = null, onVal
       return (
         <div className="submission-result" role="status">
           <span className="submission-result__icon"><Icon name="check" size={24} /></span>
-          <h3>Submitted — thank you!</h3>
+          <h3>Submitted, thank you!</h3>
           <p>Your contribution is number <strong className="mono">#{result.number}</strong>. It is now
             pending review by a checker. You can follow its status any time in{' '}
             <Link to="/account">My contributions</Link>.</p>
@@ -223,7 +230,7 @@ export default function ContributionForm({ category, initialValues = null, onVal
         style={{ position: 'absolute', left: '-9999px' }} value={values.company ?? ''} onChange={(e) => onChange('company', e.target.value)} />
       <div className="contribution-form__grid">
         {fields.map((f) => (
-          <div key={f.name} className={f.type === 'textarea' ? 'span-2' : ''}>
+          <div key={f.name} className={['textarea', 'video', 'character', 'gadget'].includes(f.type) ? 'span-2' : ''}>
             <Field field={f} value={values[f.name]} error={errors[f.name]} onChange={onChange} formId={formId}
               locked={f.name === 'title' ? titleLock : null} />
           </div>
@@ -263,5 +270,5 @@ function suggestionTitle(category, values) {
   const what = pick('title', 'nameEn', 'field', 'problem');
   const entry = pick('entryId', 'characterId', 'gadgetId');
   const bits = [category.label, what].filter(Boolean);
-  return (entry ? `${bits.join(' — ')} (${entry})` : bits.join(' — ')).slice(0, 200) || category.label;
+  return (entry ? `${bits.join(': ')} (${entry})` : bits.join(': ')).slice(0, 200) || category.label;
 }

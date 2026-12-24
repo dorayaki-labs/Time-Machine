@@ -148,3 +148,17 @@
 @media (max-width: 330px) {
   .grid--people { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- far zoomed in ----------
+   Browser zoom makes the window small in both directions. When it is this low,
+   nothing may stay stuck to the screen: it would cover what you came to read. */
+@media (max-height: 420px) {
+  .site-header { position: static; }
+  .segment-dock { position: relative; left: auto; bottom: auto; width: max-content; max-width: 100%; margin: var(--s-4) auto; transform: none; animation: none; }
+  .search-overlay { padding-top: var(--s-3); }
+  .search-dialog__results { max-height: none; }
+}
+@media (max-width: 300px) {
+  .site-header .icon-btn { width: 36px; height: 36px; }
+  .site-header__panel { padding-inline: 8px; }
+}

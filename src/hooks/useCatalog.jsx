@@ -12,7 +12,7 @@ const CatalogContext = createContext({ ready: false, error: null });
  * browser checks (on tab focus / return to visibility, at most once a
  * minute) whether the repository HEAD moved since the data on screen was
  * loaded. If it did, the catalogue is rebuilt from raw.githubusercontent.com
- * and `version` is bumped — which re-renders every page with the new data.
+ * and `version` is bumped, which re-renders every page with the new data.
  */
 export function CatalogProvider({ children }) {
   const [status, setStatus] = useState({ ready: false, error: null, version: 0 });

@@ -58,7 +58,7 @@ export default function Contribute() {
         <p className="page-head__lead">
           Found a video, spotted a mistake, or know an episode we are missing? The fastest route is
           the <strong>Edit this entry</strong> button on any episode, movie, character or gadget
-          page — it opens the record with your changes ready for a checker to accept in one click.
+          page. It opens the record with your changes ready for a checker to accept in one click.
           The forms below cover everything else.
         </p>
         <ul className="contribute-assurances" aria-label="What contributing involves">

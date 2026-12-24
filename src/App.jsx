@@ -41,7 +41,7 @@ import GiftReveal from '@/components/GiftReveal.jsx';
 import NotFound from '@/pages/NotFound.jsx';
 
 // Pages are imported eagerly, not code-split: the whole app is small, and a
-// single bundle makes every navigation instantaneous — no chunk request, no
+// single bundle makes every navigation instantaneous, no chunk request, no
 // Suspense flicker on first visit to a page.
 
 function ScrollToTop() {
@@ -52,7 +52,7 @@ function ScrollToTop() {
     // thrown back to the top of every new page.
     if (state?.preserveScroll) return;
     // html { scroll-behavior: smooth } would turn this into a long animated
-    // scroll while the new page is already fading in — which reads as the
+    // scroll while the new page is already fading in, which reads as the
     // background glitching. Navigation jumps are always instant.
     const root = document.documentElement;
     const restore = root.style.scrollBehavior;
@@ -73,7 +73,7 @@ function Routed() {
   const { pathname } = useLocation();
   // The fullscreen player must not live inside the animated <main>: the
   // page-in animation carries a transform, and a transformed ancestor turns
-  // position:fixed into position:relative-to-main — the player would render
+  // position:fixed into position:relative-to-main, the player would render
   // 40px tall instead of filling the viewport. The player draws itself.
   if (pathname.startsWith('/play')) {
     return (
@@ -120,7 +120,7 @@ function Routed() {
         <Route path="/account" element={<Account />} />
         <Route path="/staff" element={<Staff />} />
         <Route path="/owner" element={<OwnerPanel />} />
-        {/* Public contributor profiles live under /account/<username> — a
+        {/* Public contributor profiles live under /account/<username>, a
             dedicated prefix that can never shadow or be shadowed by any
             archive route (past, present or future), and never hijacks the
             404. /account itself stays the signed-in user's own profile. */}

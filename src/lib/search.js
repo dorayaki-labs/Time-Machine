@@ -25,7 +25,7 @@ function buildDocs() {
     });
     // Individual segments of multi-segment broadcasts are independently
     // discoverable: the result opens the parent episode with that segment
-    // pre-selected. Single-segment episodes need no separate document —
+    // pre-selected. Single-segment episodes need no separate document,
     // their episode entry already carries the story.
     if (!isMovie && isMultiSegment(e)) {
       e.segments.forEach((seg, i) => {

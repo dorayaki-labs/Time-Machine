@@ -1,5 +1,5 @@
 // Manga: a Coming Soon page. The section is real architecture (route, nav
-// entry, footer link) but no catalogue yet — an honest, polished placeholder
+// entry, footer link) but no catalogue yet, an honest, polished placeholder
 // instead of empty grids or fake data. When manga records arrive, this page
 // becomes the same CatalogBrowser the other sections use, and the nav item
 // drops its `soon` marker.

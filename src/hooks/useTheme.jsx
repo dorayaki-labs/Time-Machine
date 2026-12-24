@@ -6,7 +6,7 @@
 // The active theme is either a built-in palette id ('light', 'dark', …) or
 // 'custom:<uuid>' pointing at a theme saved in localStorage. The studio also
 // drives a live preview through `preview()` that changes the document
-// immediately without touching what is saved — `clearPreview()` puts
+// immediately without touching what is saved, `clearPreview()` puts
 // everything back.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -47,10 +47,11 @@ function initialActiveId(customThemes) {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-// Feature attributes any theme may set — cleared before each application so
+// Feature attributes any theme may set, cleared before each application so
 // a value from the previous theme can never linger when the next one leaves
 // the setting at its default.
-const FEATURE_ATTRS = ['data-grain', 'data-cards-desc', 'data-hover-lift', 'data-card-glow', 'data-motion', 'data-underline-links', 'data-strong-focus'];
+const FEATURE_ATTRS = ['data-grain', 'data-cards-desc', 'data-hover-lift', 'data-card-glow', 'data-motion', 'data-underline-links', 'data-strong-focus',
+  'data-glass', 'data-glass-header', 'data-glass-cards', 'data-glass-windows', 'data-backdrop', 'data-pattern'];
 
 /**
  * Writes a resolved theme to the document: base palette attribute, inline
@@ -61,7 +62,7 @@ const FEATURE_ATTRS = ['data-grain', 'data-cards-desc', 'data-hover-lift', 'data
 export function applyThemeToDocument({ baseTheme, settings }) {
   const root = document.documentElement;
   root.dataset.theme = baseTheme;
-  const { vars, attrs } = themeToStyle({ settings: settings ?? {} });
+  const { vars, attrs } = themeToStyle({ baseTheme, settings: settings ?? {} });
 
   // Clear last theme's overrides first so removing a colour in the studio
   // really falls back to the base palette.
@@ -118,7 +119,7 @@ export function ThemeProvider({ children }) {
       if (!previewing) localStorage.setItem(STORAGE_KEY, nextActiveId);
       setStorageWarning(null);
     } catch {
-      setStorageWarning('Your browser blocked saving (private mode, or storage is full). Themes work for this visit, but they will be gone after a refresh — export the ones you want to keep.');
+      setStorageWarning('Your browser blocked saving (private mode, or storage is full). Themes work for this visit, but they will be gone after a refresh. Export the ones you want to keep.');
     }
   }, [previewing]);
 

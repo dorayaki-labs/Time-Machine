@@ -1,5 +1,5 @@
 // The public contribution log: real activity from the backend, merged from
-// two public views — submissions (with their outcome) and direct archive
+// two public views, submissions (with their outcome) and direct archive
 // edits/deletions. Shows who did what, when, with avatars; review reasons
 // and payloads stay private to the people involved. Every row is pressable
 // and opens a large detail view of that event.
@@ -71,7 +71,7 @@ export default function ContributionLog() {
         <p className="eyebrow">Community project</p>
         <h1>Contribution log</h1>
         <p className="page-opening__lead">
-          Every change to the archive, newest first — submissions, review decisions, staff edits.
+          Every change to the archive, newest first: submissions, review decisions, staff edits.
           Open any entry for the details; review notes stay between the people involved.
         </p>
       </div>

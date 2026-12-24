@@ -1,8 +1,8 @@
 // Attribution facts for an archive entry, derived purely from the public
-// activity rows (public_log + public_edits shapes). No fetching, no React —
+// activity rows (public_log + public_edits shapes). No fetching, no React,
 // the EntryAttribution component feeds it rows and renders what comes back.
 //
-// Honesty rules: nothing is fabricated — a record with no recorded activity
+// Honesty rules: nothing is fabricated, a record with no recorded activity
 // gets null; "originally documented by" is the EARLIEST recorded act (first
 // accepted contribution, or the earliest staff direct edit for records that
 // predate the contribution system); "last updated by" is the most recent of

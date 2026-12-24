@@ -1,4 +1,4 @@
-// "Edit & send for review" — the member-facing record editor shown as a
+// "Edit & send for review", the member-facing record editor shown as a
 // dialog on every archive detail page. Loads the raw record file, lets the
 // user edit it (structured or raw JSON), shows exactly what will change, and
 // submits it as an `archive-edit` contribution: the patch is applied to the
@@ -8,29 +8,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import Avatar from './Avatar.jsx';
+import ChangesTable from './ChangesTable.jsx';
+import DraftNotice from './DraftNotice.jsx';
+import Popup from './Popup.jsx';
+import { RecordPreview } from './ContributePreview.jsx';
 import RecordEditor, { findEntity } from './RecordEditor.jsx';
 import { useAuth } from '@/hooks/useAuth.jsx';
-import { deepDiff, fmtChangeValue } from '@/lib/diff.js';
+import useAutosave from '@/hooks/useAutosave.js';
+import { deepDiff } from '@/lib/diff.js';
+import { mergeEdit, readDraft } from '@/lib/drafts.js';
 import { submitArchiveEdit } from '@/lib/staffApi.js';
 import { entityTypeFor } from './EntryActions.jsx';
-
-function ChangesTable({ changes }) {
-  if (!changes.length) return <p className="muted small">Nothing has been changed yet.</p>;
-  return (
-    <table className="changes-table">
-      <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
-      <tbody>
-        {changes.map((c, i) => (
-          <tr key={i}>
-            <td className="mono">{c.field}</td>
-            <td className="mono">{fmtChangeValue(c.before)}</td>
-            <td className="mono">{fmtChangeValue(c.after)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
 
 export default function EntryEditDialog({ entry, onClose }) {
   const { user, profile, ready, backendConfigured, signIn } = useAuth();
@@ -43,22 +31,23 @@ export default function EntryEditDialog({ entry, onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState(null);
+  const [restored, setRestored] = useState(null); // { at, clashes } when an unfinished edit came back
+
+  const draftKey = `${entityType}:${entry.id}`;
+  const open = (record) => { setDraft(structuredClone(record)); setRawJson(JSON.stringify(record, null, 2)); };
 
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  useEffect(() => {
-    // Raw record file — the server compares it against GitHub for freshness.
+    // Raw record file, the server compares it against GitHub for freshness.
     const raw = findEntity(entityType, entry.id);
     if (raw) {
-      setBase(JSON.parse(JSON.stringify(raw)));
-      setDraft(JSON.parse(JSON.stringify(raw)));
-      setRawJson(JSON.stringify(raw, null, 2));
+      setBase(structuredClone(raw));
+      const saved = readDraft(draftKey);
+      const merged = saved?.base ? mergeEdit(saved.base, saved.record, raw) : null;
+      setRestored(merged ? { at: saved.at, clashes: merged.clashes } : null);
+      if (merged) setNote(saved.note ?? '');
+      open(merged?.record ?? raw);
     }
-  }, [entityType, entry.id]);
+  }, [entityType, entry.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setField = (path, value) => setDraft((d) => {
     const next = structuredClone(d);
@@ -71,6 +60,12 @@ export default function EntryEditDialog({ entry, onClose }) {
 
   const changes = useMemo(() => (base && draft ? deepDiff(base, draft) : []), [base, draft]);
 
+  const unfinished = useMemo(() => {
+    if (!base || !draft) return undefined;
+    return changes.length || note.trim() ? { base, record: draft, note } : null;
+  }, [base, draft, changes, note]);
+  const forget = useAutosave(draftKey, unfinished);
+
   const submit = async () => {
     setBusy(true); setError(null);
     try {
@@ -82,37 +77,29 @@ export default function EntryEditDialog({ entry, onClose }) {
         baseRecord: base,
         note: note.trim() || null,
       });
+      forget();
       setDone(res);
     } catch (err) {
       setError(err.message);
     } finally { setBusy(false); }
   };
 
-  // ---- gate: the backend must be configured for edits to go anywhere ----
-  if (!backendConfigured) {
-    return (
-      <div className="modal-overlay" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <div className="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="entry-edit-title">
-          <div className="modal__head">
-            <h3 id="entry-edit-title">Edit & send for review</h3>
-            <button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={19} /></button>
-          </div>
-          <div className="modal__body"><p className="notice">The contribution backend is not connected, so direct edits cannot be sent.</p></div>
-        </div>
-      </div>
-    );
-  }
+  const editing = backendConfigured && ready && user && draft && !done;
 
   return (
-    <div className="modal-overlay" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="entry-edit-title">
-        <div className="modal__head">
-          <h3 id="entry-edit-title">Edit <span className="mono">{entry.id}</span> & send for review</h3>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={19} /></button>
-        </div>
-
-        {done ? (
-          <div className="modal__body">
+    <Popup
+      icon="edit"
+      title={<>Edit <span className="mono give-dialog__id">{entry.id}</span></>}
+      dirty={Boolean(editing) && changes.length > 0}
+      onDiscard={forget}
+      onClose={onClose}
+      preview={editing ? <RecordPreview entityType={entityType} id={entry.id} record={draft} /> : null}
+    >
+      {(close, tryClose) => (
+        !backendConfigured ? (
+          <p className="notice">The contribution backend is not connected, so direct edits cannot be sent.</p>
+        ) : done ? (
+          <div>
             <div className="submission-result" role="status">
               <span className="submission-result__icon"><Icon name="check" size={24} /></span>
               <h4>Sent for review as #{done.number}</h4>
@@ -121,13 +108,13 @@ export default function EntryEditDialog({ entry, onClose }) {
                 do, the record updates in the repository and appears here without a redeploy.
                 Track it in <Link to="/account">My contributions</Link>.
               </p>
-              <div className="btn-row"><button type="button" className="btn btn--primary" onClick={onClose}>Done</button></div>
+              <div className="btn-row"><button type="button" className="btn btn--primary" onClick={close}>Done</button></div>
             </div>
           </div>
         ) : !ready ? (
-          <div className="modal__body"><p className="muted small">Checking your session…</p></div>
+          <div><p className="muted small">Checking your session…</p></div>
         ) : !user ? (
-          <div className="modal__body">
+          <div>
             <div className="submission-result submission-result--gate" role="note">
               <span className="submission-result__icon"><Icon name="user" size={24} /></span>
               <h4>Sign in to edit the archive</h4>
@@ -136,10 +123,11 @@ export default function EntryEditDialog({ entry, onClose }) {
             </div>
           </div>
         ) : !draft ? (
-          <div className="modal__body"><p className="notice notice--warn">This record could not be loaded for editing. Refresh the page and try again.</p></div>
+          <div><p className="notice notice--warn">This record could not be loaded for editing. Refresh the page and try again.</p></div>
         ) : (
-          <>
-            <div className="modal__body">
+          <div className="archive-popup">
+            <div>
+              <DraftNotice restored={restored} onStartOver={() => { open(base); setNote(''); setRestored(null); }} />
               <p className="submission__meta" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Avatar name={profile?.display_name} url={profile?.avatar_url} size={26} />
                 You are proposing a change to the public record. Nothing is published until a checker accepts it.
@@ -164,7 +152,7 @@ export default function EntryEditDialog({ entry, onClose }) {
               )}
 
               <h4 className="section-heading" style={{ marginTop: '1.2rem' }}>Your changes</h4>
-              <ChangesTable changes={changes} />
+              <ChangesTable changes={changes} empty="Nothing has been changed yet." />
 
               <div className="field" style={{ marginTop: '1rem' }}>
                 <label htmlFor="entry-edit-note">What did you change and why? <span className="field__req" aria-hidden="true"> *</span></label>
@@ -174,16 +162,16 @@ export default function EntryEditDialog({ entry, onClose }) {
 
               {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
             </div>
-            <div className="modal__foot">
+            <div className="submission__actions">
               <button type="button" className="btn btn--primary" disabled={busy || changes.length === 0 || !note.trim()}
                 title={!note.trim() ? 'Describe what you changed and why first' : undefined} onClick={submit}>
                 {busy ? 'Sending…' : 'Send for review'}
               </button>
-              <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
+              <button type="button" className="btn btn--ghost" onClick={tryClose}>Cancel</button>
             </div>
-          </>
-        )}
-      </div>
-    </div>
+          </div>
+        )
+      )}
+    </Popup>
   );
 }

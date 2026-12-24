@@ -1,4 +1,4 @@
-// Edge Function: manage-users — owner-only user directory, role changes and
+// Edge Function: manage-users, owner-only user directory, role changes and
 // bans (see _shared/handlers/manageUsers.js).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { makeDb } from '../_shared/db.js';

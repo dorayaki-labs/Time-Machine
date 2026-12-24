@@ -1,16 +1,16 @@
 // Contribution attribution for an archive page: who originally documented
 // the record, who last updated it, and who verified it. Sourced ONLY from
 // the public activity views (public_log for contributions, public_edits for
-// staff direct edits) — no fabricated historical authorship: a record with
+// staff direct edits), no fabricated historical authorship: a record with
 // no recorded activity renders nothing.
 //
 // Rules (kept honest on purpose):
-//   * "Originally documented by" — the earliest recorded act on the entry:
+//   * "Originally documented by", the earliest recorded act on the entry:
 //     the first accepted contribution, or the earliest staff direct edit if
 //     the record predates the contribution system.
-//   * "Last updated by" — the most recent accepted contribution review or
+//   * "Last updated by", the most recent accepted contribution review or
 //     staff direct edit.
-//   * "Verified by" — the checker who reviewed the newest accepted
+//   * "Verified by": the checker who reviewed the newest accepted
 //     contribution (a direct edit carries no review; none is claimed).
 //   * Names link to the contributor's public profile when they have one.
 
@@ -37,7 +37,7 @@ function AttributionPerson({ who, when, children }) {
 
 // The public activity feeds are shared by every archive page that shows
 // attribution. One module-level promise per session: the first page loads
-// them, every other page reuses the rows — no refetch per page view. Public,
+// them, every other page reuses the rows, no refetch per page view. Public,
 // immutable-ish data; exactly what the contribution log already serves.
 let activityCache = null;
 function loadPublicActivity() {
@@ -57,7 +57,7 @@ function loadPublicActivity() {
 
 /**
  * The attribution panel for one archive page. Fetches the public activity
- * once (the views are public — no sign-in needed), derives the facts and
+ * once (the views are public, no sign-in needed), derives the facts and
  * renders nothing when the entry has no recorded history.
  */
 export default function EntryAttribution({ entryId }) {

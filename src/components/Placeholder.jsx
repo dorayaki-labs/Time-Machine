@@ -2,7 +2,7 @@
  * The shared SVG placeholder family. One component draws every placeholder
  * kind (episode, segment, movie, character, gadget, book) so they all read as
  * siblings: the same construction lines, the same accent, the same
- * "intentionally blank" framing — a missing picture should look designed, not
+ * "intentionally blank" framing, a missing picture should look designed, not
  * broken.
  *
  * Everything is painted with theme tokens (currentColor + the --placeholder-*
@@ -75,7 +75,7 @@ const ART = {
 export default function Placeholder({ kind = 'episode', label = null, className = '' }) {
   const art = ART[kind] ?? ART.episode;
   return (
-    <div className={`media__ph ${className}`} role="img" aria-label={label ? `${label} — artwork not documented yet` : 'Artwork not documented yet'}>
+    <div className={`media__ph ${className}`} role="img" aria-label={label ? `${label}: artwork not documented yet` : 'Artwork not documented yet'}>
       <svg viewBox="0 0 280 156" fill="none" aria-hidden="true" className="media__ph-art">
         {art}
       </svg>

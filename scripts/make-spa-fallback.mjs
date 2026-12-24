@@ -1,7 +1,7 @@
 // Builds the SPA routing fallback for GitHub Pages:
-//   * dist/404.html — bounces /<base>/any/deep/path to /<base>/?/any/deep/path
+//   * dist/404.html: bounces /<base>/any/deep/path to /<base>/?/any/deep/path
 //     (index.html carries the matching restore snippet)
-//   * dist/200.html — the Surge equivalent, so one build serves both hosts
+//   * dist/200.html: the Surge equivalent, so one build serves both hosts
 // Run after `npm run build`.
 
 import { readFile, writeFile } from 'node:fs/promises';

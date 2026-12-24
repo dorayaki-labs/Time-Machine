@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Migrates episode records from schema 3 (one story per record) to schema 4
 // (a broadcast episode containing one or more segments). Movies stay on
-// schema 3 — they are single stories by nature.
+// schema 3: they are single stories by nature.
 //
 // Safety properties:
-//   * Idempotent — a record already carrying `segments` is left untouched,
+//   * Idempotent: a record already carrying `segments` is left untouched,
 //     so the script can be run any number of times without duplicating.
-//   * Non-destructive — with --backup, each changed file is copied to
+//   * Non-destructive: with --backup, each changed file is copied to
 //     <file>.pre-v4.bak first. Existing fields are MOVED, never dropped:
 //     story-level fields become segment 1, broadcast-level fields stay put.
-//   * Verifiable — run with --check to validate every file after migrating
+//   * Verifiable: run with --check to validate every file after migrating
 //     and print a per-catalogue summary of what moved where.
 //
 // Usage:

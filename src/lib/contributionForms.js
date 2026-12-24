@@ -4,7 +4,7 @@ import { getLanguages } from './catalog.js';
 import { parseDate } from './dates.js';
 
 const langOptions = () => getLanguages().map((l) => ({ value: l.code, label: `${l.name} (${l.native})` }));
-const urlList = (label = 'Reference URLs') => ({ name: 'references', label, type: 'textarea', rows: 3, validate: 'urlList', help: 'One link per line, e.g. https://example.com/page — leave empty if you have none.' });
+const urlList = (label = 'Reference URLs') => ({ name: 'references', label, type: 'textarea', rows: 3, validate: 'urlList', help: 'One link per line, e.g. https://example.com/page. Leave empty if you have none.' });
 
 export const CONTRIBUTION_CATEGORIES = [
   {
@@ -41,7 +41,7 @@ export const CONTRIBUTION_CATEGORIES = [
     label: 'Character information',
     summary: 'Add or improve a character record.',
     fields: () => [
-      { name: 'characterId', label: 'Character ID (if it exists)', type: 'text', placeholder: 'e.g. char-nobita' },
+      { name: 'characterId', label: 'Which character?', type: 'character', help: 'Leave empty if it is not in the archive yet.' },
       { name: 'nameEn', label: 'English name', type: 'text', required: true },
       { name: 'nameJa', label: 'Japanese name', type: 'text' },
       { name: 'aliases', label: 'Aliases', type: 'text', help: 'Separate with commas.' },
@@ -54,7 +54,7 @@ export const CONTRIBUTION_CATEGORIES = [
     label: 'Gadget information',
     summary: 'Add or improve a gadget record.',
     fields: () => [
-      { name: 'gadgetId', label: 'Gadget ID (if it exists)', type: 'text', placeholder: 'e.g. gadget-anywhere-door' },
+      { name: 'gadgetId', label: 'Which gadget?', type: 'gadget', help: 'Leave empty if it is not in the archive yet.' },
       { name: 'nameEn', label: 'English name', type: 'text', required: true },
       { name: 'nameJa', label: 'Japanese name', type: 'text' },
       { name: 'description', label: 'Description', type: 'textarea', rows: 3, required: true },
@@ -81,20 +81,20 @@ export const CONTRIBUTION_CATEGORIES = [
   {
     id: 'source',
     label: 'Viewing source submission',
-    summary: 'Suggest a place to watch an episode or movie — a direct video file or an embed.',
+    summary: 'Suggest a place to watch an episode or movie: a direct video file or an embed.',
     fields: () => [
       { name: 'entryId', label: 'Episode or movie ID', type: 'text', required: true, placeholder: 'e.g. movie-0001', validate: 'entryId' },
+      { name: 'data', label: 'The video URL or iframe code', type: 'video', rows: 3, required: true,
+        placeholder: 'Paste a link or the <iframe> code', help: 'The type below is filled in from it.' },
       { name: 'sourceType', label: 'Source type', type: 'select', required: true, options: [
-        { value: 'direct', label: 'Direct video — the file itself, e.g. site.com/videos/video.mp4' },
-        { value: 'embed', label: 'Embed — an iframe URL or the full iframe code' }] },
-      { name: 'data', label: 'The video URL or iframe code', type: 'textarea', rows: 3, required: true,
-        help: 'For direct: the media file URL. For embed: the embed URL or the whole <iframe …> snippet.' },
+        { value: 'direct', label: 'Direct video: the file itself, e.g. site.com/videos/video.mp4' },
+        { value: 'embed', label: 'Embed: an iframe URL or the full iframe code' }] },
       { name: 'label', label: 'Source name', type: 'text', placeholder: 'e.g. Blu-ray rip, TV broadcast' },
       { name: 'language', label: 'Audio language', type: 'text', placeholder: 'e.g. Japanese' },
       { name: 'subtitles', label: 'Subtitles', type: 'select', options: [
         { value: 'none', label: 'None' },
-        { value: 'hard', label: 'Yes — hard sub (burned into the video)' },
-        { value: 'soft', label: 'Yes — soft sub (toggleable track)' }] },
+        { value: 'hard', label: 'Yes, hard sub (burned into the video)' },
+        { value: 'soft', label: 'Yes, soft sub (toggleable track)' }] },
       { name: 'subLanguages', label: 'Subtitle languages', type: 'text', placeholder: 'e.g. English, Spanish' },
       { name: 'quality', label: 'Quality', type: 'text', placeholder: 'e.g. 1080p, DVD rip' },
       { name: 'info', label: 'Additional information', type: 'textarea', rows: 3 },

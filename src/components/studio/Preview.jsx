@@ -1,93 +1,47 @@
-// The studio's live preview. It renders real Time Machine components with
-// their real classes, so the tokens shown here are exactly the ones the live
-// site is using — the whole site updates behind the studio anyway; this
-// panel just gathers the important pieces in one place. All content is
-// preview-only; nothing here touches the archive or the backend.
-
+// Real pieces of the site, side by side. The theme being edited is applied to
+// the whole page, so what these show is exactly what the archive will look like.
+import EpisodeCard from '../EpisodeCard.jsx';
+import GadgetCard from '../GadgetCard.jsx';
+import MovieCard from '../MovieCard.jsx';
 import Icon from '../Icon.jsx';
+import { getEntries, getGadgets } from '@/lib/catalog.js';
 
-const SAMPLE_CARD = {
-  number: 1234,
-  title: 'The Time Machine Blues',
-  ja: 'タイムマシンでぶん回そう',
-  meta: '1979 · 10 min',
-};
+const withPicture = (items) => items.find((item) => item.image?.url) ?? items[0];
 
 export default function StudioPreview() {
+  const episode = withPicture(getEntries('anime-2005'));
+  const movie = withPicture(getEntries('movies'));
+  const gadget = withPicture(getGadgets());
   return (
-    <div className="studio-preview" aria-label="Live preview of the current settings">
-      <p className="studio-preview__note">
-        <Icon name="check" size={13} /> Applied to the site as you edit — nothing is kept until you save.
+    <div className="studio-preview" inert>
+      <div className="studio-preview__bar">
+        <strong>Time Machine</strong><span className="is-active">Anime</span><span>Movies</span><span>Gadgets</span><Icon name="search" size={16} />
+      </div>
+      <div className="studio-preview__cards">
+        <div className="studio-preview__main">
+          {episode ? <EpisodeCard entry={episode} /> : null}
+          <div className="studio-preview__text">
+            <h3>The Time Cloth</h3>
+            <p>Wrap something old in it and it is new again. This is how a summary looks, with <a href="/">a link</a> inside.</p>
+            <p className="studio-preview__faint mono">22 April 2005 / Episode 5</p>
+          </div>
+        </div>
+        <div className="studio-preview__pair">
+          {movie ? <MovieCard entry={movie} /> : null}
+          {gadget ? <GadgetCard gadget={gadget} compact /> : null}
+        </div>
+      </div>
+      <div className="btn-row">
+        <span className="btn btn--primary">Open episode</span>
+        <span className="btn btn--ghost">Contribute</span>
+        <span className="chip chip--mono">#5</span>
+      </div>
+      <div className="field"><input type="text" placeholder="Search episodes" readOnly tabIndex={-1} aria-hidden="true" /></div>
+      <p className="studio-preview__status">
+        {[['ok', 'Available'], ['warn', 'Partly lost'], ['bad', 'Lost'], ['review', 'In review']].map(([key, label]) => (
+          <span key={key}><i style={{ background: `var(--${key})` }} />{label}</span>
+        ))}
       </p>
-
-      {/* Navigation specimen */}
-      <div className="studio-spec">
-        <p className="studio-spec__name">Navigation</p>
-        <div className="studio-preview__bar">
-          <span className="studio-preview__brand mono">TIME MACHINE</span>
-          <nav className="studio-preview__nav" aria-hidden="true">
-            <span className="is-active">Movies</span>
-            <span>Characters</span>
-            <span>Gadgets</span>
-          </nav>
-          <span className="studio-preview__icons" aria-hidden="true">
-            <Icon name="palette" size={15} />
-            <Icon name="search" size={15} />
-          </span>
-        </div>
-      </div>
-
-      {/* Typography specimen */}
-      <div className="studio-spec">
-        <p className="studio-spec__name">Typography</p>
-        <strong className="studio-preview__h">Nobita’s Dinosaur</strong>
-        <p className="studio-preview__p">
-          Nobita digs up a fossil egg and hatches it, raising a plesiosaur he names Pisuke. When Pisuke grows too
-          big for modern Tokyo, the gang takes him back to the Cretaceous.
-        </p>
-        <p className="studio-preview__meta mono">1980-03-15 · 92 min · Fukumoto Seitarō</p>
-      </div>
-
-      {/* Buttons & inputs specimen */}
-      <div className="studio-spec">
-        <p className="studio-spec__name">Buttons &amp; inputs</p>
-        <div className="btn-row">
-          <span className="btn btn--primary">View record</span>
-          <span className="btn btn--ghost">Contribute</span>
-          <span className="chip chip--mono mono">#movie-0061</span>
-        </div>
-        <div className="field">
-          <label>Search the archive</label>
-          <input type="text" placeholder="Search episodes by title or number" readOnly />
-        </div>
-      </div>
-
-      {/* Card specimen */}
-      <div className="studio-spec">
-        <p className="studio-spec__name">Catalogue card</p>
-        <div className="media-card" style={{ maxWidth: '260px' }}>
-          <div className="media media--episode studio-preview__art">
-            <span className="media__label mono">EP {SAMPLE_CARD.number}</span>
-          </div>
-          <div className="media-card__body">
-            <h4 className="media-card__title">{SAMPLE_CARD.title}</h4>
-            <p className="media-card__subtitle" lang="ja">{SAMPLE_CARD.ja}</p>
-            <p className="media-card__desc">The gang borrows a time machine to redo a disastrous day, with increasingly creative results.</p>
-            <p className="media-card__meta">{SAMPLE_CARD.meta}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Status & notices specimen */}
-      <div className="studio-spec">
-        <p className="studio-spec__name">Status &amp; notices</p>
-        <div className="studio-preview__row">
-          <span className="status status--available"><span className="status__dot" /> Available</span>
-          <span className="status status--partial"><span className="status__dot" /> Partially lost</span>
-          <span className="status status--lost"><span className="status__dot" /> Lost</span>
-        </div>
-        <p className="notice"><Icon name="check" size={15} /> A community contribution was accepted and published.</p>
-      </div>
     </div>
   );
 }

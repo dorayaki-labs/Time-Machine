@@ -4,7 +4,7 @@ import Icon from './Icon.jsx';
 /**
  * Last line of defence: a record or component that throws shows a friendly
  * card instead of an empty background. The data layer already normalizes
- * editor input, so reaching this means a genuine bug — the message asks for a
+ * editor input, so reaching this means a genuine bug, the message asks for a
  * report the same way the rest of the archive does.
  */
 export default class ErrorBoundary extends Component {

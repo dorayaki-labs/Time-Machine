@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration 0002 — public activity feed.
+-- Migration 0002: public activity feed.
 --
 -- Replaces the accepted-only public_log with a complete public activity
 -- view (submissions, approvals, declines, deletions) plus direct archive
@@ -7,7 +7,7 @@
 -- so the UI can show who did what.
 --
 -- Privacy notes (intentional, do not "fix"):
---   * Pending submissions ARE shown as "new submission" events — they are
+--   * Pending submissions ARE shown as "new submission" events, they are
 --     community activity; their payload stays private.
 --   * Decline/delete reasons, payloads and every other contribution field
 --     are NOT exposed. Only archive-level metadata (number, title, type,

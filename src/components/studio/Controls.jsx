@@ -1,118 +1,93 @@
-// Control primitives for the Customization Studio. Every control is a real
-// setting that drives the live document — there are no decorative controls.
+// The controls of the theme studio. ToggleControl is shared with the settings.
+import { useEffect, useState } from 'react';
+import { fullHex } from '@/lib/themeTools.js';
+import { isValidColor } from '@/lib/themeSchema.js';
 
-import Icon from '../Icon.jsx';
+const isSet = (value) => value !== undefined && value !== null;
 
-export function ControlRow({ label, help, action, children }) {
+function ResetButton({ label, onReset }) {
+  return <button type="button" className="studio-reset" onClick={onReset} aria-label={`Reset ${label}`}>Reset</button>;
+}
+
+function ControlRow({ label, help, action, inline = false, children }) {
   return (
-    <div className="studio-control">
-      <div className="studio-control__head">
-        <span className="studio-control__label">{label}</span>
-        {action}
-      </div>
+    <div className={`studio-control${inline ? ' studio-control--inline' : ''}`}>
+      <div className="studio-control__head"><span className="studio-control__label">{label}</span>{action}</div>
       {children}
       {help ? <p className="studio-control__help">{help}</p> : null}
     </div>
   );
 }
 
-/** Small "back to default" button shown next to a customized value. */
-export function ResetButton({ onReset, label = 'Reset' }) {
+/** `value` is what the theme changed, `fallback` what it has otherwise. */
+export function ColorControl({ label, value, fallback = '#000000', onChange, onReset }) {
+  const shown = isValidColor(value) ? fullHex(value) : fallback;
+  const [typed, setTyped] = useState(shown);
+  useEffect(() => setTyped(shown), [shown]);
   return (
-    <button type="button" className="studio-reset" onClick={onReset} title={label}>
-      <Icon name="arrowLeft" size={13} /> {label}
-    </button>
-  );
-}
-
-export function ColorControl({ label, value, fallback, onChange, onReset }) {
-  const shown = value ?? '';
-  const isHex = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(shown);
-  return (
-    <div className={`studio-color${value ? ' is-set' : ''}`}>
+    <div className="studio-color">
+      <label className="studio-color__swatch" style={{ background: shown }}>
+        <input type="color" value={shown} onChange={(e) => onChange(e.target.value)} aria-label={label} />
+      </label>
       <span className="studio-color__label">{label}</span>
-      <span className="studio-color__value">
-        <span className="studio-color__chip" style={{ background: shown || fallback }} aria-hidden="true" />
-        <input
-          type="text"
-          value={shown}
-          placeholder={fallback}
-          spellCheck={false}
-          aria-label={`${label} (hex colour)`}
-          onChange={(e) => onChange(e.target.value.trim())}
-          className={`mono${shown && !isHex ? ' has-error' : ''}`}
-        />
-        <label className="studio-color__pick" title="Pick a colour">
-          <input
-            type="color"
-            value={isHex ? shown : fallback}
-            onChange={(e) => onChange(e.target.value)}
-            aria-label={`${label} colour picker`}
-          />
-          <Icon name="palette" size={14} />
-        </label>
-        {value ? <button type="button" className="studio-reset" onClick={onReset} title="Reset to the theme default"><Icon name="arrowLeft" size={13} /></button> : null}
-      </span>
-      {shown && !isHex ? <p className="studio-control__help">Use a hex colour like #2b5d8f.</p> : null}
+      {isSet(value) ? <ResetButton label={label} onReset={onReset} /> : null}
+      <input
+        type="text" className={`studio-color__hex mono${isValidColor(typed) ? '' : ' has-error'}`} value={typed} maxLength={7} spellCheck={false}
+        aria-label={`${label} as a code`}
+        onChange={(e) => { const next = e.target.value.trim(); setTyped(next); if (isValidColor(next)) onChange(fullHex(next)); }}
+        onBlur={() => setTyped(shown)}
+      />
     </div>
   );
 }
 
-export function RangeControl({ label, value, fallback, min, max, step, unit, help, onChange, onReset }) {
-  const isSet = value !== undefined && value !== null;
+export function RangeControl({ label, value, fallback, min, max, step, unit = '', help, onChange, onReset }) {
+  const shown = isSet(value) ? value : fallback;
   return (
-    <ControlRow label={label} help={help} action={isSet ? <ResetButton onReset={onReset} /> : null}>
-      <div className="studio-range">
-        <input
-          type="range" min={min} max={max} step={step}
-          value={isSet ? value : fallback}
-          aria-label={label}
-          onChange={(e) => onChange(Number(e.target.value))}
-        />
-        <span className="studio-range__readout mono">{isSet ? `${value}${unit ?? ''}` : `${fallback}${unit ?? ''} (default)`}</span>
-      </div>
+    <ControlRow label={label} help={help} action={(
+      <span className="studio-control__value">
+        {isSet(value) ? <ResetButton label={label} onReset={onReset} /> : null}
+        <span className="mono">{shown}{unit}</span>
+      </span>
+    )}>
+      <input type="range" min={min} max={max} step={step} value={shown} aria-label={label} onChange={(e) => onChange(Number(e.target.value))} />
     </ControlRow>
   );
 }
 
-export function SegmentControl({ label, options, value, fallback, help, onChange, onReset }) {
+export function ChoiceControl({ label, options, value, fallback, help, onChange }) {
   const current = value ?? fallback;
   return (
-    <ControlRow label={label} help={help} action={value !== undefined && value !== null && value !== fallback ? <ResetButton onReset={onReset} /> : null}>
-      <div className="studio-segment" role="radiogroup" aria-label={label}>
+    <ControlRow label={label} help={help}>
+      <div className="studio-choice" role="group" aria-label={label}>
         {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={o.value === current}
-            className={o.value === current ? ' is-active' : ''}
-            onClick={() => onChange(o.value)}
-          >{o.label.replace(' (default)', '')}</button>
+          <button key={o.value} type="button" aria-pressed={o.value === current} className={o.value === current ? 'is-active' : ''}
+            style={o.stack ? { fontFamily: o.stack } : undefined} onClick={() => onChange(o.value)}>
+            {o.label.replace(' (default)', '')}
+          </button>
         ))}
       </div>
     </ControlRow>
   );
 }
 
-export function ToggleControl({ label, value, fallback = true, help, onChange, onReset }) {
-  const on = value === undefined || value === null ? fallback : Boolean(value);
+export function ToggleControl({ label, value, fallback = true, help, onChange }) {
+  const on = isSet(value) ? Boolean(value) : fallback;
   return (
-    <ControlRow
-      label={label}
-      help={help}
-      action={onReset && value !== undefined && value !== null ? <ResetButton onReset={onReset} /> : null}
-    >
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label={label}
-        className={`studio-switch${on ? ' is-on' : ''}`}
-        onClick={() => onChange(!on)}
-      >
+    <ControlRow label={label} help={help}>
+      <button type="button" role="switch" aria-checked={on} aria-label={label} className={`studio-switch${on ? ' is-on' : ''}`} onClick={() => onChange(!on)}>
         <span className="studio-switch__knob" />
       </button>
     </ControlRow>
   );
 }
+
+/** Pictures the site has no icon for. */
+export function UndoIcon({ flipped = false }) {
+  return (
+    <svg className="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={flipped ? { transform: 'scaleX(-1)' } : undefined}>
+      <path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3" />
+    </svg>
+  );
+}
+

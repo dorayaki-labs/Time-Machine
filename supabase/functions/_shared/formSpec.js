@@ -4,7 +4,7 @@
 // Keep the two files in sync when a form changes.
 //
 // Only the validation-relevant attributes are listed: { name, kind, required,
-// validate, min, options } — labels and help text stay in the frontend.
+// validate, min, options }, labels and help text stay in the frontend.
 
 const urlList = (name = 'references') => ({ name, kind: 'textarea', validate: 'urlList' });
 

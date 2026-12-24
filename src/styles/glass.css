@@ -1,0 +1,64 @@
+/* Glass, backgrounds and patterns. Any theme can switch them on (the studio
+   sets the data-* attributes and variables on <html>), so nothing here belongs
+   to one theme. Panels read --panel-tint: solid normally, see-through on glass. */
+.site-header, .theme-menu__panel, .modal, .search-dialog, .media-card,
+.page-contributions, .collapsible, .film-record, .profile, .contribute-form-wrap,
+.contribution-modal__fields .modal__body {
+  background: var(--panel-tint, var(--surface));
+}
+.site-header { background: var(--header-tint); }
+
+:root[data-glass='on'] { --panel-alpha: 62%; --panel-blur: 14px; --glass-saturation: 120%; --glass-edge: 22%; --glass-shine: 0%; }
+
+/* Without blur support see-through panels would be hard to read, so those
+   browsers keep the solid ones. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-glass='on'] {
+    --glass-light: linear-gradient(to bottom, color-mix(in srgb, white var(--glass-shine), transparent), transparent 45%);
+    --glass-tint: color-mix(in srgb, var(--surface) var(--panel-alpha), transparent);
+    --panel-tint: var(--glass-light), var(--glass-tint);
+    --panel-tint-2: color-mix(in srgb, var(--surface-2) var(--panel-alpha), transparent);
+    --header-tint: color-mix(in srgb, var(--bg) var(--panel-alpha), transparent);
+  }
+  :root[data-glass='on']:not([data-glass-header='off']) .site-header,
+  :root[data-glass='on']:not([data-glass-cards='off']) :is(.media-card, .page-contributions, .collapsible, .film-record, .profile, .contribute-form-wrap, .daily, .welcome__stats, .help-list li, .give-card, .submission, .catalogue-card, .theme-card, .studio-panel),
+  :root[data-glass='on']:not([data-glass-windows='off']) :is(.modal, .search-dialog, .theme-menu__panel, .notifications__panel, .account-menu__panel, .segment-dock) {
+    -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-saturation));
+  }
+  :root[data-glass='on']:not([data-glass-cards='off']) :is(.media-card, .film-record, .daily, .welcome__stats, .help-list li, .give-card, .submission, .theme-card, .studio-panel) {
+    background: var(--panel-tint); border-color: color-mix(in srgb, var(--accent) var(--glass-edge), var(--border));
+  }
+  :root[data-glass='on']:not([data-glass-windows='off']) :is(.modal, .search-dialog, .theme-menu__panel, .notifications__panel, .account-menu__panel, .segment-dock) {
+    /* Text sits right on top of other text here, so windows stay a bit more solid. */
+    background: var(--glass-light), color-mix(in srgb, var(--surface) max(var(--panel-alpha), 72%), transparent);
+    border-color: color-mix(in srgb, var(--accent) var(--glass-edge), var(--border));
+  }
+  :root[data-glass='on']:not([data-glass-windows='off']) .segment-dock { background: var(--glass-light), color-mix(in srgb, var(--surface) 90%, transparent); }
+  /* Menus hang inside the top bar, where a browser cannot blur the page behind
+     them, so they stay almost solid. */
+  :root[data-glass='on']:not([data-glass-windows='off']) .site-header :is(.theme-menu__panel, .notifications__panel, .account-menu__panel) {
+    background: var(--glass-light), color-mix(in srgb, var(--surface) 96%, transparent);
+  }
+  :root[data-glass-header='off'] { --header-tint: var(--bg); }
+  :root[data-glass-cards='off'] { --panel-tint: var(--surface); --panel-tint-2: var(--surface-2); }
+  :root[data-glass-windows='off'] :is(.modal, .search-dialog, .theme-menu__panel) { background: var(--surface); }
+}
+
+/* ---------- behind everything ---------- */
+body::after {
+  content: none; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--backdrop-strength, 0.35);
+}
+:root[data-backdrop='gradient'] body::after {
+  content: ''; background: linear-gradient(var(--backdrop-angle, 160deg), var(--backdrop-1, var(--accent)), var(--backdrop-2, var(--review)));
+}
+:root[data-backdrop='glow'] body::after {
+  content: '';
+  background:
+    radial-gradient(60vmax 60vmax at 8% 4%, var(--backdrop-1, var(--accent)), transparent 70%),
+    radial-gradient(55vmax 55vmax at 95% 85%, var(--backdrop-2, var(--review)), transparent 70%);
+}
+:root[data-pattern='grid'] body::before {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 32px 32px;
+}
+:root[data-pattern='lines'] body::before { background: repeating-linear-gradient(135deg, var(--border) 0 1px, transparent 1px 14px); }

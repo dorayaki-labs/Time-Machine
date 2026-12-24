@@ -1,9 +1,9 @@
-// POST /functions/v1/manage-users — user management.
+// POST /functions/v1/manage-users: user management.
 //
 //   { action: 'list', q?, role?, banned?, limit? }
 //   { action: 'set-role', userId, role: 'member'|'checker'|'admin' }
-//   { action: 'ban', userId, reason? }   — admins and the owner
-//   { action: 'unban', userId }          — admins and the owner
+//   { action: 'ban', userId, reason? }, admins and the owner
+//   { action: 'unban', userId }, admins and the owner
 //
 // The full account directory (list) and role changes stay owner-only. Ban and
 // unban are available to admins as well; canBanUser/canUnbanUser still refuse
@@ -79,7 +79,7 @@ export async function handleManageUsers(req, { db, authApi, env, webhooks }) {
 
   // set-role / ban / unban target a user by uuid (owner panel) or Discord id
   // (the staff admin tab), mirroring manage-role. Any all-digit id is a valid
-  // lookup key here — length rules belong to manual form entry, not lookups.
+  // lookup key here, length rules belong to manual form entry, not lookups.
   const userId = typeof body?.userId === 'string' ? body.userId : null;
   const discordId = typeof body?.discordId === 'string' ? body.discordId.trim() : '';
   if (!userId && !/^\d{1,25}$/.test(discordId)) {
@@ -88,7 +88,7 @@ export async function handleManageUsers(req, { db, authApi, env, webhooks }) {
   const target = userId
     ? await db.profileById(userId)
     : await db.profileByDiscordId(discordId);
-  if (!target) return json({ error: 'Target user not found — check the Discord ID or user ID.' }, 404);
+  if (!target) return json({ error: 'Target user not found. Check the Discord ID or user ID.' }, 404);
 
   // ---------------------------------------------------------------- set-role
   if (action === 'set-role') {
@@ -154,6 +154,6 @@ export async function handleManageUsers(req, { db, authApi, env, webhooks }) {
     return json({ ok: true, userId: target.id, banned: false, display_name: target.display_name });
   }
 
-  // Unreachable — the gate above rejects unknown actions before any lookup.
+  // Unreachable: the gate above rejects unknown actions before any lookup.
   return json({ error: 'action must be list, set-role, ban or unban.' }, 400);
 }

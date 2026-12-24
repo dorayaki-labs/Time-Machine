@@ -96,7 +96,7 @@ assert.equal(res2.error, undefined, res2.error);
 const fields2 = res2.changes.map((c) => c.field);
 assert.ok(fields2.includes('segments.0.summary'), 'summary change must be listed');
 // Dropping segments 2 and 3 legitimately shows up as whole-segment removals
-// (before set, after null) — deepDiff working as designed.
+// (before set, after null), deepDiff working as designed.
 assert.ok(fields2.includes('segments.1') && fields2.includes('segments.2'), 'segment removals must be listed');
 console.log('PASS  single-segment episode edit: synopsis diff + removed segments listed');
 

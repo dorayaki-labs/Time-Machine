@@ -1,10 +1,10 @@
-// POST /functions/v1/reconcile-sync — recovery for partially completed
+// POST /functions/v1/reconcile-sync: recovery for partially completed
 // operations (admin / owner only).
 //
 // Two jobs, both idempotent:
 //   1. Retry contributions with sync_state='failed': re-apply their patch.
 //      If the data now equals the proposal ("nothing to change") the archive
-//      commit had already landed — finalize it. Otherwise commit, then mark
+//      commit had already landed, finalize it. Otherwise commit, then mark
 //      the contribution accepted with sync_state='recovered'.
 //   2. Flush the notification outbox (stale pending rows).
 //

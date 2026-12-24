@@ -17,7 +17,7 @@ const loadVideojs = () => {
  * (website.com/videos/video.mp4 and friends) through the video.js player.
  * Handles source entries of the form { type: "direct", data: "<url>" }.
  *
- * Written with createElement rather than JSX so the file can stay .js — the
+ * Written with createElement rather than JSX so the file can stay .js, the
  * bundler only parses JSX in .jsx files here.
  */
 export default function DirectPlayer({ data }) {

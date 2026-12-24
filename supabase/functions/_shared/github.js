@@ -11,7 +11,7 @@ const API = 'https://api.github.com';
 function headers(env) {
   return {
     // Reads on a public repository work unauthenticated; only ever send a
-    // token when one is configured — "Bearer undefined" reads as bad
+    // token when one is configured, "Bearer undefined" reads as bad
     // credentials and turns every read into a misleading 401.
     ...(env.token ? { Authorization: `Bearer ${env.token}` } : {}),
     Accept: 'application/vnd.github+json',
@@ -50,7 +50,7 @@ export async function getJsonFile(env, path) {
 
 /**
  * Commits several files in one atomic commit (Git Data API).
- * files: [{ path, content }] — content is the full new file text.
+ * files: [{ path, content }], content is the full new file text.
  * Returns the new commit sha.
  */
 export async function commitFiles(env, files, message, { retries = 3 } = {}) {
@@ -84,7 +84,7 @@ export async function commitFiles(env, files, message, { retries = 3 } = {}) {
       });
 
       // Moving the ref with an expected SHA fails the whole commit if someone
-      // else pushed first — never silently overwrites a newer edit.
+      // else pushed first, never silently overwrites a newer edit.
       await api(env, `/repos/${env.repo}/git/refs/heads/${env.ref}`, {
         method: 'PATCH',
         body: JSON.stringify({ sha: commit.sha, force: false }),

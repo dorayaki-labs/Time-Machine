@@ -1,4 +1,4 @@
-// POST /functions/v1/direct-edit — staff edit an archive record directly.
+// POST /functions/v1/direct-edit: staff edit an archive record directly.
 //
 // Same pipeline as accepting a contribution (validate → diff → commit →
 // audit → notify) minus the contribution. Nothing about a direct edit is
@@ -37,7 +37,7 @@ export async function handleDirectEdit(req, { db, authApi, env, webhooks, github
   }
   const reviewNotes = typeof body?.reviewNotes === 'string' ? body.reviewNotes.trim().slice(0, 2000) : null;
   if (!reviewNotes) {
-    return json({ error: 'A review note is required — it is shown in the audit log, on the contribution log and to the contributor.' }, 400);
+    return json({ error: 'A review note is required. It is shown in the audit log, on the contribution log and to the contributor.' }, 400);
   }
   const entityType = patch?.entityType;
   const entityId = String(patch?.entityId ?? '');
@@ -55,7 +55,7 @@ export async function handleDirectEdit(req, { db, authApi, env, webhooks, github
       ? `archive: create entry (${applied.entity.type} ${applied.entity.id})\n\nCreated by ${profile.display_name}.`
       : `archive: direct edit (${applied.entity.type} ${applied.entity.id})\n\nEdited by ${profile.display_name}.`;
   const commitSha = await github.commit(applied.files, commitMessage).catch(() => null);
-  if (!commitSha) return json({ error: 'The GitHub commit failed — nothing was changed.' }, 502);
+  if (!commitSha) return json({ error: 'The GitHub commit failed. Nothing was changed.' }, 502);
 
   await db.insertAudit({
     action: isDelete ? 'archive.entry_deleted' : event === 'entry_created' ? 'archive.entry_created' : 'archive.direct_edit',
@@ -71,7 +71,7 @@ export async function handleDirectEdit(req, { db, authApi, env, webhooks, github
   const inserted = await db.insertContribution({
     contributor_id: profile.id,
     type: 'archive-edit',
-    title: `${applied.entity.type} ${applied.entity.id} — ${isDelete ? 'entry removed' : 'direct edit'}`.slice(0, 200),
+    title: `${applied.entity.type} ${applied.entity.id}: ${isDelete ? 'entry removed' : 'direct edit'}`.slice(0, 200),
     entry_id: applied.entity.id,
     entry_series: entrySeries,
     payload: { record: recordForPayload, baseRecord: patch.baseRecord ?? null, note: reviewNotes },

@@ -1,6 +1,6 @@
 // One role pill, used everywhere a person is named with their authority:
 // profile headers, attribution rows, contributor lists. The role NEVER comes
-// from client-editable data — it rides the profile rows the backend serves
+// from client-editable data, it rides the profile rows the backend serves
 // (profiles for the signed-in user, public_profiles for public pages).
 
 const ROLE_META = {

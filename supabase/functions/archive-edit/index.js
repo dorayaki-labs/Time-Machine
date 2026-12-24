@@ -1,4 +1,4 @@
-// Edge Function: archive-edit — member record edits that become reviewable
+// Edge Function: archive-edit, member record edits that become reviewable
 // contributions (see _shared/handlers/archiveEdit.js).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { makeDb } from '../_shared/db.js';

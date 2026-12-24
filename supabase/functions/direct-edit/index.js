@@ -1,4 +1,4 @@
-// Edge Function: direct-edit — staff edit an archive record directly.
+// Edge Function: direct-edit, staff edit an archive record directly.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { makeDb } from '../_shared/db.js';
 import { makeGithub } from '../_shared/githubClient.js';

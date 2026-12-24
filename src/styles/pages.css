@@ -124,7 +124,7 @@
 .no-source__text { color: var(--text-2); margin: 0 0 var(--s-2); max-width: 60ch; }
 
 /* The source viewer. Nothing plays until an option is chosen: when idle there
-   is NO player container at all (no empty black box, no reserved height) —
+   is NO player container at all (no empty black box, no reserved height),
    just a single quiet line above the picker. */
 .source-viewer { display: grid; gap: var(--s-3); }
 .source-viewer__idle { margin: 0; font-size: 0.88rem; }
@@ -298,7 +298,7 @@ body:has(.theatre.is-expanded) .segment-dock { opacity: 0; visibility: hidden; }
 .about__facts span { font-size: 0.82rem; color: var(--text-3); }
 
 /* Chapters: label column beside the text, a hairline between entries. The
-   text column sets its own height, so a short chapter simply ends — no
+   text column sets its own height, so a short chapter simply ends, no
    half-empty matching boxes. */
 .about__chapters { border-top: 1px solid var(--border); margin-bottom: var(--s-6); }
 .about-chapter {
@@ -366,7 +366,7 @@ body:has(.theatre.is-expanded) .segment-dock { opacity: 0; visibility: hidden; }
 .step p { margin: 0; color: var(--text-2); font-size: 0.9rem; }
 
 .form-picker {
-  /* Two forms per row — a scannable two-column list instead of a squeezed
+  /* Two forms per row, a scannable two-column list instead of a squeezed
      auto-fit row of narrow cards. Phones fall back to one column. */
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2);
   margin-bottom: var(--s-4);
@@ -498,7 +498,7 @@ body:has(.theatre.is-expanded) .segment-dock { opacity: 0; visibility: hidden; }
 .credits-card__text { margin: 0; color: var(--text-2); max-width: 62ch; }
 
 /* The golden bar: taller padding, full golden wash, sits clearly above every
-   other card on the page. Gold is fixed on purpose — it reads as gold in
+   other card on the page. Gold is fixed on purpose, it reads as gold in
    every theme. */
 .credits-gold {
   position: relative; padding: var(--s-7) var(--s-6); margin-bottom: var(--s-4);
@@ -553,15 +553,12 @@ body:has(.theatre.is-expanded) .segment-dock { opacity: 0; visibility: hidden; }
 .segment-heading { scroll-margin-top: 90px; display: grid; gap: var(--s-1); border-top: 1px solid var(--border); padding-top: var(--s-4); }
 .segment-heading h2 { margin: 0; font-size: 1.3rem; }
 
-/* The record block leads the page: artwork beside the information table.
-   The artwork frame stretches to the FULL height of the info column (fill
-   mode, .media--fill), so no dead space is ever left under the image; the
-   picture itself stays uncropped (contain over a blurred cover of itself). */
-.detail-columns--record { align-items: stretch; }
-.detail-columns--record .detail-columns__media { display: flex; min-width: 0; }
-.detail-columns--record .detail-columns__media .media { flex: 1; max-height: 100%; min-height: 236px; }
+/* The record's artwork keeps its own shape, with the progress filling the room
+   under it, so both columns end at about the same height. */
+.detail-columns--record { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--s-6); }
+.detail-columns--record .completeness { margin-top: var(--s-5); }
 
-/* Editing and contribution controls come after the record — quiet, gathered
+/* Editing and contribution controls come after the record, quiet, gathered
    in one place instead of leading the page. */
 .detail-controls { display: grid; gap: var(--s-3); border-top: 1px solid var(--border); padding-top: var(--s-4); }
 
@@ -643,8 +640,9 @@ button.synopsis__row { cursor: pointer; }
   border: 1px solid var(--border);
   border-radius: var(--r-md, 10px);
   background: var(--surface);
-  overflow: hidden;
 }
+/* Not clipped, so lists can open past the edge; the header rounds itself. */
+.segment-editor__head { border-radius: inherit; }
 .segment-editor__head {
   display: flex;
   align-items: center;

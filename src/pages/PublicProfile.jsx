@@ -95,7 +95,7 @@ export default function PublicProfile() {
       <NotFound
         title="No contributor by that name"
         message={username
-          ? `@${username} has no public profile — either the username is unknown, or the account hasn't contributed yet.`
+          ? `@${username} has no public profile. Either the username is unknown, or the account hasn't contributed yet.`
           : 'This profile could not be found.'}
       />
     );
@@ -171,7 +171,7 @@ export default function PublicProfile() {
       ) : null}
 
       <p className="muted small profile-footer-note">
-        Public profile — this is the same information the{' '}
+        Public profile. This is the same information the{' '}
         <Link to="/log">contribution log</Link> shows. Private details stay in{' '}
         <Link to="/account">your own profile</Link>.
       </p>

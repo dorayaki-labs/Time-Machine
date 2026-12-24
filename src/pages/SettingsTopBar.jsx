@@ -75,7 +75,7 @@ export default function SettingsTopBar() {
         </header>
         <p className="muted settings-section__hint">
           Choose which button comes first, and turn off the ones you never use. Hidden buttons
-          disappear from the desktop bar <em>and</em> the mobile menu — the page itself stays
+          disappear from the desktop bar <em>and</em> the mobile menu. The page itself stays
           reachable by link. “Menu only” items never show in the desktop bar by design.
         </p>
         <ul className="nav-editor">

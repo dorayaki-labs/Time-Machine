@@ -12,7 +12,7 @@ const CHAPTERS = [
     kicker: 'The idea',
     title: 'Why this exists',
     body: [
-      'Doraemon has been on the air almost continuously since 1979 — two television series, forty-plus theatrical films, thousands of individual stories. Few cartoons can match that. Now try looking up one episode’s original broadcast date.',
+      'Doraemon has been on the air almost continuously since 1979: two television series, forty-plus theatrical films, thousands of individual stories. Few cartoons can match that. Now try looking up one episode’s original broadcast date.',
       'The information is out there, but it is scattered across databases, fan wikis and regional releases, much of it incomplete or contradicting itself. Time Machine gathers it in one place: what is known, where it came from, and where you can watch it.',
     ],
   },
@@ -30,7 +30,7 @@ const CHAPTERS = [
     kicker: 'The rules',
     title: 'What this is',
     body: [
-      'An archive, not a streaming site. Nothing copyrighted is hosted here — the archive records facts and sources, and links to places where something can legally be watched. No ads, no subscriptions, no account needed to browse.',
+      'An archive, not a streaming site. Nothing copyrighted is hosted here. The archive records facts and sources, and links to places where something can legally be watched. No ads, no subscriptions, no account needed to browse.',
       'It is also an unofficial fan project. Doraemon, its characters and artwork belong to their rights holders; there is no affiliation or endorsement, and there never will be.',
     ],
   },
@@ -41,7 +41,7 @@ const CHAPTERS = [
     body: [
       'Most of what fills the gaps comes from the community. People document episodes, verify titles and broadcast dates, write synopses, identify characters and gadgets, and submit viewing sources.',
       // eslint-disable-next-line react/jsx-key -- keyed by index in the map below
-      <>Sign in with Discord, fill in a form — or press <em>Edit this entry</em> on any page — and a checker looks at it before anything is published. You can follow each of your submissions, pending or decided, in your own contribution history. Accepted changes land in the public log and on the statistics page.</>,
+      <>Sign in with Discord, fill in a form or press <em>Edit this entry</em> on any page, and a checker looks at it before anything is published. You can follow each of your submissions, pending or decided, in your own contribution history. Accepted changes land in the public log and on the statistics page.</>,
     ],
   },
   {
@@ -49,7 +49,7 @@ const CHAPTERS = [
     kicker: 'The records',
     title: 'Open by design',
     body: [
-      'The whole archive lives in a public GitHub repository. Every episode file, every correction, every review decision is visible in the commit history — nothing happens behind a curtain. Anyone can check where a piece of information came from, and anyone can propose a better version of it.',
+      'The whole archive lives in a public GitHub repository. Every episode file, every correction, every review decision is visible in the commit history. Nothing happens behind a curtain. Anyone can check where a piece of information came from, and anyone can propose a better version of it.',
     ],
   },
 ];
@@ -63,8 +63,8 @@ export default function About() {
           <p className="eyebrow">About the project</p>
           <h1>Why Time Machine exists.</h1>
           <p className="about__lead">
-            A community-maintained record of the whole Doraemon franchise — episodes, movies,
-            characters, gadgets — free to browse and open to anyone who wants to help.
+            A community-maintained record of the whole Doraemon franchise: episodes, movies,
+            characters and gadgets. It is free to browse and open to anyone who wants to help.
           </p>
           <ul className="about__facts" aria-label="The archive at a glance">
             <li><strong>3</strong><span>TV series covered</span></li>

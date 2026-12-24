@@ -1,7 +1,7 @@
 // Detail view for one contribution, shown as a large (optionally fullscreen)
 // modal from the public log, My Contributions and the per-page activity
 // boxes. Public visitors see metadata only; the author and staff also see
-// the submitted answers and — for record edits — a field-level before/after
+// the submitted answers and, for record edits, a field-level before/after
 // diff of exactly what changed.
 //
 // Hardening: one bad row (a payload in an unexpected shape, a diff that
@@ -29,7 +29,7 @@ class ModalContentBoundary extends Component {
       return (
         <div className="empty-state" role="alert">
           <h3>This contribution could not be displayed</h3>
-          <p>Its record has a shape the viewer did not expect. The details were logged in the browser console — everything else on the page keeps working.</p>
+          <p>Its record has a shape the viewer did not expect. The details were logged in the browser console. Everything else on the page keeps working.</p>
         </div>
       );
     }
@@ -58,7 +58,7 @@ function safeDiff(before, after) {
 function safePayloadText(payload) {
   try {
     const text = JSON.stringify(payload, null, 2);
-    return text.length > 2 * MAX_DIFF_BYTES ? `${text.slice(0, MAX_DIFF_BYTES)}\n… (truncated — the full answers are too large to show here)` : text;
+    return text.length > 2 * MAX_DIFF_BYTES ? `${text.slice(0, MAX_DIFF_BYTES)}\n… (truncated, the full answers are too large to show here)` : text;
   } catch {
     return null;
   }
@@ -92,7 +92,7 @@ export function ChangesTable({ changes, emptyText = 'No field-level changes reco
  *   action? (edits) }
  */
 /** A person with their avatar, linking to their public profile when they
- *  have one. Used for contributors and reviewers — the modal, the log and the
+ *  have one. Used for contributors and reviewers, the modal, the log and the
  *  per-page activity boxes all name people this way now. */
 function WhoLink({ who }) {
   const inner = (

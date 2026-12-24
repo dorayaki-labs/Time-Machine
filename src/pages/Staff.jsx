@@ -1,6 +1,6 @@
 // The staff area: moderation queue, archive editor, audit log and (for
 // admins/owner) role management. The UI hides what the caller's role cannot
-// do, but every rule is enforced again server-side — this page is
+// do, but every rule is enforced again server-side, this page is
 // convenience, not security.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -13,13 +13,15 @@ import Avatar from '@/components/Avatar.jsx';
 import StatusChip from '@/components/StatusChip.jsx';
 import { useAuth, isStaff, isAdmin, isOwner } from '@/hooks/useAuth.jsx';
 import { fetchSubmissions, fetchAuditLog, STATUS_LABELS } from '@/lib/stats.js';
-import { reviewContribution, directEditArchive, manageRole, reconcileSync, banUserByDiscord, unbanUserByDiscord } from '@/lib/staffApi.js';
-import { deepDiff, fmtChangeValue } from '@/lib/diff.js';
-import { getCharacters, getGadgets, getAllEntries, reloadCatalog } from '@/lib/catalog.js';
+import { reviewContribution, manageRole, reconcileSync, banUserByDiscord, unbanUserByDiscord } from '@/lib/staffApi.js';
+import { deepDiff } from '@/lib/diff.js';
+import { reloadCatalog } from '@/lib/catalog.js';
 import { CONTRIBUTION_CATEGORIES } from '@/lib/contributionForms.js';
-import RecordEditor, { findEntity, buildNewRecord } from '@/components/RecordEditor.jsx';
+import ArchiveEditor, { RecordPicker } from '@/components/ArchiveEditor.jsx';
+import ArchiveEditorDialog from '@/components/ArchiveEditorDialog.jsx';
+import ChangesTable from '@/components/ChangesTable.jsx';
 
-const fmtTime = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+const fmtTime = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '-');
 const entryLink = (entryId) => {
   if (!entryId) return null;
   if (entryId.startsWith('movie-')) return `/movies/${entryId}`;
@@ -35,254 +37,6 @@ const categoryLabel = (type) => {
   if (type === 'archive-edit') return 'Direct record edit';
   return CONTRIBUTION_CATEGORIES.find((c) => c.id === type)?.label ?? type;
 };
-
-function ChangesTable({ changes }) {
-  if (!changes?.length) return <p className="muted small">No field-level changes recorded.</p>;
-  return (
-    <table className="changes-table">
-      <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
-      <tbody>
-        {changes.map((c, i) => (
-          <tr key={i}>
-            <td className="mono">{c.field}</td>
-            <td className="mono">{fmtChangeValue(c.before)}</td>
-            <td className="mono">{fmtChangeValue(c.after)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Archive editor (also used to build the patch when accepting a contribution)
-// ---------------------------------------------------------------------------
-
-const ENTITY_OPTIONS = [
-  { value: 'episode', label: 'Episode' },
-  { value: 'movie', label: 'Movie' },
-  { value: 'character', label: 'Character' },
-  { value: 'gadget', label: 'Gadget' },
-];
-
-
-function ArchiveEditor({ contribution, preset, onApplied, onCancel }) {
-  // When opened from a contribution: entityId/type preset and "commit" is the
-  // accept action; otherwise it is a direct edit. Deep links from detail
-  // pages arrive through `preset` and load their record immediately.
-  const { profile } = useAuth();
-  // Creating or deleting archive files rewrites the repository structure —
-  // admins and the owner. Everyone else can propose edits (review) or make
-  // direct edits to existing records.
-  const canCreate = isAdmin(profile);
-  const canDeleteEntry = canCreate;
-  const [entityType, setEntityType] = useState(contribution?.entityType ?? preset?.entityType ?? 'episode');
-  const [entityId, setEntityId] = useState(contribution?.entityId ?? preset?.entityId ?? '');
-  const [deleting, setDeleting] = useState(false);
-  const [confirmText, setConfirmText] = useState('');
-  const [base, setBase] = useState(null);
-  const [draft, setDraft] = useState(null);
-  const [rawJson, setRawJson] = useState('');
-  const [showRaw, setShowRaw] = useState(false);
-  const [reviewNotes, setReviewNotes] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  const loadEntity = (type, id) => {
-    setError(null);
-    setDeleting(false);
-    setConfirmText('');
-    const existing = findEntity(type, id);
-    if (existing) {
-      // Raw record file content — no derived fields to strip, so the committed
-      // JSON matches the file schema and the server's baseRecord check passes.
-      const raw = JSON.parse(JSON.stringify(existing));
-      setBase(JSON.parse(JSON.stringify(raw))); setDraft(raw); setRawJson(JSON.stringify(raw, null, 2));
-    } else if (canCreate) {
-      const fresh = buildNewRecord(type, id);
-      setBase(null); setDraft(fresh); setRawJson(JSON.stringify(fresh, null, 2));
-    } else {
-      setError(`"${id}" was not found in the archive. Creating new entries requires an admin or the owner — if you meant to propose a new entry, use the contribution forms instead.`);
-    }
-  };
-
-  useEffect(() => {
-    // Adjusting an archive-edit: open the member's proposed record (with the
-    // version it was based on) so their exact changes are the starting point.
-    if (contribution?.presetRecord) {
-      setBase(contribution.presetBase ? JSON.parse(JSON.stringify(contribution.presetBase)) : null);
-      setDraft(JSON.parse(JSON.stringify(contribution.presetRecord)));
-      setRawJson(JSON.stringify(contribution.presetRecord, null, 2));
-      return;
-    }
-    if (contribution?.entityId) loadEntity(contribution.entityType, contribution.entityId);
-    else if (preset?.entityId) loadEntity(preset.entityType, preset.entityId);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const setField = (path, value) => setDraft((d) => {
-    const next = structuredClone(d);
-    const parts = path.split('.');
-    let node = next;
-    for (let i = 0; i < parts.length - 1; i++) node = node[parts[i]] ??= {};
-    node[parts[parts.length - 1]] = value;
-    return next;
-  });
-
-  const changes = useMemo(() => (base && draft ? deepDiff(base, draft) : []), [base, draft]);
-  const canCommit = draft && entityId.trim();
-
-  const noteMissing = !reviewNotes.trim();
-  const commit = async () => {
-    if (noteMissing) { setError('A review note is required — it is shown in the audit log and to the contributor.'); return; }
-    setBusy(true); setError(null);
-    try {
-      if (deleting) {
-        // Deleting an archive entry — admin/owner only, confirmed by typing
-        // the entry id. The server enforces the role again.
-        const patch = { entityType, entityId: entityId.trim(), mode: 'delete', ...(base ? { baseRecord: base } : {}) };
-        const res = await directEditArchive({ patch, reviewNotes: reviewNotes || null });
-        onApplied?.(res);
-        return;
-      }
-      const record = showRaw ? JSON.parse(rawJson) : draft;
-      const mode = base ? 'update' : 'create';
-      if (mode === 'create' && !canCreate) {
-        setError('Only admins and the owner can create new archive entries. Use the contribution forms to propose one.');
-        return;
-      }
-      const patch = { entityType, entityId: entityId.trim(), mode, record, ...(base ? { baseRecord: base } : {}) };
-      if (contribution) {
-        const res = await reviewContribution({
-          action: 'accept', contributionId: contribution.id, proposedPatch: patch, reviewNotes: reviewNotes || null,
-        });
-        onApplied?.(res);
-      } else {
-        const res = await directEditArchive({ patch, reviewNotes: reviewNotes || null });
-        onApplied?.(res);
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally { setBusy(false); }
-  };
-
-  return (
-    <div className="submission">
-      <div className="submission__head">
-        <h3 className="submission__title">{contribution ? `Apply to the archive & accept #${contribution.number}` : 'Archive editor'}</h3>
-        <button type="button" className="btn btn--ghost" onClick={onCancel}>Close</button>
-      </div>
-
-      {!draft ? (
-        <div>
-          <div className="filter-row">
-            <select value={entityType} onChange={(e) => setEntityType(e.target.value)} aria-label="Entity type">
-              {ENTITY_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-            <input type="text" list="entity-ids" placeholder="e.g. anime-1979-0001, movie-0001, char-doraemon" value={entityId}
-              onChange={(e) => setEntityId(e.target.value)} aria-label="Entity id" style={{ minWidth: '260px' }} />
-            <datalist id="entity-ids">
-              {entityType === 'character' || entityType === 'gadget'
-                ? (entityType === 'character' ? getCharacters() : getGadgets()).map((r) => <option key={r.id} value={r.id} />)
-                : getAllEntries().filter((e) => (entityType === 'movie') === (e.kind === 'movie')).map((e) => <option key={e.id} value={e.id} />)}
-            </datalist>
-            <button type="button" className="btn btn--primary" disabled={!entityId.trim()} onClick={() => loadEntity(entityType, entityId.trim())}>Load record</button>
-            {canCreate ? (
-              <button type="button" className="btn btn--ghost" disabled={!entityId.trim()}
-                title="Build a fresh record with this id (admins and the owner)"
-                onClick={() => {
-                  const id = entityId.trim();
-                  if (findEntity(entityType, id)) { setError(`"${id}" already exists — load it to edit it instead.`); return; }
-                  const fresh = buildNewRecord(entityType, id);
-                  setError(null); setDeleting(false); setConfirmText('');
-                  setBase(null); setDraft(fresh); setRawJson(JSON.stringify(fresh, null, 2));
-                }}>
-                <Icon name="plus" size={14} /> New record…
-              </button>
-            ) : null}
-          </div>
-          {canCreate ? (
-            <p className="muted small" style={{ margin: '0.4rem 0 0' }}>
-              Enter an id that does not exist yet and press <strong>New record…</strong> to create it —
-              admins and the owner can create and delete archive entries directly.
-            </p>
-          ) : null}
-        </div>
-      ) : (
-        <>
-          <p className="submission__meta">
-            {deleting ? 'Deleting' : 'Editing'} <strong className="mono">{entityType} {entityId}</strong>
-            {base || deleting ? '' : ' (new record)'}
-            <button type="button" className="btn btn--ghost" style={{ marginLeft: '0.8rem' }} onClick={() => { setDraft(null); setBase(null); setDeleting(false); }}>Choose another record</button>
-          </p>
-
-          {deleting ? (
-            <div className="notice notice--warn" style={{ maxWidth: '70ch' }}>
-              <p style={{ marginTop: 0 }}>
-                <strong>This removes {entityType} {entityId} from the archive</strong> — the record
-                file (and its index listing, if any) is deleted from the repository and the entry
-                disappears from the site. The audit log keeps a record of the deletion.
-              </p>
-              <div className="field">
-                <label>Type <span className="mono">{entityId}</span> to confirm</label>
-                <input type="text" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder={entityId} />
-              </div>
-              {base ? <p className="muted small">A snapshot of the record is kept in this editor until you close it — if the deletion was a mistake, re-create the entry from it.</p> : null}
-            </div>
-          ) : (
-            <>
-              <div className="btn-row" style={{ margin: '0.6rem 0' }}>
-                <button type="button" className={`btn btn--ghost${showRaw ? ' is-active' : ''}`} onClick={() => { setShowRaw((v) => !v); setRawJson(JSON.stringify(draft, null, 2)); }}>
-                  {showRaw ? 'Structured editor' : 'Raw JSON editor'}
-                </button>
-              </div>
-
-              {showRaw ? (
-                <div className="field">
-                  <label>Raw JSON <span className="field__opt">(advanced — malformed JSON cannot be saved)</span></label>
-                  <textarea rows={18} className="mono" value={rawJson} onChange={(e) => { setRawJson(e.target.value); }} spellCheck={false} />
-                  <button type="button" className="btn btn--ghost" style={{ marginTop: '0.5rem' }} onClick={() => { try { setDraft(JSON.parse(rawJson)); setError(null); } catch (err) { setError(`Invalid JSON: ${err.message}`); } }}>Apply JSON to the draft</button>
-                </div>
-              ) : (
-                <RecordEditor entityType={entityType} draft={draft} setField={setField} />
-              )}
-
-              <h4 className="section-heading" style={{ marginTop: '1.4rem' }}>Preview of changes</h4>
-              {base ? (changes.length ? <ChangesTable changes={changes} /> : <p className="muted small">No changes yet.</p>)
-                : <p className="muted small">New record — the whole entry will be created.</p>}
-            </>
-          )}
-
-          <div className="field" style={{ marginTop: '1rem' }}>
-            <label htmlFor="archive-editor-note">Review note <span className="field__req" aria-hidden="true"> *</span></label>
-            <textarea id="archive-editor-note" rows={2} value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} required
-              placeholder={contribution ? 'e.g. verified against the official episode list' : 'e.g. fixed the broadcast date per the official episode list'} />
-            <p className="field__help">Shown in the audit log and to the contributor.</p>
-          </div>
-
-          {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-
-          <div className="submission__actions">
-            {deleting ? (
-              <button type="button" className="btn btn--danger" disabled={busy || confirmText.trim() !== entityId.trim() || noteMissing} onClick={commit}>
-                {busy ? 'Working…' : `Delete ${entityId} permanently`}
-              </button>
-            ) : (
-              <button type="button" className="btn btn--primary" disabled={busy || !canCommit || noteMissing || (base && changes.length === 0)} onClick={commit}>
-                {busy ? 'Working…' : base ? (contribution ? 'Accept & commit to the archive' : 'Commit direct edit') : 'Create the record'}
-              </button>
-            )}
-            {canDeleteEntry && base && !deleting && !contribution ? (
-              <button type="button" className="btn btn--ghost btn--danger" disabled={busy} onClick={() => { setDeleting(true); setConfirmText(''); }}>
-                <Icon name="trash" size={15} /> Delete this entry…
-              </button>
-            ) : null}
-            <button type="button" className="btn btn--ghost" onClick={onCancel}>Cancel</button>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Submission detail / review card
@@ -361,7 +115,7 @@ function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelet
               <dd>{typeof value === 'string' && /^https?:\/\//.test(value)
                 ? <a href={value} target="_blank" rel="noreferrer noopener">{value}</a>
                 : key === 'segments' && Array.isArray(value) ? <SegmentAnswers segments={value} />
-                  : typeof value === 'object' ? JSON.stringify(value) : String(value ?? '—')}</dd>
+                  : typeof value === 'object' ? JSON.stringify(value) : String(value ?? '-')}</dd>
             </div>
           ))}
         </dl>
@@ -389,7 +143,7 @@ function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelet
                   () => reviewContribution({ action: 'accept', contributionId: row.id }),
                   (res) => { setMessage(`Accepted and committed${res?.commit_sha ? ` (commit ${String(res.commit_sha).slice(0, 7)})` : ''}.`); onAcceptApplied?.(); },
                 )}>
-                {busy ? 'Working…' : 'Accept — apply these changes'}
+                {busy ? 'Working…' : 'Accept and apply these changes'}
               </button>
             ) : null}
             <button type="button" className={`btn ${isArchiveEdit ? 'btn--ghost' : 'btn--primary'}`} disabled={busy} onClick={() => setEditorOpen((v) => !v)}>
@@ -602,7 +356,7 @@ function AdminTab({ onRefresh }) {
 
       <h3 className="section-heading" style={{ marginTop: '2rem' }}>Ban management</h3>
       <p className="muted small" style={{ maxWidth: '64ch' }}>
-        Ban an account by Discord ID: they immediately lose contributions, edits and staff actions —
+        Ban an account by Discord ID: they immediately lose contributions, edits and staff actions.
         enforced server-side on every protected request, not by hiding buttons. Their role is kept
         and comes back when the ban is lifted. Owner accounts are protected; the full directory with
         avatars and history lives in the owner&rsquo;s User management panel.
@@ -612,7 +366,7 @@ function AdminTab({ onRefresh }) {
       <h3 className="section-heading" style={{ marginTop: '2rem' }}>Recover failed archive updates</h3>
       <p className="muted small" style={{ maxWidth: '64ch' }}>
         If a contribution was accepted but the GitHub commit failed, it is marked sync failed and stays retryable.
-        This re-applies those patches and finalizes them (idempotent — safe to run any time).
+        This re-applies those patches and finalizes them (safe to run any time).
       </p>
       <div className="btn-row" style={{ marginBottom: '1rem' }}>
         <button type="button" className="btn btn--primary" disabled={busy} onClick={runReconcile}>Run reconcile</button>
@@ -646,7 +400,7 @@ function BanForm({ busy, onBusy, onResult, onError }) {
         ? await banUserByDiscord(id, reason.trim() || null)
         : await unbanUserByDiscord(id);
       onResult(res.banned
-        ? `${res.display_name} is banned${mode === 'ban' ? ' — the account keeps its role and can be unbanned at any time' : ''}.`
+        ? `${res.display_name} is banned${mode === 'ban' ? '. The account keeps its role and can be unbanned at any time' : ''}.`
         : `${res.display_name} is unbanned and can contribute again.`);
       setDiscordId(''); setReason('');
     } catch (err) { onError(err.message); }
@@ -686,6 +440,7 @@ export default function Staff() {
   const editorPreset = params.get('entityType') && params.get('entityId')
     ? { entityType: params.get('entityType'), entityId: params.get('entityId') }
     : null;
+  const [editing, setEditing] = useState(editorPreset); // the record open in the pop-up
   const staff = isStaff(profile);
   const canSeeAdmin = isAdmin(profile);
 
@@ -697,7 +452,7 @@ export default function Staff() {
   };
 
   const afterArchiveChange = () => {
-    // The archive JSON changed in the repository — reload it so every page,
+    // The archive JSON changed in the repository, reload it so every page,
     // this one included, shows the new data without a manual refresh.
     reloadCatalog().catch(() => { /* the next full load retries */ });
   };
@@ -755,11 +510,19 @@ export default function Staff() {
 
       {tab === 'queue' ? <QueueTab onRefresh={afterArchiveChange} /> : null}
       {tab === 'editor' ? (
-        <ArchiveEditor
-          preset={editorPreset}
-          onCancel={() => setTab('queue')}
-          onApplied={() => { afterArchiveChange(); setTab('audit'); }}
-        />
+        <>
+          <div className="submission">
+            <h3 className="submission__title">Archive editor</h3>
+            <RecordPicker canCreate={canSeeAdmin} onPick={setEditing} />
+          </div>
+          {editing ? (
+            <ArchiveEditorDialog
+              key={editing.entityId}
+              preset={editing}
+              onClose={() => { setEditing(null); setParams({ tab: 'editor' }, { replace: true }); }}
+            />
+          ) : null}
+        </>
       ) : null}
       {tab === 'audit' ? <AuditTab /> : null}
       {tab === 'admin' && canSeeAdmin ? <AdminTab /> : null}

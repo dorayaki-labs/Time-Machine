@@ -3,8 +3,8 @@
 // The record files under public/archive/ are the single source of truth: the
 // app fetches the small index rosters (id, number, path) once per session and
 // then every record file itself, merging each record over its roster entry.
-// Editing a record file is therefore visible everywhere — cards, search, the
-// detail page — after a refresh, with no second copy to keep in sync.
+// Editing a record file is therefore visible everywhere, cards, search, the
+// detail page: after a refresh, with no second copy to keep in sync.
 
 import { normalizeSources, availabilityFor } from './sources.js';
 import { computeStatus } from './records.js';
@@ -22,7 +22,7 @@ const BASE = import.meta.env.BASE_URL || '/';
 //   2. Every file is fetched from raw.githubusercontent.com with ?v=<sha>.
 //      Between commits the sha never changes, so every file is served from
 //      the browser cache with zero network requests. After a commit the sha
-//      changes, every URL changes, and no stale copy can be served — this is
+//      changes, every URL changes, and no stale copy can be served, this is
 //      what makes archive edits visible without a rebuild.
 //   3. If GitHub cannot be reached, every file falls back to the copy bundled
 //      with the deployed site, so the archive keeps working offline.
@@ -158,7 +158,7 @@ export const commitUrl = (sha) => (sha
 
 /**
  * Normalizes the segments of an episode entry (schema 4). Legacy schema-3
- * episode records carried the single story directly on the record — those are
+ * episode records carried the single story directly on the record, those are
  * synthesized into one segment so the whole app can rely on the same shape.
  * Movies have no segments (they are single stories) and return undefined.
  */
@@ -244,7 +244,7 @@ function mergeEntry(rosterEntry, record, seriesId, meta) {
 /**
  * Characters and gadgets come from array files that have historically stored
  * `image` both as a plain URL string and as { url, alt }. Normalise to the
- * object form here so every card and detail page can rely on image.url —
+ * object form here so every card and detail page can rely on image.url,
  * the shape mismatch is why some list pages showed no artwork.
  */
 function normalizePerson(person) {
@@ -253,6 +253,15 @@ function normalizePerson(person) {
   if (typeof person.image === 'string') image = { url: person.image, alt: person.name?.en ?? null };
   else if (person.image && typeof person.image === 'object') image = { url: person.image.url ?? null, alt: person.image.alt ?? null };
   return { ...person, image };
+}
+
+/** A record file, possibly half edited, in the shape the cards expect. */
+export function previewRecord(entityType, id, record) {
+  if (entityType === 'character' || entityType === 'gadget') return normalizePerson(record);
+  const seriesId = entityType === 'movie' ? 'movies' : id.split('-').slice(0, 2).join('-');
+  const meta = SERIES[seriesId] ?? SERIES['anime-2005'];
+  const number = Number(id.split('-').pop()) || record.number || 0;
+  return mergeEntry({ id, number, path: '' }, record, SERIES[seriesId] ? seriesId : 'anime-2005', meta);
 }
 
 async function buildState() {
@@ -284,7 +293,7 @@ async function buildState() {
     })));
 
   // Raw record files, exactly as stored in the repository. Editors commit
-  // against THESE — merged entries carry derived fields (path, kind, forced
+  // against THESE: merged entries carry derived fields (path, kind, forced
   // arrays, normalized sources) that never exist in the file, so using one
   // as an edit base fails the server's concurrency check.
   const rawEntries = new Map(Object.values(recordsBySeries).flatMap((recs) => Object.entries(recs)));
@@ -505,7 +514,7 @@ export const isMultiSegment = (entry) => Array.isArray(entry?.segments) && entry
  *
  * A multi-segment broadcast episode is named by its episode-level `title`
  * ("Episode 1", the broadcast name stored on the record). When a record has
- * no stored name, it leads with its FIRST story's name — the episode has no
+ * no stored name, it leads with its FIRST story's name, the episode has no
  * umbrella title of its own, and joining every segment ("A, B, C") read as
  * one long invented title everywhere the name appears. The remaining stories
  * stay visible on the episode page (segment switcher, segments list).

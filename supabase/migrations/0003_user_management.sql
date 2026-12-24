@@ -1,9 +1,9 @@
 -- ============================================================================
--- Migration 0003 — user banning + owner user-management support.
+-- Migration 0003: user banning + owner user-management support.
 --
 -- Adds ban state to profiles (enforced server-side by every Edge Function
 -- through authenticate()) and the indexes the owner panel needs. Ban history
--- is kept in the existing append-only audit_logs table — no second audit
+-- is kept in the existing append-only audit_logs table, no second audit
 -- system is introduced.
 --
 -- Safety notes:

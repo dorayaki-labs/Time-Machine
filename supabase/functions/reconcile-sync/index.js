@@ -1,4 +1,4 @@
-// Edge Function: reconcile-sync — recover partially completed operations.
+// Edge Function: reconcile-sync, recover partially completed operations.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { makeDb } from '../_shared/db.js';
 import { makeGithub } from '../_shared/githubClient.js';

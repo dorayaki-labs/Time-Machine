@@ -8,7 +8,7 @@ const SHOWN_KEY = 'tm.discord.shown';
 
 /**
  * The Discord invite popup. Shown at most once per browser session, on a
- * 50/50 coin flip, a moment after the site settles — and never again once
+ * 50/50 coin flip, a moment after the site settles, and never again once
  * "Don't show again" is used (that choice lands in the Settings page, where
  * it can be turned back on). Purely promotional: Escape, the X, a click on
  * the backdrop and the Join button all dismiss it.
@@ -28,7 +28,7 @@ export default function DiscordPopup() {
     }
     if (suppressed) return undefined;
 
-    // The coin flip. Losing it also counts as this session's attempt — the
+    // The coin flip. Losing it also counts as this session's attempt, the
     // popup never retries in a loop. "Shown" is only written when the card
     // actually appears, so a cleaned-up timer (React StrictMode mounts
     // effects twice in dev) can never silently consume the one attempt.
@@ -43,7 +43,7 @@ export default function DiscordPopup() {
       setOpen(true);
     }, 1400);
     return () => clearTimeout(timer);
-  }, []); // one decision per session, on mount — settings changes need no re-run
+  }, []); // one decision per session, on mount, settings changes need no re-run
 
   useEffect(() => {
     if (!open) return undefined;
@@ -68,7 +68,7 @@ export default function DiscordPopup() {
         <span className="discord-popup__logo"><DiscordMark size={46} /></span>
         <h2 className="discord-popup__title" id="discord-popup-title">Join Our Discord!</h2>
         <p className="discord-popup__text">
-          To know about all the new updates and everything — sneak peeks, calls for help and
+          To know about all the new updates and everything: sneak peeks, calls for help and
           the people building the archive.
         </p>
         <a className="discord-popup__join" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>

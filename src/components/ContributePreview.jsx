@@ -3,7 +3,7 @@
 import MediaCard from './MediaCard.jsx';
 import EpisodeCard from './EpisodeCard.jsx';
 import MovieCard from './MovieCard.jsx';
-import { getCharacter, getEntry, getGadget } from '@/lib/catalog.js';
+import { getCharacter, getEntry, getGadget, previewRecord } from '@/lib/catalog.js';
 import { normalizeUrl } from '@/lib/contributionForms.js';
 import { segmentName, segmentsOf } from '@/lib/segmentDraft.js';
 
@@ -150,4 +150,20 @@ export default function ContributePreview({ category, values }) {
     ? <MovieCard key={entry.image?.url ?? 'none'} entry={entry} />
     : <EpisodeCard key={entry.image?.url ?? 'none'} entry={entry} showSeries />;
   return <Layout card={card} kind={entry.kind} report={report} />;
+}
+
+/** The card a record file gives, while it is being edited. */
+export function RecordPreview({ entityType, id, record }) {
+  const entry = previewRecord(entityType, id, record);
+  if (entityType === 'character' || entityType === 'gadget') {
+    const card = (
+      <MediaCard key={entry.image?.url ?? 'none'} to="/" kind={entityType} seed={id} image={entry.image?.url ?? null} title={entry.name?.en || entry.name?.ja || id} subtitle={entry.name?.ja || null}>
+        {typeof entry.description === 'string' && entry.description ? <p className="media-card__desc">{entry.description}</p> : null}
+      </MediaCard>
+    );
+    return <Layout card={card} kind={entityType} />;
+  }
+  const images = [entry.image?.url, ...(entry.segments ?? []).map((s) => s.image?.url)].join();
+  const card = entry.kind === 'movie' ? <MovieCard key={images} entry={entry} /> : <EpisodeCard key={images} entry={entry} showSeries />;
+  return <Layout card={card} kind={entry.kind} />;
 }

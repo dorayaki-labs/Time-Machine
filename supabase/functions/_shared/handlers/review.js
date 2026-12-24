@@ -1,4 +1,4 @@
-// POST /functions/v1/review — the moderation workflow.
+// POST /functions/v1/review: the moderation workflow.
 //
 //   { action: 'accept' | 'decline' | 'delete' | 'save-draft', contributionId | number, … }
 //
@@ -47,7 +47,7 @@ export async function handleReview(req, { db, authApi, env, webhooks, github }) 
   const contribution = await loadContribution(db, body ?? {});
   if (!contribution) return json({ error: 'Contribution not found.' }, 404);
 
-  // Review actions are staff-only and never on one's own submission — with
+  // Review actions are staff-only and never on one's own submission, with
   // two exceptions: editing a pending draft is open to its author (any role),
   // and withdrawing one's own still-pending submission is always allowed.
   // The owner has ultimate authority and may handle their own submissions.
@@ -81,12 +81,12 @@ export async function handleReview(req, { db, authApi, env, webhooks, github }) 
       if (!github?.token) {
         return json({ error: 'The backend is not configured for archive updates (missing GITHUB_TOKEN).' }, 500);
       }
-      // A previous attempt may have committed but failed to record it —
+      // A previous attempt may have committed but failed to record it,
       // applying again is safe: identical data produces "nothing to change",
       // which we recognise and finalize instead of failing.
       let applied = await applyArchivePatch(github, patch).catch((err) => ({ error: err.message }));
       // The record changed between submission and accept (any commit does
-      // that — including other accepted contributions). The checker has
+      // that: including other accepted contributions). The checker has
       // already reviewed the diff, so re-apply against the live file instead
       // of bouncing the contribution back to its author.
       if (applied.error && /changed since it was loaded/.test(applied.error)) {
@@ -117,7 +117,7 @@ export async function handleReview(req, { db, authApi, env, webhooks, github }) 
           return null;
         });
         if (!commitSha && !applied.noChange) {
-          return json({ error: 'The GitHub commit failed — the contribution stays pending and can be retried.' }, 502);
+          return json({ error: 'The GitHub commit failed. The contribution stays pending and can be retried.' }, 502);
         }
         changes = applied.changes;
         entity = applied.entity;
@@ -170,7 +170,7 @@ export async function handleReview(req, { db, authApi, env, webhooks, github }) 
       return json({ error: `Contribution #${contribution.number} is already ${contribution.status}.` }, 409);
     }
     const reason = String(body.reason ?? '').trim();
-    if (!reason) return json({ error: 'A decline reason is required — the contributor sees it in their history.' }, 400);
+    if (!reason) return json({ error: 'A decline reason is required. The contributor sees it in their history.' }, 400);
     if (reason.length > 2000) return json({ error: 'Reason is longer than 2000 characters.' }, 400);
 
     await db.updateContribution(contribution.id, {

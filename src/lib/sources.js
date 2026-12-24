@@ -5,7 +5,7 @@
 //     "quality": "1080p", "notes": "…" }
 // and this module makes the app tolerant of everything short of that: a bare
 // string, a legacy {url} object, a missing or unknown type, shorthand subtitle
-// forms ("none", true, "hard"). Nothing here can throw — a malformed sources
+// forms ("none", true, "hard"). Nothing here can throw, a malformed sources
 // field must never take a page down with it.
 
 const MEDIA_EXT = /\.(mp4|webm|ogv|ogg|m3u8|mpd)(\?|#|$)/i;

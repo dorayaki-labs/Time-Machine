@@ -16,7 +16,7 @@ import { SUBMISSION_EVENT, EDIT_EVENT, entryPath } from '@/lib/activity.js';
 import { DOOR_ART } from '@/config.js';
 import { randomMenuImage, randomSlogan } from '@/lib/menuContent.js';
 
-// Both picks are made once per page load, at module scope — a re-render can
+// Both picks are made once per page load, at module scope, a re-render can
 // never re-roll them, and every render of this session shows the same pair.
 const HERO_ART = randomMenuImage();
 const HERO_SLOGAN = randomSlogan();
@@ -54,7 +54,7 @@ function ExpandableFeed({ rows }) {
 /* The homepage feed: the latest community contributions and staff edits,
    newest first, each linking to the page it changed. Falls back to the
    "recently added" archive list whenever the backend is not configured,
-   has no activity yet, or fails — the section is never empty or broken. */
+   has no activity yet, or fails, the section is never empty or broken. */
 export function RecentContributions() {
   const { backendConfigured } = useAuth();
   const [events, setEvents] = useState(null);
@@ -151,7 +151,7 @@ function ArchiveRecentList() {
 
 /* The hero illustration. A picked image from the menu-images rotation, with
    the standing door art as the fallback when the rotation is empty or the
-   file fails to load — the hero is never a broken-image icon. */
+   file fails to load, the hero is never a broken-image icon. */
 function HeroArt({ src }) {
   const [failed, setFailed] = useState(false);
   const url = failed || !src ? DOOR_ART : src;
@@ -224,7 +224,7 @@ export default function Home() {
       <PageContainer className="home-section" as="section" id="archives">
         <header className="section-head">
           <h2>The catalogues</h2>
-          <p>Start anywhere — everything links together.</p>
+          <p>Start anywhere, everything links together.</p>
         </header>
         <div className="grid home-catalogues">
           {SERIES_IDS.map((id) => <CatalogueCard key={id} id={id} />)}
@@ -244,7 +244,7 @@ export default function Home() {
         <header className="section-head section-head--row">
           <div>
             <h2>Recent contributions</h2>
-            <p>What the community changed lately — every row opens the page it touched.</p>
+            <p>What the community changed lately. Every row opens the page it touched.</p>
           </div>
           <Link to="/log" className="btn btn--ghost btn--sm">Full contribution log</Link>
         </header>

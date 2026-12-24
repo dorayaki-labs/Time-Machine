@@ -1,4 +1,4 @@
-// Edge Function: manage-role — appoint/revoke checkers and admins.
+// Edge Function: manage-role, appoint/revoke checkers and admins.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { makeDb } from '../_shared/db.js';
 import { handleManageRole } from '../_shared/handlers/manageRole.js';

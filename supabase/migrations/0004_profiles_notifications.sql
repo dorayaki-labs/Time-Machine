@@ -1,9 +1,9 @@
 -- ============================================================================
--- Migration 0004 — contributor recognition + in-app notifications.
+-- Migration 0004: contributor recognition + in-app notifications.
 --
 -- Two additions, both additive and safe for existing data:
 --
---   1. public.public_profiles — a deliberately narrow public view over
+--   1. public.public_profiles: a deliberately narrow public view over
 --      profiles so every contributor gets a public profile page
 --      (/{username}). Only public identity fields leave the database:
 --      username, display name, avatar, role, account creation date. Never
@@ -11,12 +11,12 @@
 --      auth tables and are not selected here at all).
 --
 --      Visibility rule (intentional, do not "fix"): only accounts that are
---      publicly active — at least one contribution in any status — or staff
+--      publicly active: at least one contribution in any status, or staff
 --      (whose names already appear in the public activity views) get a
 --      public profile. A member who has never contributed has no public
 --      page; their Discord identity stays private.
 --
---   2. public.notifications — persistent in-app notifications for
+--   2. public.notifications: persistent in-app notifications for
 --      contribution status changes (accepted / declined / deleted), written
 --      ONLY by Edge Functions with the service role. RLS isolates rows per
 --      user; clients can select their own rows and mark them read, and can
@@ -55,7 +55,7 @@ grant select on public.public_profiles to anon, authenticated;
 
 -- Case-insensitive username lookups need an index; if two legacy profiles
 -- somehow share a username only differing by case, this index creation fails
--- loudly instead of silently serving the wrong profile — rename one of them
+-- loudly instead of silently serving the wrong profile, rename one of them
 -- (Profiles → SQL: update profiles set username = username || '-2' where …)
 -- and re-run this migration.
 create unique index if not exists profiles_username_lower_key
@@ -78,7 +78,7 @@ create table if not exists public.notifications (
   entry_id             text,
   entry_series         text,
   message              text not null,
-  -- One notification per (contribution, type), ever — enforced by the
+  -- One notification per (contribution, type), ever, enforced by the
   -- unique key below, so retries (accept → reconcile retry, double-click)
   -- can never produce duplicates.
   dedup_key            text not null unique,
@@ -92,8 +92,8 @@ create index if not exists notifications_unread_idx on public.notifications (use
 
 alter table public.notifications enable row level security;
 
--- A user sees only their own notifications. Everyone else — including
--- anonymous visitors — gets nothing.
+-- A user sees only their own notifications. Everyone else, including
+-- anonymous visitors: gets nothing.
 drop policy if exists "notifications: read own" on public.notifications;
 create policy "notifications: read own"
   on public.notifications for select
@@ -109,7 +109,7 @@ create policy "notifications: mark own read"
 
 -- No insert/delete policies exist on purpose: rows are created by Edge
 -- Functions with the service role only. Notification creation is a trusted
--- backend operation — a client must never be able to forge one.
+-- backend operation: a client must never be able to forge one.
 
 -- Clients may flip read_at (and nothing else); all other columns are
 -- server-owned.

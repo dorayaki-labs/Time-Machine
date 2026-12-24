@@ -1,6 +1,6 @@
 // In-app notifications (the notifications table, migration 0004). Written by
-// trusted backend operations ONLY — the review workflow (and anything else
-// that changes a contribution's status) — never by the browser.
+// trusted backend operations ONLY, the review workflow (and anything else
+// that changes a contribution's status), never by the browser.
 //
 // Dedup is structural: each row carries dedup_key =
 // `contribution.<id>.<type>` with a UNIQUE constraint, and the insert is an
@@ -23,7 +23,7 @@ export async function notifyContributionStatus(db, contribution, type) {
       : `Your contribution ${quoted}${suffix} was deleted.`;
 
   // upsert + ignoreDuplicates keeps this idempotent against the unique
-  // dedup_key (see migration 0004); errors are swallowed on purpose — a
+  // dedup_key (see migration 0004); errors are swallowed on purpose, a
   // failed notification must never fail the moderation action itself.
   const { error } = await db.insertUserNotification({
     user_id: contribution.contributor_id,

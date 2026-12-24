@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
 
   // Auth events fire more often than people think: initial session, sign in,
   // and EVERY background token refresh (~hourly). Each one triggers a profile
-  // load here, and those loads overlap — so every response is tagged with a
+  // load here, and those loads overlap, so every response is tagged with a
   // sequence number and a stale response is discarded instead of letting an
   // older profile overwrite a newer one (the root of several "profile flipped
   // back / panel broke later" reports).
@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
       setAuthError('The account service is unavailable right now.'); setProfile(null); return;
     }
     // First-ever login: the profile row is created by the DB trigger moments
-    // after auth confirms — retry once after a short pause before giving up.
+    // after auth confirms, retry once after a short pause before giving up.
     if (!data) {
       await new Promise((r) => setTimeout(r, 1200));
       const retry = await fetchProfile();
@@ -59,7 +59,7 @@ export function AuthProvider({ children }) {
       setUser(session?.user ?? null);
       if (event === 'SIGNED_OUT') setProfile(null);
       else if (session?.user) loadProfile(session.user);
-      if (event === 'TOKEN_REFRESH_FAILED') setAuthError('Your session expired — sign in again.');
+      if (event === 'TOKEN_REFRESH_FAILED') setAuthError('Your session expired. Sign in again.');
     });
     return () => subscription.unsubscribe();
   }, [loadProfile]);
@@ -67,7 +67,7 @@ export function AuthProvider({ children }) {
   // Ban immediacy: the profile (and with it the ban state) is re-read when
   // the visitor returns to the tab, so a ban issued while they were away
   // shows the banner without waiting for a page reload. This is display
-  // only — server-side enforcement re-reads the profile on every request.
+  // only: server-side enforcement re-reads the profile on every request.
   useEffect(() => {
     if (!backendConfigured || !user) return undefined;
     const recheck = () => {
@@ -87,7 +87,7 @@ export function AuthProvider({ children }) {
     setAuthError(null);
     // Supabase must send the user back to the app's real address. On GitHub
     // Pages that is https://<user>.github.io/<repo>/, so the build's base
-    // path (BASE_URL) has to be part of the redirect target — the bare
+    // path (BASE_URL) has to be part of the redirect target, the bare
     // origin would land on the domain root and 404.
     const redirectTo = import.meta.env.VITE_OAUTH_REDIRECT_URL
       || `${window.location.origin}${import.meta.env.BASE_URL}`;

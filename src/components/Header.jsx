@@ -26,7 +26,7 @@ export default function Header() {
   const barItems = orderedNavItems(settings).filter((item) => item.primary && !item.hidden);
 
   // Close the burger menu on navigation, and lock body scroll while it is
-  // open — an open menu should never leave the page scrollable behind it.
+  // open: an open menu should never leave the page scrollable behind it.
   useEffect(() => setMenuOpen(false), [location.pathname]);
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
@@ -45,7 +45,7 @@ export default function Header() {
         <button type="button" className="icon-btn menu-btn" ref={menuBtnRef} onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} aria-controls="mobile-nav">
           <Icon name="menu" size={22} />
         </button>
-        <Link to="/" className="brand" aria-label="Time Machine — home">
+        <Link to="/" className="brand" aria-label="Time Machine home">
           <img className="brand__img" src={LOGO} alt="Time Machine" width="170" height="46" />
         </Link>
 

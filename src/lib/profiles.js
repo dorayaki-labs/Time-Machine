@@ -23,7 +23,7 @@ export async function fetchPublicProfile(username) {
     .ilike('username', wanted)
     .limit(2);
   if (error) throw new Error(error.message);
-  // Exact (case-insensitive) match only — ilike allows wildcards we already
+  // Exact (case-insensitive) match only, ilike allows wildcards we already
   // screened out, but an exact compare is the honest guard.
   const match = (data ?? []).find((row) => (row.username ?? '').toLowerCase() === wanted) ?? null;
   return match;

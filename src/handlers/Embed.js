@@ -1,12 +1,12 @@
 import { createElement as h, memo } from 'react';
 
 /**
- * Embed handler: shows an embed exactly as the provider serves it — no player
+ * Embed handler: shows an embed exactly as the provider serves it, no player
  * of our own. The data may be the full iframe HTML
  *   { "type": "embed", "data": "<iframe src=\"https://...\"></iframe>" }
  * or just the embed URL, which is wrapped in an iframe here.
  *
- * Written with createElement rather than JSX so the file can stay .js — the
+ * Written with createElement rather than JSX so the file can stay .js, the
  * bundler only parses JSX in .jsx files here.
  */
 function EmbedPlayer({ data }) {

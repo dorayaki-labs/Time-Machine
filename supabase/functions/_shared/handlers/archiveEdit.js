@@ -1,12 +1,12 @@
-// POST /functions/v1/archive-edit — a signed-in member edits an archive
+// POST /functions/v1/archive-edit: a signed-in member edits an archive
 // record directly (structured editor or raw JSON) and the result is sent to
 // the review queue as a contribution carrying a ready-to-apply proposed
-// patch. A checker then accepts it in one click — the exact record the
+// patch. A checker then accepts it in one click, the exact record the
 // member wrote is validated and committed; no re-typing by hand.
 //
 // Only EXISTING entries can be proposed this way: creating or deleting
 // archive files stays with the staff editor (owner-only create/delete).
-// Nothing is written to the repository from this endpoint — the commit
+// Nothing is written to the repository from this endpoint, the commit
 // still happens only through review accept.
 
 import { json, preflight, checkOrigin } from '../cors.js';
@@ -56,7 +56,7 @@ export async function handleArchiveEdit(req, { db, authApi, env, webhooks, githu
   // Validate + freshness-check the proposal against the CURRENT repository
   // state WITHOUT committing: applyArchivePatch fetches the file, compares
   // baseRecord (optimistic concurrency) and runs full schema validation.
-  // mode is forced to 'update' — proposing new entries or deletions is not
+  // mode is forced to 'update', proposing new entries or deletions is not
   // part of the member flow.
   const proposedPatch = {
     entityType, entityId: id, mode: 'update',
@@ -65,7 +65,7 @@ export async function handleArchiveEdit(req, { db, authApi, env, webhooks, githu
   };
   // The proposal is validated against the CURRENT repository state without
   // committing. If the caller's baseRecord is stale (any commit lands between
-  // the page load and this submit — including the visitor's own accepted
+  // the page load and this submit, including the visitor's own accepted
   // edit minutes ago), retry against the live file: the proposed record is
   // complete and validated either way, and the stored baseRecord below is
   // the REAL current file, so the review queue always shows a true diff.
@@ -86,11 +86,11 @@ export async function handleArchiveEdit(req, { db, authApi, env, webhooks, githu
   const dayAgo = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
   const todayCount = await db.countSince(profile.id, dayAgo);
   if (todayCount >= cfg.max_submissions_per_day) {
-    return json({ error: 'Daily submission limit reached — please try again tomorrow.' }, 429);
+    return json({ error: 'Daily submission limit reached. Please try again tomorrow.' }, 429);
   }
 
   const label = applied.changes.length ? `edit (${applied.changes.length} change${applied.changes.length === 1 ? '' : 's'})` : 'edit';
-  const title = `${entityType} ${id} — ${label}`.slice(0, 200);
+  const title = `${entityType} ${id}: ${label}`.slice(0, 200);
 
   // Store the record exactly as it will be committed: `references` is no
   // longer part of the schema and is stripped server-side on every commit

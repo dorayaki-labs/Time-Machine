@@ -1,6 +1,6 @@
 // The red ban notification strip. Shown for every signed-in user whose
 // profile carries banned=true. Hiding it is session-only (sessionStorage):
-// the strip returns on the next visit or new tab — and the ban itself is
+// the strip returns on the next visit or new tab, and the ban itself is
 // enforced server-side on every protected call, so hiding it changes nothing.
 
 import { useState } from 'react';

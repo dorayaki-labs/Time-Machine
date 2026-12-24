@@ -1,11 +1,11 @@
-// Generates public/menu-images/manifest.json — the runtime's only way of
+// Generates public/menu-images/manifest.json: the runtime's only way of
 // knowing which hero illustrations exist. Vite copies public/ verbatim and
 // cannot enumerate it at runtime, so the manifest is (re)generated at dev
 // start and before every build (see package.json: predev / prebuild).
 //
 // The directory name intentionally keeps the user's space: "menu images/".
 // Drop any .png/.jpg/.jpeg/.webp/.avif/.gif in there and it appears in the
-// rotation on the next dev restart or build — no code changes, no manual
+// rotation on the next dev restart or build, no code changes, no manual
 // manifest edits.
 //
 //   node scripts/generate-menu-manifest.mjs
@@ -32,4 +32,4 @@ const manifest = { count: files.length, images: files.map((name) => ({ name, pat
 
 await writeFile(OUT, `${JSON.stringify(manifest, null, 2)}\n`);
 
-console.log(`menu-images manifest: ${files.length} image(s)${files.length ? ` — ${files.join(', ')}` : ' (drop images into "public/menu images/" to fill the rotation)'}`);
+console.log(`menu-images manifest: ${files.length} image(s)${files.length ? `: ${files.join(', ')}` : ' (drop images into "public/menu images/" to fill the rotation)'}`);

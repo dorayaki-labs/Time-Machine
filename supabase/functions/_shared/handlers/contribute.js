@@ -1,4 +1,4 @@
-// POST /functions/v1/contribute — submit a contribution.
+// POST /functions/v1/contribute: submit a contribution.
 //
 // Flow: authenticate → validate payload → enforce server-side rate limits →
 // insert (status pending) → status history + audit event → Discord
@@ -58,7 +58,7 @@ export async function handleContribute(req, { db, authApi, env, webhooks }) {
   const dayAgo = new Date(now - 24 * 60 * 60_000).toISOString();
   const todayCount = await db.countSince(profile.id, dayAgo);
   if (todayCount >= cfg.max_submissions_per_day) {
-    return json({ error: 'Daily submission limit reached — please try again tomorrow.' }, 429);
+    return json({ error: 'Daily submission limit reached. Please try again tomorrow.' }, 429);
   }
 
   const windowStart = new Date(now - cfg.duplicate_window_minutes * 60_000).toISOString();

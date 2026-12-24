@@ -20,6 +20,7 @@ import './styles/community.css';
 import './styles/studio.css';
 import './styles/responsive.css';
 import './styles/backend.css';
+import './styles/glass.css';
 import './styles/preferences.css';
 import './styles/mobile.css';
 import App from './App.jsx';
@@ -27,12 +28,12 @@ import { ThemeProvider, applySavedThemeToDocument } from '@/hooks/useTheme.jsx';
 import { AppSettingsProvider } from '@/hooks/useAppSettings.jsx';
 
 // The saved theme's full token set (custom colours, density, radius, …) goes
-// on the document before the first render — the inline script in index.html
+// on the document before the first render, the inline script in index.html
 // already handled the base palette and background, so nothing flashes.
 applySavedThemeToDocument();
 
 // Diagnostics: the build marker makes "is the deployed bundle actually the
-// newest one?" answerable at a glance — a cached stale bundle after a deploy
+// newest one?" answerable at a glance, a cached stale bundle after a deploy
 // looks exactly like a bug that "came back". The global handlers give every
 // unhandled rejection a recognizable console prefix instead of letting it
 // vanish into the default browser noise.
@@ -44,7 +45,7 @@ window.addEventListener('error', (event) => {
   if (event.error) console.error('[Time Machine] uncaught error:', event.error);
 });
 
-// The router must know the deploy prefix — import.meta.env.BASE_URL is
+// The router must know the deploy prefix, import.meta.env.BASE_URL is
 // "/time-machine/" on GitHub Pages project sites. Without it, every URL
 // (including the site root) falls through to the 404 page.
 createRoot(document.getElementById('root')).render(

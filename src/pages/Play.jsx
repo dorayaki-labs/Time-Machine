@@ -11,7 +11,7 @@ import { embedUrlOf } from '@/components/SourceList.jsx';
  * new tab" from a record's viewing sources lands here instead of handing the
  * raw embed URL to the browser: the archive keeps the visitor, the player
  * gets the whole viewport, and the back link returns to the record. Only
- * real embed sources are routed here — the link never exists for direct
+ * real embed sources are routed here, the link never exists for direct
  * media or plain outbound links, and the page re-checks everything before
  * rendering a frame, so a hand-edited URL cannot make it iframe an
  * arbitrary address that the archive itself did not submit.
@@ -68,14 +68,14 @@ export default function Play() {
         <iframe
           src={url}
           className="play-page__frame"
-          title={`${displayTitle(entry)} — ${name}`}
+          title={`${displayTitle(entry)}: ${name}`}
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
           allowFullScreen
           referrerPolicy="no-referrer"
         />
       </div>
       <p className="play-page__hint muted small">
-        An external player, shown as submitted — Time Machine hosts no video. If the frame stays
+        An external player, shown as submitted. Time Machine hosts no video. If the frame stays
         blank, the provider blocks embedding: use “Open at the provider”.
       </p>
     </div>

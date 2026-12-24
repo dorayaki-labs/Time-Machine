@@ -1,4 +1,4 @@
-// Local tests for the Edge Function business logic (pure modules only —
+// Local tests for the Edge Function business logic (pure modules only,
 // these run in Node without Supabase or Deno). The parts that need live
 // services (auth, database, deployed functions) are covered by
 // scripts/test-backend.mjs against the real deployment.
@@ -116,7 +116,7 @@ test('bad or duplicate segment ids fail', () => {
   assert.ok(dup.errors.some((e) => e.includes('duplicate segment id')));
 });
 
-test('story fields on the episode record are rejected — title (broadcast name) is the exception', () => {
+test('story fields on the episode record are rejected, except title (broadcast name)', () => {
   // `title` is now the episode's broadcast name and validates fine…
   const named = { ...baseEpisode, title: { en: `Episode ${baseEpisode.number}` } };
   assert.equal(validateEntryRecord(named).ok, true);
@@ -360,7 +360,7 @@ test('delete mode removes the episode file and its index entry', async () => {
 test('delete mode on an array file removes the record', async () => {
   const res = await applyArchivePatch(fakeGithub, { entityType: 'gadget', entityId: 'gadget-anywhere-door', mode: 'delete' })
     .catch(() => null);
-  // gadget file may not exist in this mock — patch one in and retry properly
+  // gadget file may not exist in this mock, patch one in and retry properly
   files['public/data/gadgets.json'] = JSON.stringify([
     { id: 'gadget-anywhere-door', name: { en: 'Anywhere Door', ja: null }, description: 'A door.' },
     { id: 'gadget-small-light', name: { en: 'Small Light', ja: null }, description: 'A torch.' },

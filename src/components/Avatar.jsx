@@ -1,7 +1,7 @@
 // One identity display, used everywhere a person is named: activity log,
 // review queue, account menu, detail pages. Shows the profile's avatar when
 // one exists (Discord CDN URLs are public), otherwise a deterministic
-// initial on an accent disc — never a raw id, never a broken image.
+// initial on an accent disc, never a raw id, never a broken image.
 
 import { useEffect, useState } from 'react';
 

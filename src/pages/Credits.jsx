@@ -31,7 +31,7 @@ export default function Credits() {
       </section>
 
       {/* The golden bar: deliberately longer and louder than everything else
-          on the page — sneykk's help earned it. */}
+          on the page, sneykk's help earned it. */}
       <section className="credits-gold" aria-label="Special thanks">
         <p className="credits-gold__role">Special thanks</p>
         <h2 className="credits-gold__name">sneykk</h2>

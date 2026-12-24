@@ -1,7 +1,7 @@
 // Migration: give every episode record an episode-level broadcast name.
 //
 // Schema-4 records moved story fields (title, summary, …) onto segments, which
-// left episodes with no name of their own — the UI had to comma-join segment
+// left episodes with no name of their own, the UI had to comma-join segment
 // titles to name a broadcast. This migration adds the broadcast name back as
 // an optional episode-level `title` ({ en, ja }) WITHOUT touching segments:
 //

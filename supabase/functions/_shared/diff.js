@@ -1,6 +1,6 @@
 // Deep, field-level diff of two JSON values. Produces a flat list of
 // [{ field, before, after }] with dot-paths into arrays ("sources.1.data").
-// This is the ONLY source of change records — never a human description.
+// This is the ONLY source of change records, never a human description.
 
 function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);

@@ -205,7 +205,7 @@ export function validateEntryRecord(record) {
       });
     }
     for (const f of STORY_FIELDS) {
-      if (f in record) add(errors, `"${f}" belongs on a segment now — remove it from the episode record.`);
+      if (f in record) add(errors, `"${f}" belongs on a segment now. Remove it from the episode record.`);
     }
   } else {
     if (record.schemaVersion !== MOVIE_SCHEMA_VERSION) add(errors, `movie schemaVersion must be ${MOVIE_SCHEMA_VERSION}.`);

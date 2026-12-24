@@ -1,5 +1,5 @@
 -- ============================================================================
--- Time Machine — backend schema (Supabase / Postgres)
+-- Time Machine: backend schema (Supabase / Postgres)
 -- Run from a fresh Supabase project: Dashboard → SQL Editor → paste → Run.
 --
 -- Design notes
@@ -383,7 +383,7 @@ create policy "audit logs: staff read only"
   on public.audit_logs for select
   using (public.is_staff());
 
--- notification_outbox: no policies at all — service role only.
+-- notification_outbox: no policies at all, service role only.
 
 -- app_config: authenticated users may read the public limits (the UI shows
 -- "you can submit again in N minutes"); only the service role writes.
@@ -403,7 +403,7 @@ revoke insert, update, delete on public.profiles                   from anon, au
 -- ---------------------------------------------------------------------------
 -- Public views (no authentication): statistics and the accepted-contribution
 -- log. They run as the view owner and expose ONLY safe, aggregated or
--- accepted data — never declined, deleted or private information.
+-- accepted data: never declined, deleted or private information.
 -- ---------------------------------------------------------------------------
 
 create view public.public_stats

@@ -1,7 +1,7 @@
 {
   "name": "time-machine",
   "version": "0.6.0",
-  "description": "Time Machine — a community-driven archive of the Doraemon franchise.",
+  "description": "Time Machine, a community-driven archive of the Doraemon franchise.",
   "private": true,
   "type": "module",
   "scripts": {

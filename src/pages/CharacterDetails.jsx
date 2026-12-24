@@ -56,7 +56,7 @@ export default function CharacterDetails() {
                   <tr key={`${v.name?.en}-${v.version}`}>
                     <td>{v.name?.en}{v.name?.ja ? <span className="muted" lang="ja"> {v.name.ja}</span> : null}</td>
                     <td>{languageName(v.language)}</td>
-                    <td>{v.version ?? '—'}</td>
+                    <td>{v.version ?? '-'}</td>
                   </tr>
                 ))}
               </tbody>

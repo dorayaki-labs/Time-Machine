@@ -22,7 +22,25 @@ export function rotate(items, { seed, day, count = 1 }) {
 
 const isNamed = (item) => !/^(Character|Gadget) \d+$/.test(item.name?.en ?? '');
 
-const missing = (entry, label) => metadataChecklist(entry).some((field) => field.label === label && !field.done);
+const HELP_LIMIT = 2;
+
+/** What a record still needs, in words that finish "Needs ...". */
+export function missingFields(item) {
+  if (item.kind === 'episode' || item.kind === 'movie') {
+    return metadataChecklist(item).filter((field) => !field.done).map((field) => field.label.replace(/^(?!English|Japanese)./, (c) => c.toLowerCase()));
+  }
+  return [
+    !item.name?.ja && 'Japanese name',
+    !item.image?.url && 'picture',
+    !item.description && 'description',
+    !(item.firstAppearance?.entryId || item.firstAppearance?.note) && 'first appearance',
+    item.id.startsWith('char-') ? !item.voiceActors?.length && 'voice actors' : !item.howItWorks && 'how it works',
+  ].filter(Boolean);
+}
+
+/** Records that are nearly finished: only one or two things are missing. */
+const nearlyDone = (items) => items.map((item) => ({ id: item.id, item, needs: missingFields(item) }))
+  .filter(({ needs }) => needs.length > 0 && needs.length <= HELP_LIMIT);
 
 export function dailyPicks({ entries, characters, gadgets, seed, date = new Date() }) {
   const day = dayNumber(date);
@@ -30,12 +48,16 @@ export function dailyPicks({ entries, characters, gadgets, seed, date = new Date
   const illustrated = entries.filter((e) => e.image?.url);
   const written = illustrated.filter((e) => e.summary);
   const [featured = null] = pick(written.length ? written : illustrated, 'featured', 1);
+  // Both kinds get a place when they can. The lost 1973 series stays out: almost
+  // everything about it is unknown, so it is no quick thing to help with.
+  const stories = pick(nearlyDone(entries.filter((e) => e.seriesId !== 'anime-1973')), 'help', 3);
+  const others = pick(nearlyDone([...characters, ...gadgets].filter(isNamed)), 'help-others', 3);
+  const help = [...stories.slice(0, 2), ...others, ...stories.slice(2)].slice(0, 3);
   return {
     featured,
     episodes: pick(illustrated.filter((e) => e.kind === 'episode' && e.id !== featured?.id), 'episodes', 4),
     character: pick(characters.filter((c) => isNamed(c) && c.image?.url), 'character', 1)[0] ?? null,
     gadget: pick(gadgets.filter((g) => isNamed(g) && g.image?.url), 'gadget', 1)[0] ?? null,
-    help: pick(entries.filter((e) => e.kind === 'episode' && (missing(e, 'Summary') || missing(e, 'Main image'))), 'help', 3)
-      .map((entry) => ({ entry, needs: missing(entry, 'Main image') ? 'picture' : 'summary' })),
+    help,
   };
 }

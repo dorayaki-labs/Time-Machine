@@ -1,4 +1,4 @@
-// Edge Function: contribute — submits a contribution (see _shared/handlers).
+// Edge Function: contribute, submits a contribution (see _shared/handlers).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { makeDb } from '../_shared/db.js';
 import { makeGithub } from '../_shared/githubClient.js';
