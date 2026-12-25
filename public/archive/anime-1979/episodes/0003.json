@@ -5,8 +5,8 @@
   "seriesId": "anime-1979",
   "number": 3,
   "title": {
-    "en": "Episode 3",
-    "ja": null
+    "en": "Memorization Bread for Testing",
+    "ja": "テストにアンキパン "
   },
   "originalLanguage": "ja",
   "release": {
@@ -14,27 +14,60 @@
     "precision": "day",
     "region": "JP"
   },
-  "sources": [],
+  "sources": [
+    {
+      "type": "embed",
+      "data": "https://embed.settlar.io/embed/v1?t=v1.eyJwIjoiYW5pLzI0NzEvMy9zdWIiLCJlIjoxNzk4MjEyODMxLCJiIjoiMjQ3MS1kb3JhZW1vbi12MiIsIm4iOiJEb3JhZW1vbiDigJQgRXBpc29kZSAzIn0.vF-Pz2A35hxyIdxLOwHdqZfe8rvyXhURdW7EtdNCh8s#hl=en-US",
+      "label": "Ani.pm",
+      "language": "ja",
+      "subtitles": {
+        "has": true,
+        "type": null,
+        "languages": [
+          "English"
+        ]
+      },
+      "quality": "SD",
+      "notes": "soft sub, subtitles are not accurate and contain profanity"
+    },
+    {
+      "type": "embed",
+      "data": "https://gotakuplay.nl/embed/AW1Q5BNLBhuGqpjhZqOOCpX-u3RaOSduCwuNvnK_KPzGJfg5?autoplay=true",
+      "label": "Gotaku ",
+      "language": "ja",
+      "subtitles": {
+        "has": true,
+        "type": null,
+        "languages": [
+          "English"
+        ]
+      },
+      "quality": "SD",
+      "notes": "Hard subs, subs are accurate, has watermark supports download."
+    }
+  ],
   "segments": [
     {
       "id": "anime-1979-0003-01",
       "segmentNumber": 1,
       "title": {
-        "en": "Episode 3",
-        "ja": null
+        "en": "Memorization Bread for Testing",
+        "ja": "テストにアンキパン "
       },
       "alternateTitles": [],
       "summary": null,
       "description": null,
       "image": {
-        "url": null,
+        "url": "https://i.ibb.co/0pPZSVZw/32da04c447d4.webp",
         "alt": null
       },
       "screenshots": [],
       "characters": [],
-      "gadgets": [],
+      "gadgets": [
+        "gadget-memory-bread"
+      ],
       "voiceActors": [],
-      "durationMinutes": null
+      "durationMinutes": 6
     }
   ],
   "updatedAt": "2026-11-02"
