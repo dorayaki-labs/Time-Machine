@@ -33,9 +33,11 @@ export function AppSettingsProvider({ children }) {
 
   const resetAll = useCallback(() => setSettings(defaultAppSettings()), []);
 
+  const replace = useCallback((next) => setSettings(next), []);
+
   const value = useMemo(
-    () => ({ settings, update, resetAll }),
-    [settings, update, resetAll],
+    () => ({ settings, update, resetAll, replace }),
+    [settings, update, resetAll, replace],
   );
 
   return <AppSettingsContext.Provider value={value}>{children}</AppSettingsContext.Provider>;
@@ -46,7 +48,7 @@ export function useAppSettings() {
   if (!ctx) {
     // Used outside the provider (should not happen): fall back to defaults
     // rather than crash the header.
-    return { settings: defaultAppSettings(), update: () => {}, resetAll: () => {} };
+    return { settings: defaultAppSettings(), update: () => {}, resetAll: () => {}, replace: () => {} };
   }
   return ctx;
 }

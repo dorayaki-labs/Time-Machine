@@ -36,6 +36,7 @@ import PublicProfile from '@/pages/PublicProfile.jsx';
 import Settings from '@/pages/Settings.jsx';
 import SettingsTopBar from '@/pages/SettingsTopBar.jsx';
 import BanBanner from '@/components/BanBanner.jsx';
+import SettingsSync from '@/components/SettingsSync.jsx';
 import DiscordPopup from '@/components/DiscordPopup.jsx';
 import GiftReveal from '@/components/GiftReveal.jsx';
 import NotFound from '@/pages/NotFound.jsx';
@@ -163,6 +164,7 @@ export default function App() {
       <SearchProvider>
         <a href="#main" className="skip-link">Skip to content</a>
         <BanBanner />
+        <SettingsSync />
         <Header />
         <ScrollToTop />
         <ErrorBoundary>

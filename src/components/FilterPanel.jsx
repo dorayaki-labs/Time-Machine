@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import Dropdown from './Dropdown.jsx';
 import Icon from './Icon.jsx';
 
 /**
@@ -48,13 +49,7 @@ export default function FilterPanel({ fields, values, onChange, onReset, title =
                 {f.type === 'text' ? (
                   <input id={id} type="text" value={values[f.name] ?? ''} placeholder={f.placeholder} onChange={(e) => onChange({ [f.name]: e.target.value })} />
                 ) : (
-                  <div className="select-wrap">
-                    <select id={id} value={values[f.name] ?? ''} onChange={(e) => onChange({ [f.name]: e.target.value })}>
-                      <option value="">{f.allLabel ?? 'Any'}</option>
-                      {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
-                    <Icon name="chevronDown" size={16} className="select-wrap__chev" />
-                  </div>
+                  <Dropdown id={id} label={f.label} value={values[f.name] ?? ''} options={[{ value: '', label: f.allLabel ?? 'Any' }, ...f.options]} onChange={(value) => onChange({ [f.name]: value })} />
                 )}
               </div>
             );

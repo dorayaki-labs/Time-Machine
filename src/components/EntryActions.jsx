@@ -19,7 +19,7 @@ export function entityTypeFor(entry) {
 }
 
 export default function EntryActions({ entry }) {
-  const { user, profile, backendConfigured } = useAuth();
+  const { user, profile, ready, backendConfigured } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const staff = isStaff(profile);
@@ -45,7 +45,7 @@ export default function EntryActions({ entry }) {
             <Icon name="play" size={15} /> Add a viewing source
           </Link>
         ) : null}
-      {backendConfigured && !user
+      {backendConfigured && ready && !user
         ? <span className="muted small entry-actions__hint">Sign in to edit this entry directly.</span>
         : null}
       {staff ? (

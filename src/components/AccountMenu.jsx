@@ -8,7 +8,7 @@ import Icon from './Icon.jsx';
 import { useAuth } from '@/hooks/useAuth.jsx';
 
 export default function AccountMenu() {
-  const { user, profile, backendConfigured, signIn, signOut } = useAuth();
+  const { user, profile, ready, backendConfigured, signIn, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -22,6 +22,12 @@ export default function AccountMenu() {
   }, [open]);
 
   if (!backendConfigured) return null;  // archive-only mode: no UI at all
+
+  // Until the session has been read nobody knows whether this is a guest, so
+  // "Sign in" waits: members would see it flash by on every visit.
+  if (!user && !ready) {
+    return <div className="account-menu"><span className="account-menu__trigger account-menu__trigger--waiting" role="status" aria-label="Checking your account" /></div>;
+  }
 
   if (!user) {
     return (

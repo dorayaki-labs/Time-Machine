@@ -159,13 +159,25 @@ export function applyAppSettings(settings, root = document.documentElement) {
  *  header), and nav entries that no longer exist are dropped while brand-new
  *  destinations are appended in their default position. */
 export function loadAppSettings() {
-  const defaults = defaultAppSettings();
   let stored = null;
   try {
     stored = JSON.parse(localStorage.getItem(APP_SETTINGS_KEY) ?? 'null');
   } catch {
     stored = null;
   }
+  return cleanSettings(stored);
+}
+
+/** Only what differs from the defaults, which is what an account stores: most
+ *  people change little or nothing. cleanSettings fills the rest back in. */
+export function packSettings(settings) {
+  const defaults = defaultAppSettings();
+  return Object.fromEntries(Object.entries(settings)
+    .filter(([key, value]) => key in defaults && JSON.stringify(value) !== JSON.stringify(defaults[key])));
+}
+
+export function cleanSettings(stored) {
+  const defaults = defaultAppSettings();
   if (!stored || typeof stored !== 'object') return defaults;
 
   const settings = { ...defaults };

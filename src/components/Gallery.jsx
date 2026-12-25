@@ -14,16 +14,29 @@ export default function Gallery({ screenshots = [], title }) {
   const count = usable.length;
   // An endless position: it keeps counting past the last picture, so the strip
   // always travels one way and never has to jump back to the start.
-  const [{ position, from }, setStrip] = useState({ position: 0, from: 0 });
+  // `offset` shifts which picture sits where; `was` is the one being faded out.
+  const [{ position, from, offset, was }, setStrip] = useState({ position: 0, from: 0, offset: 0, was: null });
   const touchX = useRef(null);
   const [lightbox, setLightbox] = useState(null);
 
-  const active = count ? pictureAt(position, count) : 0;
+  const active = count ? pictureAt(position + offset, count) : 0;
 
-  const move = (by) => setStrip((strip) => ({ position: strip.position + by, from: strip.position }));
+  const move = (by) => setStrip((strip) => ({ position: strip.position + by, from: strip.position, offset: strip.offset, was: null }));
   const step = (dir) => { if (count > 1) move(dir); };
-  const show = (i) => { if (i !== active) move(shortestStep(active, i, count)); };
-
+  // A thumbnail click normally slides the short way round. When that way runs
+  // against the side that was clicked (first to last, or back), the strip
+  // slides one step toward the click and the pictures on it fade into the
+  // chosen ones on the way.
+  const show = (i) => {
+    if (i === active) return;
+    const by = shortestStep(active, i, count);
+    const clicked = Math.sign(i - active);
+    if (Math.sign(by) === clicked) { move(by); return; }
+    setStrip((strip) => {
+      const next = strip.position + clicked;
+      return { position: next, from: strip.position, offset: i - next, was: strip.offset };
+    });
+  };
   const onTouchStart = (e) => { touchX.current = e.touches.length === 1 ? e.touches[0].clientX : null; };
   const onTouchEnd = (e) => {
     if (touchX.current === null || count < 2) return;
@@ -76,7 +89,7 @@ export default function Gallery({ screenshots = [], title }) {
         <div className={`carousel__stage${count === 1 ? ' carousel__stage--single' : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           <div className="carousel__track" style={{ '--position': position }}>
             {(count > 1 ? positionsBetween(from, position) : [0]).map((place) => {
-              const i = pictureAt(place, count);
+              const i = pictureAt(place + offset, count);
               const shot = usable[i];
               const centred = place === position;
               return (
@@ -91,6 +104,7 @@ export default function Gallery({ screenshots = [], title }) {
                   tabIndex={centred ? 0 : -1}
                 >
                   <img src={shot.url || shot.data} alt={centred ? shot.alt || `Screenshot ${i + 1} of ${count}` : ''} decoding="async" draggable="false" />
+                  {was !== null ? <img key={position} className="carousel__old" src={usable[pictureAt(place + was, count)].url || usable[pictureAt(place + was, count)].data} alt="" draggable="false" /> : null}
                   {centred ? <span className="carousel__counter" aria-hidden="true">{i + 1} / {count}</span> : null}
                 </button>
               );

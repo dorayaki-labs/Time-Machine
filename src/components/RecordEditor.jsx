@@ -8,10 +8,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import PeoplePicker from './PeoplePicker.jsx';
 import VideoLinkInput from './VideoLinkInput.jsx';
+import UploadButton from './UploadButton.jsx';
 import { getLanguages, getCategories, getCharacters, getGadgets, getRawEntry, PRESERVATION_STATUSES } from '@/lib/catalog.js';
 
 /** One field bound to a deep path of the draft record. */
-export function RecordField({ label, value, onChange, multiline, rows = 3, optional = true, placeholder, options = null, listId = null, listOptions = null, help }) {
+export function RecordField({ label, value, onChange, multiline, rows = 3, optional = true, placeholder, options = null, listId = null, listOptions = null, help, upload = false }) {
   const id = `rf-${label.replace(/\W+/g, '-').toLowerCase()}`;
   return (
     <div className="field">
@@ -34,6 +35,7 @@ export function RecordField({ label, value, onChange, multiline, rows = 3, optio
       ) : (
         <input id={id} type="text" value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value || null)} />
       )}
+      {upload ? <div className="btn-row"><UploadButton onUploaded={onChange} /></div> : null}
       {help ? <p className="field__help">{help}</p> : null}
     </div>
   );
@@ -180,6 +182,10 @@ export function VoiceActorRows({ value = [], onChange, withCharacter = false }) 
 
 /** Screenshots: repeatable { url, alt } rows, in display order. */
 export function ScreenshotRows({ value = [], onChange }) {
+  // Uploads finish one by one, so each is added to the list as it is by then.
+  const latest = useRef(value);
+  latest.current = value;
+  const addUploaded = (url) => { latest.current = [...latest.current, { url, alt: null }]; onChange(latest.current); };
   const update = (i, patch) => onChange(value.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const remove = (i) => onChange(value.filter((_, j) => j !== i));
   const move = (i, dir) => {
@@ -202,7 +208,7 @@ export function ScreenshotRows({ value = [], onChange }) {
           <button type="button" className="btn btn--ghost btn--danger" onClick={() => remove(i)} aria-label={`Remove screenshot ${i + 1}`}><Icon name="trash" size={15} /></button>
         </div>
       ))}
-      <div className="btn-row"><button type="button" className="btn btn--ghost btn--sm" onClick={add}><Icon name="plus" size={15} /> Add a screenshot</button></div>
+      <div className="btn-row"><button type="button" className="btn btn--ghost btn--sm" onClick={add}><Icon name="plus" size={15} /> Add a screenshot</button><UploadButton multiple label="Upload screenshots" onUploaded={addUploaded} /></div>
     </div>
   );
 }
@@ -360,7 +366,7 @@ export function SegmentEditor({ draft, index, total, setField, min = 1, open = i
         <RecordField label="Synopsis" multiline rows={4} value={seg.summary} onChange={(v) => setField(`segments.${index}.summary`, v)} />
         <RecordField label="Description (longer, optional)" multiline rows={4} value={seg.description} onChange={(v) => setField(`segments.${index}.description`, v)} />
         <RecordField label="Runtime (minutes)" value={seg.durationMinutes} onChange={(v) => setField(`segments.${index}.durationMinutes`, v ? Number(v) : null)} />
-        <RecordField label="Segment artwork URL" value={seg.image?.url} onChange={(v) => setField(`segments.${index}.image.url`, v)} />
+        <RecordField upload label="Segment artwork URL" value={seg.image?.url} onChange={(v) => setField(`segments.${index}.image.url`, v)} />
         <RecordField label="Artwork alt text" value={seg.image?.alt} onChange={(v) => setField(`segments.${index}.image.alt`, v)} />
         <IdListField label="Characters in this segment" ids={seg.characters ?? []} onChange={(list) => setField(`segments.${index}.characters`, list)} kind="character" />
         <IdListField label="Gadgets in this segment" ids={seg.gadgets ?? []} onChange={(list) => setField(`segments.${index}.gadgets`, list)} kind="gadget" />
@@ -436,7 +442,7 @@ export default function RecordEditor({ entityType, draft, setField }) {
         <RecordField label="Runtime (minutes)" value={draft.durationMinutes} onChange={(v) => setField('durationMinutes', v ? Number(v) : null)} />
         <RecordField label="Director (English)" value={draft.director?.en} onChange={(v) => setField('director.en', v)} />
         <RecordField label="Director (Japanese)" value={draft.director?.ja} onChange={(v) => setField('director.ja', v)} />
-        <RecordField label="Main image URL" value={draft.image?.url} onChange={(v) => setField('image.url', v)} />
+        <RecordField upload label="Main image URL" value={draft.image?.url} onChange={(v) => setField('image.url', v)} />
         <RecordField label="Image alt text" value={draft.image?.alt} onChange={(v) => setField('image.alt', v)} />
         <IdListField label="Characters in this entry" ids={draft.characters ?? []} onChange={(list) => setField('characters', list)} kind="character" />
         <IdListField label="Gadgets in this entry" ids={draft.gadgets ?? []} onChange={(list) => setField('gadgets', list)} kind="gadget" />
@@ -457,7 +463,7 @@ export default function RecordEditor({ entityType, draft, setField }) {
         ? <RecordField label="Category" value={draft.category} onChange={(v) => setField('category', v)} options={categoryOptions()} />
         : <RecordField label="How it works" multiline value={draft.howItWorks} onChange={(v) => setField('howItWorks', v)} />}
       <RecordField label="Description" multiline rows={5} value={draft.description} onChange={(v) => setField('description', v)} optional={false} />
-      <RecordField label="Image URL" value={draft.image?.url} onChange={(v) => setField('image.url', v)} />
+      <RecordField upload label="Image URL" value={draft.image?.url} onChange={(v) => setField('image.url', v)} />
       <RecordField label="Image alt text" value={draft.image?.alt} onChange={(v) => setField('image.alt', v)} />
       <RecordField label="First appearance (entry ID)" placeholder="e.g. anime-1979-0004" value={draft.firstAppearance?.entryId}
         onChange={(v) => setField('firstAppearance', { entryId: v, note: draft.firstAppearance?.note ?? null })} />

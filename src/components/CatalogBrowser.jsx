@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import useQueryState from '@/hooks/useQueryState.js';
+import Dropdown from './Dropdown.jsx';
 import SearchBar from './SearchBar.jsx';
 import FilterPanel from './FilterPanel.jsx';
 import Pagination from './Pagination.jsx';
@@ -83,15 +84,9 @@ export default function CatalogBrowser({ seriesId, before = null }) {
 
       <div className="catalog-controls" ref={resultsRef}>
         <SearchBar value={values.q} onChange={(q) => update({ q })} label={`Search ${noun}`} placeholder={`Search ${noun} by title or number`} />
-        <div className="field field--inline">
-          <label htmlFor="sort-select">Sort by</label>
-          <div className="select-wrap">
-            <select id="sort-select" value={values.sort} onChange={(e) => update({ sort: e.target.value })}>
-              {sorts.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-            </select>
-            <svg className="select-wrap__chev icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </div>
-        </div>
+        <Dropdown className="dropdown--sort" label="Sort by" value={values.sort} options={sorts} onChange={(sort) => update({ sort })} icon={(
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" /></svg>
+        )} />
       </div>
 
       <FilterPanel fields={fields} values={values} onChange={update} onReset={() => reset()} />

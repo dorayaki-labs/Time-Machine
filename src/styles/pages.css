@@ -86,14 +86,25 @@
 
 .prev-next { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .prev-next__link {
-  display: grid; gap: 3px; padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--r-md);
-  background: var(--surface); color: inherit;
+  display: flex; align-items: stretch; min-width: 0; overflow: hidden; color: inherit;
+  background: var(--panel-tint, var(--surface)); border: 1px solid var(--border); border-radius: var(--r-md);
   transition: border-color 0.15s, background 0.15s, transform 0.15s var(--ease);
 }
-.prev-next__link:hover { border-color: var(--accent-line); background: var(--surface-2); transform: var(--lift); }
-.prev-next__link--next { text-align: right; }
-.prev-next__dir { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); font-family: var(--mono); }
-.prev-next__title { font-weight: 500; font-size: 0.92rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.prev-next__link:hover { color: inherit; border-color: var(--accent-line); background: var(--surface-2); transform: var(--lift); }
+/* The next one is the same card in a mirror. */
+.prev-next__link--next { flex-direction: row-reverse; text-align: right; }
+/* The picture fills its end of the card, edge to edge. */
+.prev-next__link .media { flex: none; align-self: stretch; width: 178px; height: auto; min-height: 100px; }
+.prev-next__link .media__img { position: absolute; inset: 0; }
+.prev-next__link .media--movie { width: 84px; min-height: 126px; aspect-ratio: auto; }
+.prev-next__text { display: grid; flex: 1; align-content: center; gap: 3px; min-width: 0; padding: var(--s-3) var(--s-4); }
+.prev-next__dir { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 0.86rem; font-weight: 500; }
+.prev-next__link--next .prev-next__dir { justify-content: flex-end; }
+.prev-next__dir .icon { transition: transform 0.2s var(--ease); }
+.prev-next__link--prev:hover .prev-next__dir .icon { transform: translateX(-3px); }
+.prev-next__link--next:hover .prev-next__dir .icon { transform: translateX(3px); }
+.prev-next__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 1.02rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.prev-next__number { color: var(--text-3); font-family: var(--mono); font-size: 0.82rem; }
 
 .appearance-group { display: grid; gap: var(--s-2); padding-block: var(--s-3); border-top: 1px solid var(--border); }
 .appearance-group:first-child { border-top: 0; padding-top: 0; }
@@ -450,6 +461,9 @@ body:has(.theatre.is-expanded) .segment-dock { opacity: 0; visibility: hidden; }
 }
 .carousel__slide.is-active { cursor: zoom-in; }
 .carousel__slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.carousel__slide img.carousel__old { position: absolute; inset: 0; background: var(--surface-2); animation: carousel-old 0.42s var(--ease) forwards; }
+@keyframes carousel-old { to { opacity: 0; } }
+:root[data-motion='none'] .carousel__old { display: none; }
 .carousel__stage--single { --slide: 100%; --bleed: 0px; aspect-ratio: 16 / 9; -webkit-mask-image: none; mask-image: none; }
 :root[data-motion='none'] .carousel__track { transition: none; }
 .carousel__nav {

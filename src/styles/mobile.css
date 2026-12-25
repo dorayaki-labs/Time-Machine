@@ -93,6 +93,9 @@
   .stat-row dt { font-size: 0.68rem; }
   .catalog-controls { flex-direction: column; align-items: stretch; }
   .catalog-controls .searchbar { flex: none; }
+  .dropdown--sort { width: 100%; }
+  .dropdown__list li { min-height: 44px; }
+  .dropdown__box { height: 44px; font-size: 16px; }
   .pagination { gap: 4px; }
   .pagination__btn { min-width: 40px; height: 42px; }
 
@@ -103,7 +106,9 @@
   .film-record, .profile { padding: var(--s-4); }
   .film-record__poster, .profile__portrait { width: min(200px, 60%); max-width: none; margin-inline: auto; }
   .detail-section--boxed { padding: var(--s-4); }
-  .entry-actions .btn { flex: 1; justify-content: center; min-height: 42px; }
+  /* Whole words: what does not fit goes to the next line instead of shrinking. */
+  .entry-actions .btn { flex: 1 0 auto; justify-content: center; min-height: 42px; white-space: nowrap; }
+  .entry-actions .entry-actions__hint { flex: 1 0 100%; }
   .data-table th, .data-table td { padding: var(--s-2); }
 
   /* Swiping, tapping a neighbour and the small pictures replace the arrows,

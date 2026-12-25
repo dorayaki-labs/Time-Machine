@@ -66,6 +66,9 @@
   .film-record, .profile { grid-template-columns: 1fr; }
   .film-record__poster, .profile__portrait { max-width: 240px; }
   .prev-next { grid-template-columns: 1fr; }
+  .prev-next > span:empty { display: none; }
+  .prev-next__link .media { width: 132px; }
+  .prev-next__link .media--movie { width: 74px; min-height: 111px; }
   .contribute-strip { padding: var(--s-4); }
   .lightbox { padding: var(--s-4); }
   .lightbox__nav--prev { left: var(--s-2); }

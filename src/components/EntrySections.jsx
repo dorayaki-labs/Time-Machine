@@ -3,6 +3,8 @@ import MetadataSection from './MetadataSection.jsx';
 import CharacterCard from './CharacterCard.jsx';
 import GadgetCard from './GadgetCard.jsx';
 import EmptyState from './EmptyState.jsx';
+import Icon from './Icon.jsx';
+import MediaImage from './MediaImage.jsx';
 import { getCharacter, getGadget, languageName, displayTitle } from '@/lib/catalog.js';
 
 export function CharactersSection({ ids = [] }) {
@@ -78,22 +80,29 @@ export function Completeness({ checklist }) {
   );
 }
 
+function StepLink({ entry, to, label }) {
+  const back = to === 'prev';
+  return (
+    <Link to={entry.url} state={{ preserveScroll: true }} className={`prev-next__link prev-next__link--${to}`} rel={to}>
+      <MediaImage kind={label === 'movie' ? 'movie' : 'episode'} seed={entry.id} src={entry.image?.url ?? null} alt="" />
+      <span className="prev-next__text">
+        <span className="prev-next__dir">
+          {back ? <Icon name="arrowLeft" size={15} /> : null}
+          {back ? 'Previous' : 'Next'} {label}
+          {back ? null : <Icon name="arrowRight" size={15} />}
+        </span>
+        <span className="prev-next__title">{displayTitle(entry)}</span>
+        <span className="prev-next__number">{label === 'movie' ? 'No. ' : '#'}{entry.number}</span>
+      </span>
+    </Link>
+  );
+}
+
 export function PrevNext({ previous, next, label }) {
-  const gap = (a, b) => (a && b && Math.abs(a.number - b.number) > 1 ? ` (${label}s in between are not documented yet)` : '');
   return (
     <nav className="prev-next" aria-label={`Previous and next ${label}`}>
-      {previous ? (
-        <Link to={previous.url} state={{ preserveScroll: true }} className="prev-next__link prev-next__link--prev" rel="prev">
-          <span className="prev-next__dir">Previous {label}</span>
-          <span className="prev-next__title">{label === 'movie' ? 'No.' : '#'}{previous.number} {displayTitle(previous)}</span>
-        </Link>
-      ) : <span />}
-      {next ? (
-        <Link to={next.url} state={{ preserveScroll: true }} className="prev-next__link prev-next__link--next" rel="next">
-          <span className="prev-next__dir">Next {label}</span>
-          <span className="prev-next__title">{label === 'movie' ? 'No.' : '#'}{next.number} {displayTitle(next)}</span>
-        </Link>
-      ) : <span />}
+      {previous ? <StepLink entry={previous} to="prev" label={label} /> : <span />}
+      {next ? <StepLink entry={next} to="next" label={label} /> : null}
     </nav>
   );
 }

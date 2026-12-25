@@ -169,11 +169,13 @@
   border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface);
 }
-.attribution__icon { flex: none; margin-top: 2px; }
+.attribution__icon { display: flex; flex: none; }
 .attribution__facts { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.attribution__fact { font-size: 0.88rem; color: var(--text-2); }
+/* A flex row, because inline the small picture would set the text line and lift
+   the name above it. */
+.attribution__fact { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; font-size: 0.88rem; color: var(--text-2); }
 .attribution__who {
-  display: inline-flex; align-items: center; gap: 7px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 500;
   color: var(--text); text-decoration: none;
 }
 a.attribution__who:hover { color: var(--accent); }

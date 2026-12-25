@@ -28,3 +28,7 @@ entrypoint = "./functions/reconcile-sync/index.js"
 [functions.manage-users]
 verify_jwt = true
 entrypoint = "./functions/manage-users/index.js"
+
+[functions.upload-image]
+verify_jwt = true
+entrypoint = "./functions/upload-image/index.js"

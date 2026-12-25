@@ -3,7 +3,7 @@
    including user themes from the Customization Studio, so nothing here
    defines its own colours, radii or shadows. */
 
-.account-menu { position: relative; margin-inline-end: 0.35rem; }
+.account-menu { position: relative; display: flex; margin-inline-end: 0.35rem; }
 .account-menu__signin { padding: 0.42rem 0.9rem; font-size: 0.92rem; white-space: nowrap; }
 .account-menu__trigger {
   display: inline-flex; align-items: center; justify-content: center;
@@ -11,6 +11,9 @@
   border: 2px solid var(--border-strong); background: transparent;
   cursor: pointer; padding: 0; overflow: hidden; transition: border-color 0.15s var(--ease);
 }
+.account-menu__trigger--waiting { cursor: default; background: var(--surface-2); border-color: var(--border); animation: account-wait 1.2s ease-in-out infinite alternate; }
+@keyframes account-wait { to { opacity: 0.45; } }
+:root[data-motion='none'] .account-menu__trigger--waiting { animation: none; }
 .account-menu__trigger:hover { border-color: var(--accent); }
 .account-menu__avatar { width: 34px; height: 34px; border-radius: 50%; display: block; }
 .account-menu__avatar--fallback {
