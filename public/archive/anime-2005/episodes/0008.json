@@ -18,6 +18,15 @@
       "language": null,
       "subtitles": "soft",
       "quality": null,
+      "notes": "Doesn't Play sometimes (depends on region)"
+    },
+    {
+      "type": "embed",
+      "data": "https://gotakuplay.nl/embed/vo8TkKcZhTRm8G9X0G7hSRapjtjNFjMb28YFZN2l4fmC3tvQ?autoplay=true",
+      "label": "Gotaku",
+      "language": null,
+      "subtitles": "none",
+      "quality": null,
       "notes": null
     }
   ],
