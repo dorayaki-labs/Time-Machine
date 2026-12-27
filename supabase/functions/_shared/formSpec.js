@@ -73,8 +73,8 @@ export const FORM_SPECS = {
 
 export const DEFAULT_LIMITS = {
   submission_cooldown_minutes: 10,
-  max_pending_per_user: 5,
-  max_submissions_per_day: 20,
+  max_pending_per_user: 25,
+  max_submissions_per_day: 50,
   duplicate_window_minutes: 60,
 };
 

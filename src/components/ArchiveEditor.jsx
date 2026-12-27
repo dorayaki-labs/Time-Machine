@@ -173,7 +173,7 @@ export default function ArchiveEditor({ contribution, preset, popup = false, onS
       }
       const record = showRaw ? JSON.parse(rawJson) : draft;
       const mode = base ? 'update' : 'create';
-      if (mode === 'create' && !canCreate) {
+      if (mode === 'create' && !canCreate && !contribution) {
         setError('Only admins and the owner can create new archive entries. Use the contribution forms to propose one.');
         return;
       }
@@ -269,7 +269,7 @@ export default function ArchiveEditor({ contribution, preset, popup = false, onS
               </button>
             ) : (
               <button type="button" className="btn btn--primary" disabled={busy || !canCommit || noteMissing || (base && changes.length === 0)} onClick={commit}>
-                {busy ? 'Working…' : base ? (contribution ? 'Accept & commit to the archive' : 'Commit direct edit') : 'Create the record'}
+                {busy ? 'Working…' : base ? (contribution ? 'Accept & commit to the archive' : 'Commit direct edit') : contribution ? 'Accept & add to the archive' : 'Create the record'}
               </button>
             )}
             {canDeleteEntry && base && !deleting && !contribution ? (

@@ -1,0 +1,33 @@
+/* The episode card (EpisodeCard.jsx). */
+.episode-card { position: relative; z-index: 0; container-type: inline-size; min-width: 0; }
+.grid:has(> .episode-card) { gap: 18px; }
+.episode-card__link, .episode-card__link:hover { position: relative; display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+.episode-card__link {
+  --side: 14px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-card);
+  transition: transform 0.12s var(--ease), background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+/* The still outer card is what is pointed at, so the edge cannot flicker. */
+.episode-card:is(:hover, :focus-within) .episode-card__link { transform: var(--lift); }
+.episode-card:hover .episode-card__link { background: var(--surface-2); border-color: var(--border-strong); box-shadow: var(--shadow-soft); }
+.episode-card__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.episode-card__art { overflow: hidden; }
+.episode-card.is-missing .media__img { opacity: 0.5; filter: saturate(0.4); }
+/* As tall as a card that also says "No source yet", so every card matches. The
+   spare room goes above the date, never below it. */
+.episode-card__row { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; min-height: 6.55rem; padding: 11px var(--side) 11px; }
+.episode-card__row > div { display: flex; flex-direction: column; }
+.episode-card__title + .episode-card__meta { margin-top: auto; }
+.episode-card__title { margin: 0; font-size: 0.96rem; line-height: 1.3; min-height: calc(2.6em + 1px); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.episode-card__meta { margin: 0; font-size: 0.82rem; color: var(--text-2); }
+.episode-card__none { display: block; color: var(--warn); white-space: nowrap; }
+.episode-card__num { font-size: 0.82rem; font-weight: 500; line-height: 1.55; font-variant-numeric: tabular-nums; color: var(--text-3); }
+@container (max-width: 210px) {
+  .episode-card__title { font-size: 0.88rem; }
+  .episode-card__meta, .episode-card__num { font-size: 0.76rem; }
+  .episode-card__link { --side: 10px; }
+  .episode-card__row { gap: 8px; min-height: 6.85rem; padding: 7px var(--side) 7px; }
+}
+@media (max-width: 700px) { .grid.grid--episodes:has(> .episode-card) { gap: 18px 14px !important; } }
+:root[data-pref-card-hover='off'] .episode-card .episode-card__link { transform: none; }
+:root[data-pref-card-badges='off'] .episode-card__num { display: none; }

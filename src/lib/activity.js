@@ -2,6 +2,8 @@
 // homepage feed and the per-page contribution boxes all label, time and link
 // events the same way, so the maps and formatters live here once.
 
+import { getAllEntries, getCharacter, getEntry, getGadget } from './catalog.js';
+
 export const SUBMISSION_EVENT = {
   pending: { label: 'submitted', icon: 'plus', tone: 'pending' },
   accepted: { label: 'approved', icon: 'check', tone: 'ok' },
@@ -24,9 +26,11 @@ export const fmtDate = (iso) => (iso
   ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
   : '-');
 
-/** Detail-page route for an entry / character / gadget id, or null. */
+/** Detail-page route for an entry / character / gadget id, or null. Also null for
+ *  a suggested entry that is not in the archive (yet): it has no page to open. */
 export const entryPath = (entryId) => {
   if (!entryId) return null;
+  if (getAllEntries().length && !(getEntry(entryId) ?? getCharacter(entryId) ?? getGadget(entryId))) return null;
   if (entryId.startsWith('movie-')) return `/movies/${entryId}`;
   if (entryId.startsWith('anime-1973-')) return `/historical/1973/${entryId}`;
   if (entryId.startsWith('anime-1979-')) return `/anime/1979/${entryId}`;

@@ -1,46 +1,37 @@
-import MediaCard from './MediaCard.jsx';
+// The episode card: the picture without anything on it, the text below, and a
+// box that only appears under the mouse.
+import { Link } from 'react-router-dom';
+import MediaImage from './MediaImage.jsx';
 import SegmentCover from './SegmentCover.jsx';
-import StatusIndicator from './StatusIndicator.jsx';
-import Icon from './Icon.jsx';
-import { displayTitle, secondaryTitle, SERIES } from '@/lib/catalog.js';
+import { displayTitle, preservationLabel, SERIES } from '@/lib/catalog.js';
 import { formatRelease } from '@/lib/dates.js';
 
-const pad = (n) => String(n).padStart(3, '0');
-
 export default function EpisodeCard({ entry, showSeries = false, showPreservation = false }) {
-  const segments = Array.isArray(entry.segments) ? entry.segments : [];
-  // The hover animation only makes sense when at least two segments carry art.
-  const coverMedia = segments.filter((s) => s.image?.url).length > 1
-    ? <SegmentCover images={segments.map((s) => s.image)} seed={entry.id} label={`EP ${pad(entry.number)}`} />
-    : null;
-  const segmentCount = segments.length || 1;
+  const stories = Array.isArray(entry.segments) ? entry.segments : [];
+  const title = displayTitle(entry);
+  const missing = entry.availability !== 'available';
+  const facts = [
+    showSeries ? SERIES[entry.seriesId].label : null,
+    formatRelease(entry.release),
+    stories.length > 1 ? `${stories.length} stories` : null,
+  ].filter(Boolean).join(' · ');
   return (
-    <MediaCard
-      to={entry.url}
-      kind="episode"
-      seed={entry.id}
-      image={entry.image?.url ?? null}
-      imageAlt={entry.image?.alt ?? ''}
-      label={`EP ${pad(entry.number)}`}
-      title={displayTitle(entry)}
-      subtitle={secondaryTitle(entry)}
-      glow
-      badge={<span className="chip chip--mono">#{entry.number}</span>}
-      artBadge={(
-        <span className="chip chip--mono" title={`${segmentCount} ${segmentCount === 1 ? 'segment' : 'segments'} in this episode`}>
-          <Icon name="film" size={12} /> {segmentCount}
-        </span>
-      )}
-      media={coverMedia}
-    >
-      <p className="media-card__meta">
-        {showSeries ? <>{SERIES[entry.seriesId].label}<span className="sep" aria-hidden="true"> / </span></> : null}
-        {formatRelease(entry.release)}
-      </p>
-      <div className="media-card__row">
-        <StatusIndicator kind="availability" value={entry.availability} compact />
-        {showPreservation && entry.preservation ? <StatusIndicator kind="preservation" value={entry.preservation} compact /> : null}
-      </div>
-    </MediaCard>
+    <article className={`episode-card${missing ? ' is-missing' : ''}`}>
+      <Link to={entry.url} className="episode-card__link" aria-label={`Episode ${entry.number}: ${title}`}>
+        <div className="episode-card__art">
+          {stories.filter((s) => s.image?.url).length > 1
+            ? <SegmentCover images={stories.map((s) => s.image)} seed={entry.id} />
+            : <MediaImage kind="episode" seed={entry.id} src={entry.image?.url ?? null} alt={entry.image?.alt ?? ''} />}
+        </div>
+        <div className="episode-card__row">
+          <div>
+            <h3 className="episode-card__title">{title}</h3>
+            <p className="episode-card__meta">{facts}{missing ? <span className="episode-card__none">No source yet</span> : null}</p>
+            {showPreservation && entry.preservation ? <p className="episode-card__meta">{preservationLabel(entry.preservation)}</p> : null}
+          </div>
+          <span className="episode-card__num">#{entry.number}</span>
+        </div>
+      </Link>
+    </article>
   );
 }

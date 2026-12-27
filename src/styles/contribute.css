@@ -23,7 +23,8 @@
 .give-card__text { margin-top: 2px; color: var(--text-2); font-size: 0.88rem; line-height: 1.4; }
 
 /* ---------- pop-up: form, divider, preview ---------- */
-.modal.give-dialog { outline: none; }
+/* Clipped, so the button bar and the preview follow the rounded corners. */
+.modal.give-dialog { outline: none; overflow: clip; }
 .give-dialog .modal__head h3 { display: flex; align-items: center; gap: var(--s-2); }
 .give-dialog .modal__head h3 .icon { color: var(--accent); }
 .give-dialog__body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; }

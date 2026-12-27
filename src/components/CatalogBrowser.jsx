@@ -7,6 +7,7 @@ import Pagination from './Pagination.jsx';
 import EmptyState from './EmptyState.jsx';
 import EpisodeCard from './EpisodeCard.jsx';
 import MovieCard from './MovieCard.jsx';
+import AddCard from './AddCard.jsx';
 import PageContainer from './PageContainer.jsx';
 import ViewSwitch from './ViewSwitch.jsx';
 import { getSeries, getCharacter, getCategories, languageName, PRESERVATION_STATUSES } from '@/lib/catalog.js';
@@ -104,11 +105,11 @@ export default function CatalogBrowser({ seriesId, before = null }) {
           message={series.entries.length === 0 ? 'This catalogue is empty for now. Contributions are welcome.' : 'Try removing a filter or searching for something broader.'}
           action={series.entries.length === 0 ? null : <button type="button" className="btn btn--ghost" onClick={() => reset()}>Clear search and filters</button>}
         />
-      ) : (
-        <div className={`grid ${isMovie ? 'grid--movies' : 'grid--episodes'}`}>
-          {page.items.map((e) => (isMovie ? <MovieCard key={e.id} entry={e} /> : <EpisodeCard key={e.id} entry={e} showPreservation={options.hasPreservation} />))}
-        </div>
-      )}
+      ) : null}
+      <div className={`grid ${isMovie ? 'grid--movies' : 'grid--episodes'}`}>
+        {page.items.map((e) => (isMovie ? <MovieCard key={e.id} entry={e} /> : <EpisodeCard key={e.id} entry={e} showPreservation={options.hasPreservation} />))}
+        {page.page >= page.pageCount ? <AddCard key={seriesId} entityType={isMovie ? 'movie' : 'episode'} seriesId={seriesId} query={page.total === 0 ? values.q : ''} /> : null}
+      </div>
       <Pagination page={page.page} pageCount={page.pageCount} onChange={goToPage} />
     </PageContainer>
   );

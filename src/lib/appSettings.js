@@ -78,7 +78,7 @@ export const APP_SETTINGS = {
   },
   cardBadges: {
     label: 'Card labels',
-    description: 'The episode number and story count in the corners of a picture.',
+    description: 'The number on episode cards, and the labels on the pictures of other cards.',
     type: 'toggle', default: true, attr: 'data-pref-card-badges',
   },
   // Chosen with the buttons above each list, not on the settings page.

@@ -277,6 +277,7 @@
 .field__pair input { min-width: 0; }
 .field__help { font-size: 0.78rem; color: var(--text-3); margin: 0; }
 .field__error { font-size: 0.8rem; color: var(--bad); margin: 0; }
+.upload-rule, .upload-btn + input + .upload-rule + .field__error { flex-basis: 100%; }
 .has-error input, .has-error textarea, .has-error select { border-color: var(--bad); }
 
 .select-wrap { position: relative; }

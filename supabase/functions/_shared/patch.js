@@ -143,7 +143,8 @@ export async function applyArchivePatch(github, patch, opts = {}) {
       return { error: `${patch.entityId} changed since it was loaded. Reopen the editor with the latest version and reapply your changes.` };
     }
     if (mode === 'create' && !currentFile.missing) {
-      return { error: `${patch.entityId} already exists. Use "update" mode.` };
+      // Identical means an earlier attempt already committed it: nothing left to do.
+      return { error: `${patch.entityId} already exists. Use "update" mode.`, noChange: deepDiff(currentFile.content, record).length === 0 };
     }
     if (record?.id !== paths.entityId) {
       return { error: `record.id must be "${paths.entityId}".` };
@@ -210,7 +211,7 @@ export async function applyArchivePatch(github, patch, opts = {}) {
     return { error: `${patch.entityId} changed since it was loaded. Reopen the editor with the latest version and reapply your changes.` };
   }
   if (mode === 'create' && index !== -1) {
-    return { error: `${patch.entityId} already exists. Use "update" mode.` };
+    return { error: `${patch.entityId} already exists. Use "update" mode.`, noChange: deepDiff(list[index], record).length === 0 };
   }
   if (record?.id !== patch.entityId) return { error: `record.id must be "${patch.entityId}".` };
 

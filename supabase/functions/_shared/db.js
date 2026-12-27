@@ -76,6 +76,11 @@ export function makeDb(admin) {
       admin.from('contributions').select('id', { count: 'exact', head: true })
         .eq('contributor_id', contributorId).gte('created_at', sinceIso).then((r) => r.count ?? 0),
 
+    /** A waiting record proposal for this entry id, whoever sent it. */
+    pendingForEntry: (entryId) =>
+      admin.from('contributions').select('number').eq('entry_id', entryId)
+        .eq('type', 'archive-edit').eq('status', 'pending').limit(1).maybeSingle().then((r) => r.data),
+
     listFailedSyncs: () =>
       admin.from('contributions').select('*').eq('sync_state', 'failed')
         .order('created_at', { ascending: true }).limit(20).then((r) => r.data ?? []),

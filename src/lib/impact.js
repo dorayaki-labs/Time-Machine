@@ -53,7 +53,10 @@ export function archiveImpact({ rows, activity, catalogue, shape, today }) {
     improved.add(id);
     const { record, baseRecord } = row.payload ?? {};
     let added = [];
-    if (record && baseRecord) {
+    if (record && !baseRecord && row.proposed_patch?.mode === 'create') {
+      // A brand-new entry: everything in it was added.
+      try { added = details(shape(entityTypeOf(id), id, record)).filter((f) => f.done).map((f) => f.label); } catch { /* counts as an improvement */ }
+    } else if (record && baseRecord) {
       try {
         const before = new Set(details(shape(entityTypeOf(id), id, baseRecord)).filter((f) => f.done).map((f) => f.label));
         added = details(shape(entityTypeOf(id), id, record)).filter((f) => f.done && !before.has(f.label)).map((f) => f.label);

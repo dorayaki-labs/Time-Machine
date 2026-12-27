@@ -152,8 +152,8 @@ export default function ContributePreview({ category, values }) {
   return <Layout card={card} kind={entry.kind} report={report} />;
 }
 
-/** The card a record file gives, while it is being edited. */
-export function RecordPreview({ entityType, id, record }) {
+/** The card a record file gives, while it is being edited. `bare` is the card alone. */
+export function RecordPreview({ entityType, id, record, bare = false }) {
   const entry = previewRecord(entityType, id, record);
   if (entityType === 'character' || entityType === 'gadget') {
     const card = (
@@ -161,9 +161,9 @@ export function RecordPreview({ entityType, id, record }) {
         {typeof entry.description === 'string' && entry.description ? <p className="media-card__desc">{entry.description}</p> : null}
       </MediaCard>
     );
-    return <Layout card={card} kind={entityType} />;
+    return bare ? card : <Layout card={card} kind={entityType} />;
   }
   const images = [entry.image?.url, ...(entry.segments ?? []).map((s) => s.image?.url)].join();
   const card = entry.kind === 'movie' ? <MovieCard key={images} entry={entry} /> : <EpisodeCard key={images} entry={entry} showSeries />;
-  return <Layout card={card} kind={entry.kind} />;
+  return bare ? card : <Layout card={card} kind={entry.kind} />;
 }

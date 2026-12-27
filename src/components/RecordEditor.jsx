@@ -41,6 +41,18 @@ export function RecordField({ label, value, onChange, multiline, rows = 3, optio
   );
 }
 
+const splitCommas = (text) => String(text ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+
+/** A list typed as text. Keeps the text as typed, so a comma can be typed at all. */
+function CommaField({ label, value, onChange }) {
+  const [text, setText] = useState(() => (value ?? []).join(', '));
+  const own = splitCommas(text).join('\n') === (value ?? []).join('\n');
+  return (
+    <RecordField label={label} placeholder="Comma-separated" value={own ? text : (value ?? []).join(', ')}
+      onChange={(v) => { setText(v ?? ''); onChange(splitCommas(v)); }} />
+  );
+}
+
 /** Language select options built from data/languages.json. */
 export function languageOptions() {
   return getLanguages().map((l) => ({ value: l.code, label: `${l.name}${l.native && l.native !== l.name ? ` (${l.native})` : ''}` }));
@@ -361,8 +373,7 @@ export function SegmentEditor({ draft, index, total, setField, min = 1, open = i
       <div className="segment-editor__body">
         <RecordField label={`Segment ${index + 1} English title`} value={seg.title?.en} onChange={(v) => setField(`segments.${index}.title.en`, v ?? '')} optional={false} />
         <RecordField label={`Segment ${index + 1} Japanese title`} value={seg.title?.ja} onChange={(v) => setField(`segments.${index}.title.ja`, v)} />
-        <RecordField label="Alternate titles" placeholder="Comma-separated" value={(seg.alternateTitles ?? []).join(', ')}
-          onChange={(v) => setField(`segments.${index}.alternateTitles`, v ? v.split(',').map((x) => x.trim()).filter(Boolean) : [])} />
+        <CommaField label="Alternate titles" value={seg.alternateTitles} onChange={(list) => setField(`segments.${index}.alternateTitles`, list)} />
         <RecordField label="Synopsis" multiline rows={4} value={seg.summary} onChange={(v) => setField(`segments.${index}.summary`, v)} />
         <RecordField label="Description (longer, optional)" multiline rows={4} value={seg.description} onChange={(v) => setField(`segments.${index}.description`, v)} />
         <RecordField label="Runtime (minutes)" value={seg.durationMinutes} onChange={(v) => setField(`segments.${index}.durationMinutes`, v ? Number(v) : null)} />
@@ -430,8 +441,7 @@ export default function RecordEditor({ entityType, draft, setField }) {
       <div className="contribution-form__grid">
         <RecordField label="English title" value={draft.title?.en} onChange={(v) => setField('title.en', v ?? '')} optional={false} />
         <RecordField label="Japanese title" value={draft.title?.ja} onChange={(v) => setField('title.ja', v)} />
-        <RecordField label="Alternate titles" placeholder="Comma-separated" value={(draft.alternateTitles ?? []).join(', ')}
-          onChange={(v) => setField('alternateTitles', v ? v.split(',').map((x) => x.trim()).filter(Boolean) : [])} />
+        <CommaField label="Alternate titles" value={draft.alternateTitles} onChange={(list) => setField('alternateTitles', list)} />
         <RecordField label="Release date" placeholder="YYYY, YYYY-MM or YYYY-MM-DD" value={draft.release?.date} onChange={(v) => setField('release.date', v)} />
         <RecordField label="Date precision" value={draft.release?.precision} onChange={(v) => setField('release.precision', v)}
           options={[{ value: 'day', label: 'Exact day' }, { value: 'month', label: 'Month only' }, { value: 'year', label: 'Year only' }]}
@@ -458,7 +468,7 @@ export default function RecordEditor({ entityType, draft, setField }) {
     <div className="contribution-form__grid">
       <RecordField label="English name" value={draft.name?.en} onChange={(v) => setField('name.en', v ?? '')} optional={false} />
       <RecordField label="Japanese name" value={draft.name?.ja} onChange={(v) => setField('name.ja', v)} />
-      <RecordField label="Aliases" placeholder="Comma-separated" value={(draft.aliases ?? []).join(', ')} onChange={(v) => setField('aliases', v ? v.split(',').map((x) => x.trim()).filter(Boolean) : [])} />
+      <CommaField label="Aliases" value={draft.aliases} onChange={(list) => setField('aliases', list)} />
       {entityType === 'character'
         ? <RecordField label="Category" value={draft.category} onChange={(v) => setField('category', v)} options={categoryOptions()} />
         : <RecordField label="How it works" multiline value={draft.howItWorks} onChange={(v) => setField('howItWorks', v)} />}

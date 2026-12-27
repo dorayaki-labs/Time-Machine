@@ -1,0 +1,25 @@
+/* The hollow "+ Add" card (AddCard.jsx). As tall as the cards beside it; the
+   ratio only counts when it is alone in its row. */
+.add-card {
+  display: grid; place-content: center; justify-items: center; gap: 4px;
+  align-self: stretch; width: 100%; min-width: 0; padding: var(--s-4);
+  aspect-ratio: 4 / 5; font: inherit; text-align: center; cursor: pointer;
+  color: var(--text-2); background: none; border: 2px dashed var(--border-strong); border-radius: var(--r-md);
+  transition: color 0.12s, border-color 0.12s, background 0.12s, transform 0.12s var(--ease);
+}
+.add-card--episode { aspect-ratio: 4 / 3; }
+.add-card--movie { aspect-ratio: 5 / 9; }
+.add-card:is(:hover, :focus-visible) { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); transform: var(--lift); }
+.add-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.add-card__title { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
+.add-card__title .icon, .add-card__title svg { flex: none; }
+.add-card__title > span { min-width: 0; overflow-wrap: anywhere; }
+.add-card__hint { font-size: 0.84rem; color: var(--text-3); }
+.empty-state + .grid { margin-top: var(--s-4); }
+.add-entry__number { max-width: 200px; margin-bottom: var(--s-4); }
+.submission__new { margin-right: 8px; vertical-align: 2px; }
+.submission__card { max-width: 260px; margin-bottom: var(--s-4); }
+:root[data-pref-card-hover='off'] .add-card { transform: none; }
+/* A search without results: one wide strip right under the message. */
+.empty-state + .grid > .add-card { grid-column: 1 / -1; aspect-ratio: auto; }
+.archive-popup .submission__actions { align-items: center; }

@@ -106,8 +106,8 @@ export default function PublicProfile() {
   const activity = activityByDay(rows ?? []);
 
   return (
-    <PageContainer>
-      <div className="profile-header">
+    <PageContainer className="my-profile">
+      <div className={`profile-header${own ? ' profile-header--own' : ''}`}>
         <Avatar name={profile.display_name} url={profile.avatar_url} size={72} />
         <div className="profile-header__main">
           <h1 className="profile-header__name">

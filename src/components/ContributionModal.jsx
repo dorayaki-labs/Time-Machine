@@ -110,6 +110,7 @@ export default function ContributionModal({ row, onClose, fullscreen = true, chi
     : payload?.record && payload?.baseRecord
       ? safeDiff(payload.baseRecord, payload.record)
       : null;
+  const isNew = row.proposedPatch?.mode === 'create';
   const payloadText = payload && Object.keys(payload).length ? safePayloadText(payload) : null;
 
   return (
@@ -125,7 +126,7 @@ export default function ContributionModal({ row, onClose, fullscreen = true, chi
         <div className="modal__body">
           <ModalContentBoundary>
           <dl className="submission__fields contribution-modal__fields">
-            {row.kind === 'submission' ? <div className="row"><dt>Type</dt><dd>{contributionTypeLabel(row.type)}</dd></div> : null}
+            {row.kind === 'submission' ? <div className="row"><dt>Type</dt><dd>{isNew ? 'New entry' : contributionTypeLabel(row.type)}</dd></div> : null}
             {row.kind === 'edit' ? <div className="row"><dt>Action</dt><dd>{String(row.action ?? '').replace(/[._]/g, ' ')}</dd></div> : null}
             {row.status ? <div className="row"><dt>Status</dt><dd>{STATUS_LABELS[row.status] ?? row.status}</dd></div> : null}
             {row.contributor ? (
@@ -152,6 +153,8 @@ export default function ContributionModal({ row, onClose, fullscreen = true, chi
               <h4 className="section-heading">Changes made</h4>
               <ChangesTable changes={diff} />
             </>
+          ) : isNew ? (
+            <p className="muted small">A new entry: everything in it was added.</p>
           ) : row.kind === 'submission' ? (
             <p className="muted small">The submitted answers are visible to the contributor and to staff only.</p>
           ) : null}

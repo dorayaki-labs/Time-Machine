@@ -3,6 +3,7 @@ import PageContainer from '@/components/PageContainer.jsx';
 import SearchBar from '@/components/SearchBar.jsx';
 import FilterPanel from '@/components/FilterPanel.jsx';
 import CharacterCard from '@/components/CharacterCard.jsx';
+import AddCard from '@/components/AddCard.jsx';
 import Pagination from '@/components/Pagination.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
@@ -41,9 +42,11 @@ export default function Characters() {
       <p className="results-count" aria-live="polite">{page.total} {page.total === 1 ? 'character' : 'characters'}</p>
       {page.total === 0 ? (
         <EmptyState icon="user" title="No characters match" message="Try a different name or remove a filter." action={<button type="button" className="btn btn--ghost" onClick={() => reset()}>Clear search and filters</button>} />
-      ) : (
-        <div className="grid grid--people">{page.items.map((c) => <CharacterCard key={c.id} character={c} />)}</div>
-      )}
+      ) : null}
+      <div className="grid grid--people">
+        {page.items.map((c) => <CharacterCard key={c.id} character={c} />)}
+        {page.page >= page.pageCount ? <AddCard entityType="character" query={page.total === 0 ? values.q : ''} /> : null}
+      </div>
       <Pagination page={page.page} pageCount={page.pageCount} onChange={(p) => update({ page: p })} />
     </PageContainer>
   );

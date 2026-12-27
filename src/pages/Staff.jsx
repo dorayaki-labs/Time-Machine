@@ -21,6 +21,9 @@ import { CONTRIBUTION_CATEGORIES } from '@/lib/contributionForms.js';
 import ArchiveEditor, { RecordPicker } from '@/components/ArchiveEditor.jsx';
 import ArchiveEditorDialog from '@/components/ArchiveEditorDialog.jsx';
 import ChangesTable from '@/components/ChangesTable.jsx';
+import { RecordPreview } from '@/components/ContributePreview.jsx';
+import { buildNewRecord } from '@/components/RecordEditor.jsx';
+import { entityTypeOf } from '@/lib/impact.js';
 
 const fmtTime = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '-');
 const entryLink = (entryId) => {
@@ -67,13 +70,17 @@ function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelet
   const [error, setError] = useState(null);
 
   const payload = row.payload_edited ?? row.payload ?? {};
-  const link = entryLink(row.entry_id);
   const isArchiveEdit = row.type === 'archive-edit';
+  // An entry that is not in the archive yet: it has no page until it is accepted.
+  const isNew = isArchiveEdit && row.proposed_patch?.mode === 'create' && Boolean(payload.record);
+  const newType = isNew ? entityTypeOf(row.entry_id ?? '') : null;
+  const link = isNew && row.status !== 'accepted' ? null : entryLink(row.entry_id);
   // The member's proposal already contains the exact final record; the
   // checker can accept it as-is (one click, no re-typing) or open it in the
   // editor to adjust first. Accept runs with the stored proposed patch.
-  const proposedChanges = isArchiveEdit && payload.record && payload.baseRecord
-    ? deepDiff(payload.baseRecord, payload.record) : [];
+  const proposedChanges = newType ? deepDiff(buildNewRecord(newType, row.entry_id), payload.record)
+    : isArchiveEdit && payload.record && payload.baseRecord
+      ? deepDiff(payload.baseRecord, payload.record) : [];
 
   const act = async (fn, done) => {
     setBusy(true); setError(null); setMessage(null);
@@ -88,9 +95,9 @@ function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelet
         <div className="submission__who">
           <Avatar name={row.profiles?.display_name} url={row.profiles?.avatar_url} size={34} />
           <div>
-            <h3 className="submission__title">#{row.number} · {row.title}</h3>
+            <h3 className="submission__title">{isNew ? <span className="chip chip--mono submission__new">NEW</span> : null}#{row.number} · {row.title}</h3>
             <p className="submission__meta">
-              {categoryLabel(row.type)} · Contributor: <strong><PersonLink name={row.profiles?.display_name} username={row.profiles?.username} fallback="unknown" /></strong>
+              {isNew ? 'New entry' : categoryLabel(row.type)} · Contributor: <strong><PersonLink name={row.profiles?.display_name} username={row.profiles?.username} fallback="unknown" /></strong>
               {(row.status === 'accepted' || row.status === 'declined') && row.reviewer_profile
                 ? <> · {row.status === 'accepted' ? 'Accepted' : 'Reviewed'} by: <strong><PersonLink name={row.reviewer_profile.display_name} username={row.reviewer_profile.username} fallback="unknown" /></strong></>
                 : null}
@@ -105,7 +112,8 @@ function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelet
       {isArchiveEdit ? (
         <>
           {payload.note ? <p className="notice" style={{ marginTop: 0 }}><strong>Contributor note:</strong> {payload.note}</p> : null}
-          <h4 className="section-heading">Proposed changes</h4>
+          {newType ? <div className="submission__card" inert><RecordPreview bare entityType={newType} id={row.entry_id} record={payload.record} /></div> : null}
+          <h4 className="section-heading">{isNew ? 'What is in it' : 'Proposed changes'}</h4>
           <ChangesTable changes={proposedChanges} />
         </>
       ) : (
@@ -144,7 +152,7 @@ function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelet
                   () => reviewContribution({ action: 'accept', contributionId: row.id }),
                   (res) => { setMessage(`Accepted and committed${res?.commit_sha ? ` (commit ${String(res.commit_sha).slice(0, 7)})` : ''}.`); onAcceptApplied?.(); },
                 )}>
-                {busy ? 'Working…' : 'Accept and apply these changes'}
+                {busy ? 'Working…' : isNew ? 'Accept and add to the archive' : 'Accept and apply these changes'}
               </button>
             ) : null}
             <button type="button" className={`btn ${isArchiveEdit ? 'btn--ghost' : 'btn--primary'}`} disabled={busy} onClick={() => setEditorOpen((v) => !v)}>

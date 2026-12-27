@@ -16,6 +16,8 @@ import './styles/navigation.css';
 import './styles/cards.css';
 import './styles/pages.css';
 import './styles/settings.css';
+import './styles/episode-card.css';
+import './styles/add-card.css';
 import './styles/community.css';
 import './styles/studio.css';
 import './styles/responsive.css';

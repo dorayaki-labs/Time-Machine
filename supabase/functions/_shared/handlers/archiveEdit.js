@@ -4,14 +4,16 @@
 // patch. A checker then accepts it in one click, the exact record the
 // member wrote is validated and committed; no re-typing by hand.
 //
-// Only EXISTING entries can be proposed this way: creating or deleting
-// archive files stays with the staff editor (owner-only create/delete).
+// With mode 'create' the member proposes an entry that does not exist yet. That
+// can only ever ADD: an id or name that is already in the archive is refused, so
+// it can never replace a record. Deleting stays with the staff editor.
 // Nothing is written to the repository from this endpoint, the commit
 // still happens only through review accept.
 
 import { json, preflight, checkOrigin } from '../cors.js';
 import { authenticate, readJson } from '../auth.js';
-import { ENTITY_TYPES, applyArchivePatch } from '../patch.js';
+import { ENTITY_TYPES, applyArchivePatch, resolvePaths } from '../patch.js';
+import { findTwin, newEntityId } from '../newEntry.js';
 import { loadConfig } from '../formSpec.js';
 import { notify, flushOutbox, profileRef } from '../discord.js';
 
@@ -38,6 +40,8 @@ export async function handleArchiveEdit(req, { db, authApi, env, webhooks, githu
   const { body, error: bodyError } = await readJson(req);
   if (bodyError) return json({ error: bodyError }, 400);
   const { entityType, entityId, record, baseRecord, note } = body ?? {};
+  const isNew = body?.mode === 'create';
+  const mode = isNew ? 'create' : 'update';
 
   if (!ENTITY_TYPES.includes(entityType)) {
     return json({ error: `entityType must be one of ${ENTITY_TYPES.join(', ')}.` }, 400);
@@ -46,23 +50,28 @@ export async function handleArchiveEdit(req, { db, authApi, env, webhooks, githu
   if (!ID_PATTERNS[entityType].test(id)) {
     return json({ error: `"${entityId}" is not a valid ${entityType} id.` }, 400);
   }
-  if (typeof note !== 'string' || !note.trim()) {
+  const noteText = typeof note === 'string' ? note.trim() : '';
+  if (!isNew && !noteText) {
     return json({ error: 'A short note explaining what you changed and why is required.' }, 400);
   }
-  if (note.length > 2000) {
+  if (noteText.length > 2000) {
     return json({ error: 'The note is too long (2000 characters max).' }, 400);
   }
 
   // Validate + freshness-check the proposal against the CURRENT repository
   // state WITHOUT committing: applyArchivePatch fetches the file, compares
   // baseRecord (optimistic concurrency) and runs full schema validation.
-  // mode is forced to 'update', proposing new entries or deletions is not
-  // part of the member flow.
+  // mode is only ever 'update' or 'create': proposing a deletion is not part of
+  // the member flow.
   const proposedPatch = {
-    entityType, entityId: id, mode: 'update',
+    entityType, entityId: id, mode,
     record: record ?? null,
-    ...(baseRecord !== undefined ? { baseRecord } : {}),
+    ...(!isNew && baseRecord !== undefined ? { baseRecord } : {}),
   };
+  if (isNew) {
+    const refused = await refuseNew({ db, github, entityType, id, record });
+    if (refused) return json({ error: refused.error }, refused.status);
+  }
   // The proposal is validated against the CURRENT repository state without
   // committing. If the caller's baseRecord is stale (any commit lands between
   // the page load and this submit, including the visitor's own accepted
@@ -90,7 +99,7 @@ export async function handleArchiveEdit(req, { db, authApi, env, webhooks, githu
   }
 
   const label = applied.changes.length ? `edit (${applied.changes.length} change${applied.changes.length === 1 ? '' : 's'})` : 'edit';
-  const title = `${entityType} ${id}: ${label}`.slice(0, 200);
+  const title = (isNew ? `New ${entityType}: ${newName(record, id)}` : `${entityType} ${id}: ${label}`).slice(0, 200);
 
   // Store the record exactly as it will be committed: `references` is no
   // longer part of the schema and is stripped server-side on every commit
@@ -109,8 +118,8 @@ export async function handleArchiveEdit(req, { db, authApi, env, webhooks, githu
     // loaded), so the queue can show a real before/after diff. The stored
     // patch omits baseRecord: accepting re-applies against whatever the
     // repository looks like then, without a wedge-prone freshness check.
-    payload: { record: cleanRecord, baseRecord: applied.current ?? baseRecord ?? null, note: note.trim() },
-    proposed_patch: { entityType, entityId: id, mode: 'update', record: cleanRecord },
+    payload: { record: cleanRecord, baseRecord: isNew ? null : applied.current ?? baseRecord ?? null, note: noteText || null },
+    proposed_patch: { entityType, entityId: id, mode, record: cleanRecord },
     status: 'pending',
   });
 
@@ -120,14 +129,38 @@ export async function handleArchiveEdit(req, { db, authApi, env, webhooks, githu
   await db.insertAudit({
     contribution_id: inserted.id, contribution_number: inserted.number,
     action: 'contribution.submitted', actor_id: profile.id, actor_display_name: profile.display_name,
-    entity_id: id, review_notes: note.trim(),
+    entity_id: id, review_notes: noteText || null,
   });
   await notify(db, webhooks, `contribution.${inserted.id}.submitted`, 'submitted', {
-    number: inserted.number, title, type: 'archive-edit',
+    number: inserted.number, title, type: isNew ? 'missing-entry' : 'archive-edit', // Discord calls the first one "New entry"
     contributor: profileRef(profile),
     entry: { type: entityType, id },
-    notes: note.trim(),
+    notes: noteText || null,
   });
   await flushOutbox(db, webhooks);
   return json({ ok: true, number: inserted.number, changes: applied.changes.length });
+}
+
+/** What people call the new entry, for the title in the queue. */
+function newName(record, id) {
+  const name = (value) => value?.en || value?.ja || null;
+  const story = name(record.segments?.[0]?.title);
+  if (story) return `${story} (${id})`;
+  return name(record.name) ?? name(record.title) ?? id;
+}
+
+/** Why this cannot be added as something new, or null when it can. */
+async function refuseNew({ db, github, entityType, id, record }) {
+  if (entityType === 'character' || entityType === 'gadget') {
+    if (typeof record?.name?.en !== 'string' || newEntityId(entityType, record.name.en) !== id) {
+      return { status: 400, error: `A new ${entityType} needs an English name, and its id is made from that name.` };
+    }
+    const file = await github.getJsonFile(resolvePaths(entityType, id).arrayPath).catch(() => null);
+    if (!Array.isArray(file?.content)) return { status: 502, error: 'The archive could not be read just now. Please try again in a moment.' };
+    const twin = file.content.find((item) => item?.id === id) ?? findTwin(file.content, record);
+    if (twin) return { status: 409, error: `"${twin.name?.en ?? twin.name?.ja ?? twin.id}" is already in the archive. Open it and press "Edit this entry" to improve it.` };
+  }
+  const waiting = await db.pendingForEntry(id);
+  if (waiting) return { status: 409, error: `Someone already suggested this one. It is waiting for review as #${waiting.number}.` };
+  return null;
 }
