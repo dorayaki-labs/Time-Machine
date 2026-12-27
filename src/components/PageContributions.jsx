@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import Avatar from './Avatar.jsx';
+import PersonLink from './PersonLink.jsx';
 import ContributionModal, { submissionView, editView } from './ContributionModal.jsx';
 import { SUBMISSION_EVENT, EDIT_EVENT, fmtTime } from '@/lib/activity.js';
 import { useAuth } from '@/hooks/useAuth.jsx';
@@ -18,7 +19,7 @@ const PAGE_LIMIT = 60;
 async function fetchPageActivity(entryId) {
   const [subs, edits] = await Promise.all([
     supabase.from('public_log')
-      .select('number, title, type, entry_id, status, submitted_at, reviewed_at, contributor_name, contributor_username, contributor_avatar, reviewer_name, reviewer_avatar')
+      .select('*')
       .eq('entry_id', entryId)
       .order('submitted_at', { ascending: false })
       .limit(PAGE_LIMIT),
@@ -42,15 +43,16 @@ function ActivityLine({ event, onClick }) {
     ? (EDIT_EVENT[view.action?.replace(/\./g, '_')] ?? { label: 'edited the archive', icon: 'edit', tone: 'review' })
     : (SUBMISSION_EVENT[view.status] ?? SUBMISSION_EVENT.pending);
   return (
-    <button type="button" className={`page-contributions__row page-contributions__row--${meta.tone}`} onClick={onClick}>
+    <div className={`page-contributions__row page-contributions__row--${meta.tone}`}>
+      <button type="button" className="row-cover" aria-label="Show the history of this page" onClick={onClick} />
       <Icon name={meta.icon} size={14} />
       <span className="page-contributions__who">
-        {view.contributor?.name ?? view.reviewer?.name ?? 'Someone'}{' '}
+        <PersonLink {...(view.contributor ?? view.reviewer)} avatar={null} fallback="Someone" />{' '}
         <span className="page-contributions__verb">{meta.label}</span>
         {view.number ? <span className="mono"> #{view.number}</span> : null}
       </span>
       <span className="page-contributions__when">{fmtTime(event.at)}</span>
-    </button>
+    </div>
   );
 }
 
@@ -117,9 +119,7 @@ export default function PageContributions({ entryId }) {
                 />
                 <div className="activity-item__body">
                   <p className="activity-item__line">
-                    {event.row.contributor?.username
-                      ? <Link className="activity-who" to={`/account/${event.row.contributor.username}`}><strong>{event.row.contributor?.name ?? 'A community member'}</strong></Link>
-                      : <strong>{event.row.contributor?.name ?? event.row.reviewer?.name ?? 'A community member'}</strong>}
+                    <PersonLink className="activity-who" {...(event.row.contributor ?? event.row.reviewer)} onClick={() => setOpen(false)} />
                     <PageEventChip view={event.row} />
                     {event.row.number ? <span className="activity-item__title">#{event.row.number} · {event.row.title}</span> : null}
                   </p>

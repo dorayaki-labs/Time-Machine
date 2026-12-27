@@ -49,7 +49,7 @@ function StatTile({ value, label, tone }) {
 
 export default function PublicProfile() {
   const { username } = useParams();
-  const { backendConfigured } = useAuth();
+  const { backendConfigured, user } = useAuth();
   const [profile, setProfile] = useState(undefined); // undefined = loading, null = missing
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
@@ -68,8 +68,8 @@ export default function PublicProfile() {
       .then((found) => {
         if (!active) return;
         setProfile(found);
-        if (!found) return;
-        return fetchPublicContributions(found.username)
+        if (!found?.show_contributions) return;
+        return fetchPublicContributions(found.id)
           .then((history) => active && setRows(history ?? []))
           .catch((err) => active && setError(err.message));
       })
@@ -101,6 +101,7 @@ export default function PublicProfile() {
     );
   }
 
+  const own = user?.id === profile.id;
   const tally = tallyContributions(rows ?? []);
   const activity = activityByDay(rows ?? []);
 
@@ -114,14 +115,17 @@ export default function PublicProfile() {
             <RoleBadge role={profile.role} showMember />
           </h1>
           <p className="profile-header__handle mono">@{profile.username}</p>
-          <p className="profile-header__meta muted">
+          {profile.created_at ? <p className="profile-header__meta muted">
             <Icon name="clock" size={13} /> Contributor since {fmtDate(profile.created_at)}
-          </p>
+          </p> : null}
+          {profile.bio ? <p className="profile-header__bio">{profile.bio}</p> : null}
         </div>
+        {own ? <Link to="/settings/account" className="btn btn--ghost btn--sm profile-header__action"><Icon name="edit" size={15} /> Edit profile</Link> : null}
       </div>
 
       {error ? <p className="notice notice--warn">Part of the profile did not load ({error}).</p> : null}
 
+      {profile.show_contributions ? <>
       <div className="stats-grid profile-stats">
         <StatTile value={tally.submitted} label="contributions submitted" />
         <StatTile value={tally.accepted} label="accepted" tone="accepted" />
@@ -159,6 +163,12 @@ export default function PublicProfile() {
           </ul>
         )}
       </section>
+      </> : (
+        <EmptyState icon="eyeOff" title={own ? 'Others cannot see your contributions' : 'Contributions are private'}
+          message={own
+            ? <>You can show them in your <Link className="text-link" to="/settings/account?tab=privacy">privacy settings</Link>.</>
+            : `${profile.display_name} keeps their contributions to themselves.`} />
+      )}
 
       {selected ? (
         <ContributionModal
@@ -169,12 +179,6 @@ export default function PublicProfile() {
           onClose={() => setSelected(null)}
         />
       ) : null}
-
-      <p className="muted small profile-footer-note">
-        Public profile. This is the same information the{' '}
-        <Link to="/log">contribution log</Link> shows. Private details stay in{' '}
-        <Link to="/account">your own profile</Link>.
-      </p>
     </PageContainer>
   );
 }

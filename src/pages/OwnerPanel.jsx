@@ -11,6 +11,7 @@ import LoadingState from '@/components/LoadingState.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import Icon from '@/components/Icon.jsx';
 import Avatar from '@/components/Avatar.jsx';
+import PersonLink from '@/components/PersonLink.jsx';
 import { useAuth, isOwner } from '@/hooks/useAuth.jsx';
 import { listUsers, setUserRole, banUser, unbanUser } from '@/lib/staffApi.js';
 
@@ -79,7 +80,8 @@ function UserRow({ user, isSelf, busy, onRole, onBan, onUnban }) {
         <Avatar name={user.display_name} url={user.avatar_url} size={38} />
         <div>
           <p className="owner-user__name">
-            {user.display_name}
+            {/* Members get a page once they have contributed; banned ones have none. */}
+            <PersonLink name={user.display_name} username={!user.banned && (user.stats.total > 0 || user.role !== 'member') ? user.username : null} />
             {user.banned ? <span className="chip chip--mono owner-user__chip-banned">Banned</span> : null}
             {user.role === 'owner' ? <span className="chip chip--mono">Owner</span> : null}
             {isSelf ? <span className="chip chip--mono">You</span> : null}

@@ -5,9 +5,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
+import Avatar from '@/components/Avatar.jsx';
 import Icon from '@/components/Icon.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
 import { ToggleControl } from '@/components/studio/Controls.jsx';
+import { useAuth } from '@/hooks/useAuth.jsx';
 import { useAppSettings } from '@/hooks/useAppSettings.jsx';
 import { APP_SETTINGS } from '@/lib/appSettings.js';
 
@@ -28,19 +30,45 @@ function LinkRow({ to, icon, title, text, state }) {
   );
 }
 
+/** Who is signed in, with the way out right there. */
+function AccountCard() {
+  const { user, profile, ready, backendConfigured, signIn, signOut } = useAuth();
+  if (!backendConfigured || !ready) return null;
+  if (!user) {
+    return (
+      <div className="settings-account">
+        <div className="settings-account__name"><strong>Not signed in</strong><span>Sign in to set your name and privacy.</span></div>
+        <button type="button" className="btn btn--primary btn--sm" onClick={() => signIn()}>Sign in with Discord</button>
+      </div>
+    );
+  }
+  const name = profile?.display_name ?? 'Member';
+  return (
+    <div className="settings-account">
+      <Avatar name={name} url={profile?.avatar_url} size={44} />
+      <div className="settings-account__name"><strong>{name}</strong>{profile?.username ? <span>@{profile.username}</span> : null}</div>
+      <Link to="/account" className="btn btn--ghost btn--sm">My profile</Link>
+      <button type="button" className="btn btn--ghost btn--sm" onClick={() => signOut()}><Icon name="logout" size={15} /> Log out</button>
+    </div>
+  );
+}
+
 export default function Settings() {
   useDocumentTitle('Settings');
   const { settings, update, resetAll } = useAppSettings();
+  const { user } = useAuth();
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
     <PageContainer className="settings-page">
       <div className="page-opening">
         <h1>Settings</h1>
-        <p className="page-opening__lead">Changes apply right away and are saved in this browser.</p>
+        <p className="page-opening__lead">{user ? 'Changes apply right away and are saved to your account.' : 'Changes apply right away and are saved in this browser.'}</p>
       </div>
 
+      <AccountCard />
       <div className="settings-links">
+        {user ? <LinkRow to="/settings/account" icon="user" title="Account" text="Name, privacy, notifications, sign-in and your data" /> : null}
         <LinkRow to="/settings/top-bar" icon="menu" title="Top bar" text="Reorder the pages and choose which buttons show" />
         <LinkRow to="/customize" state={{ from: 'settings' }} icon="palette" title="Themes" text="Colours, fonts, card size and more" />
       </div>

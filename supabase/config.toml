@@ -32,3 +32,7 @@ entrypoint = "./functions/manage-users/index.js"
 [functions.upload-image]
 verify_jwt = true
 entrypoint = "./functions/upload-image/index.js"
+
+[functions.account]
+verify_jwt = true
+entrypoint = "./functions/account/index.js"

@@ -66,6 +66,7 @@ export default function AccountMenu() {
           </div>
           <ul className="account-menu__links">
             <li><Link role="menuitem" to="/account" onClick={() => setOpen(false)}><Icon name="user" size={15} /> My profile</Link></li>
+            <li><Link role="menuitem" to="/settings/account" onClick={() => setOpen(false)}><Icon name="edit" size={15} /> Account settings</Link></li>
             <li><Link role="menuitem" to="/stats" onClick={() => setOpen(false)}><Icon name="stats" size={15} /> Statistics</Link></li>
             <li><Link role="menuitem" to="/settings" onClick={() => setOpen(false)}><Icon name="settings" size={15} /> Settings</Link></li>
             {['checker', 'admin', 'owner'].includes(role)
@@ -75,7 +76,7 @@ export default function AccountMenu() {
               ? <li><Link role="menuitem" to="/owner" onClick={() => setOpen(false)}><Icon name="user" size={15} /> User management</Link></li>
               : null}
             <li role="separator" />
-            <li><button type="button" role="menuitem" onClick={() => { setOpen(false); signOut(); }}><Icon name="logout" size={15} /> Sign out</button></li>
+            <li><button type="button" role="menuitem" onClick={() => { setOpen(false); signOut(); }}><Icon name="logout" size={15} /> Log out</button></li>
           </ul>
         </div>
       ) : null}

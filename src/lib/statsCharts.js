@@ -82,7 +82,8 @@ export function communityStats(rows) {
     byStatus.submitted += 1;
     if (byStatus[row.status] !== undefined) byStatus[row.status] += 1;
     if (row.entry_series) bySeries.set(row.entry_series, (bySeries.get(row.entry_series) ?? 0) + 1);
-    if (row.status === 'accepted' && row.contributor_username) {
+    // Only people who chose to show their contributions are ranked by name.
+    if (row.status === 'accepted' && row.contributor_username && row.contributor_shares !== false) {
       const agg = byContributor.get(row.contributor_username) ?? { username: row.contributor_username, name: row.contributor_name, value: 0 };
       agg.value += 1;
       byContributor.set(row.contributor_username, agg);

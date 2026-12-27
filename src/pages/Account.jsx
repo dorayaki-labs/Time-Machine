@@ -200,6 +200,7 @@ export default function Account() {
             <Icon name="clock" size={13} /> Member since {fmtDate(profile?.created_at)}
             {profile?.role === 'owner' ? ' · owner of the archive' : ''}
           </p>
+          {profile?.bio ? <p className="profile-header__bio">{profile.bio}</p> : null}
           {publicUrl ? (
             <div className="profile-header__url">
               <Link className="mono" to={publicPath}>{publicUrl}</Link>
@@ -210,7 +211,8 @@ export default function Account() {
             </div>
           ) : null}
         </div>
-        <Link to="/contribute" className="btn btn--primary btn--sm profile-header__action"><Icon name="plus" size={15} /> Contribute</Link>
+        <Link to="/settings/account" className="btn btn--ghost btn--sm profile-header__action"><Icon name="edit" size={15} /> Edit profile</Link>
+        <Link to="/contribute" className="btn btn--primary btn--sm profile-header__action profile-header__action--next"><Icon name="plus" size={15} /> Contribute</Link>
       </div>
 
       {error ? <p className="notice notice--warn">Your history could not be loaded right now ({error}).</p> : null}
@@ -237,7 +239,7 @@ export default function Account() {
       <section className="detail-section profile-history" aria-labelledby="my-history-title">
         <header className="detail-section__head">
           <h2 id="my-history-title">My contributions</h2>
-          <span className="detail-section__aside muted small">only you see this</span>
+          <Link to="/settings/account?tab=privacy" className="detail-section__aside muted small">{profile?.show_contributions ? 'shown on your public page' : 'hidden from others'}</Link>
         </header>
 
         {rows === null && !error ? <LoadingState label="Loading your history…" /> : null}

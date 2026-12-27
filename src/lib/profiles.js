@@ -20,7 +20,7 @@ export async function fetchPublicProfile(username) {
   if (!/^[a-z0-9._-]{1,32}$/.test(wanted)) return null; // not a username at all
   const { data, error } = await supabase
     .from('public_profiles')
-    .select('id, username, display_name, avatar_url, role, created_at')
+    .select('*') // the view holds public columns only
     .ilike('username', wanted)
     .limit(2);
   if (error) throw new Error(error.message);
@@ -31,16 +31,17 @@ export async function fetchPublicProfile(username) {
 }
 
 /**
- * One contributor's public contribution history (public_log view rows).
+ * One contributor's history, for people who chose to show it (Settings >
+ * Account > Privacy). The database returns nothing for everyone else.
  * Statuses, entry ids and dates are already public in the activity feed;
  * payloads and review reasons never ride along.
  */
-export async function fetchPublicContributions(username, { limit = 200 } = {}) {
-  if (!backendConfigured || !supabase || !username) return [];
+export async function fetchPublicContributions(profileId, { limit = 200 } = {}) {
+  if (!backendConfigured || !supabase || !profileId) return [];
   const { data, error } = await supabase
-    .from('public_log')
-    .select('number, title, type, entry_id, entry_series, status, submitted_at, reviewed_at, contributor_name, contributor_username')
-    .eq('contributor_username', username)
+    .from('profile_contributions')
+    .select('*')
+    .eq('profile_id', profileId)
     .order('submitted_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);

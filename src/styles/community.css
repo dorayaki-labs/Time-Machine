@@ -336,3 +336,18 @@ a.barchart__link:hover .barchart__label { color: var(--accent); }
   .impact { padding: var(--s-4); }
   .impact__kinds li { grid-template-columns: 8em minmax(0, 1fr) 1.8em; }
 }
+
+/* ---------- people ---------- */
+.person--link { color: inherit; text-decoration: none; }
+.person--link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.activity-who { font-weight: 700; }
+.profile-header__bio { margin: var(--s-1) 0 0; max-width: 60ch; color: var(--text-2); overflow-wrap: anywhere; }
+.profile-header--own .profile-header__action--next { margin-left: 0; }
+
+/* A row that opens something but also names people. The row's own link or
+   button lies over it, and the names lie on top of that: a link inside a
+   button does not work in every browser. */
+.activity-item--clickable, .recent-row, .page-contributions__row { position: relative; }
+.row-cover { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+.row-cover:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row-cover ~ * .person--link { position: relative; z-index: 2; }

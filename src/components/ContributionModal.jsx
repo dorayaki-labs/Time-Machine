@@ -13,7 +13,7 @@
 import { Component, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
-import Avatar from './Avatar.jsx';
+import PersonLink from './PersonLink.jsx';
 import { deepDiff, fmtChangeValue } from '@/lib/diff.js';
 import { entryPath, fmtTime, contributionTypeLabel } from '@/lib/activity.js';
 import { commitUrl } from '@/lib/catalog.js';
@@ -91,20 +91,6 @@ export function ChangesTable({ changes, emptyText = 'No field-level changes reco
  *   reviewReason?, commitSha?, payload?, payloadEdited?, proposedPatch?,
  *   action? (edits) }
  */
-/** A person with their avatar, linking to their public profile when they
- *  have one. Used for contributors and reviewers, the modal, the log and the
- *  per-page activity boxes all name people this way now. */
-function WhoLink({ who }) {
-  const inner = (
-    <>
-      <Avatar name={who.name} url={who.avatar} size={24} /> {who.name}
-    </>
-  );
-  return who.username
-    ? <Link className="contribution-modal__who" to={`/account/${who.username}`}>{inner}</Link>
-    : <span className="contribution-modal__who">{inner}</span>;
-}
-
 export default function ContributionModal({ row, onClose, fullscreen = true, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -143,10 +129,10 @@ export default function ContributionModal({ row, onClose, fullscreen = true, chi
             {row.kind === 'edit' ? <div className="row"><dt>Action</dt><dd>{String(row.action ?? '').replace(/[._]/g, ' ')}</dd></div> : null}
             {row.status ? <div className="row"><dt>Status</dt><dd>{STATUS_LABELS[row.status] ?? row.status}</dd></div> : null}
             {row.contributor ? (
-              <div className="row"><dt>Contributor</dt><dd><WhoLink who={row.contributor} /></dd></div>
+              <div className="row"><dt>Contributor</dt><dd><PersonLink {...row.contributor} size={24} className="contribution-modal__who" onClick={onClose} /></dd></div>
             ) : null}
             {row.reviewer ? (
-              <div className="row"><dt>{row.status === 'accepted' ? 'Accepted by' : 'Reviewed by'}</dt><dd><WhoLink who={row.reviewer} /></dd></div>
+              <div className="row"><dt>{row.status === 'accepted' ? 'Accepted by' : 'Reviewed by'}</dt><dd><PersonLink {...row.reviewer} size={24} className="contribution-modal__who" onClick={onClose} /></dd></div>
             ) : null}
             {row.entryId ? (
               <div className="row"><dt>Entry</dt><dd>{path ? <Link className="mono" to={path}>{row.entryId} →</Link> : <span className="mono">{row.entryId}</span>}</dd></div>

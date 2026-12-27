@@ -23,9 +23,7 @@ export async function fetchPublicLog({ limit = 60 } = {}) {
   if (!backendConfigured || !supabase) return null;
   const { data, error } = await supabase
     .from('public_log')
-    .select(`number, title, type, entry_id, entry_series, status,
-             submitted_at, reviewed_at, contributor_name, contributor_username,
-             contributor_avatar, reviewer_name, reviewer_avatar`)
+    .select('*') // the view holds public columns only
     .order('submitted_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
@@ -49,9 +47,12 @@ export async function fetchPublicEdits({ limit = 60 } = {}) {
     whoever reviewed each one. */
 export async function fetchMyContributions() {
   if (!backendConfigured || !supabase) return null;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return [];
   const { data, error } = await supabase
     .from('contributions')
     .select('id, number, type, title, entry_id, status, reviewer_id, reviewed_at, review_reason, created_at, commit_sha, payload, payload_edited')
+    .eq('contributor_id', session.user.id) // staff may read everyone's
     .order('created_at', { ascending: false })
     .limit(500);
   if (error) throw new Error(error.message);
@@ -91,7 +92,7 @@ export async function fetchSubmissions({ status = 'all', type = 'all', search = 
   if (!ids.length) return rows;
   const { data: people, error: peopleError } = await supabase
     .from('profiles')
-    .select('id, display_name, avatar_url, role')
+    .select('id, display_name, avatar_url, role, username')
     .in('id', ids);
   if (peopleError) throw new Error(peopleError.message);
   const byId = new Map((people ?? []).map((p) => [p.id, p]));
@@ -111,7 +112,12 @@ export async function fetchAuditLog({ limit = 100 } = {}) {
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
-  return data ?? [];
+  // The log stores names only; the usernames make them open a profile.
+  const ids = [...new Set((data ?? []).flatMap((r) => [r.actor_id, r.target_user_id].filter(Boolean)))];
+  if (!ids.length) return data ?? [];
+  const { data: people } = await supabase.from('profiles').select('id, username').in('id', ids);
+  const usernames = new Map((people ?? []).map((p) => [p.id, p.username]));
+  return data.map((r) => ({ ...r, actor_username: usernames.get(r.actor_id) ?? null, target_username: usernames.get(r.target_user_id) ?? null }));
 }
 
 /** Counts by status for the user's own stats strip. */

@@ -495,6 +495,26 @@ body:has(.theatre.is-expanded) .segment-dock { opacity: 0; visibility: hidden; }
 .log-item--clickable { cursor: pointer; transition: background 0.12s, border-color 0.12s; }
 .log-item--clickable:hover { background: var(--surface-2); }
 
+/* ---------- privacy policy ---------- */
+.privacy { padding-block: var(--s-6) var(--s-8); }
+.privacy .page-opening { margin-bottom: var(--s-6); }
+.privacy__short { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin: 0 0 var(--s-7); padding: 0; list-style: none; }
+.privacy__short li { display: grid; gap: 4px; align-content: start; padding: var(--s-4); background: var(--panel-tint, var(--surface)); border: 1px solid var(--border); border-radius: var(--r-md); }
+.privacy__short svg { color: var(--accent); margin-bottom: var(--s-2); }
+.privacy__short span { color: var(--text-2); font-size: 0.92rem; }
+.privacy__section { display: flex; gap: var(--s-4); padding-block: var(--s-6); border-top: 1px solid var(--border); }
+.privacy__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); }
+.privacy__section h2 { margin: 6px 0 var(--s-3); font-size: 1.2rem; }
+.privacy__section ul { display: grid; gap: var(--s-2); margin: 0; padding-left: 1.1em; color: var(--text-2); line-height: 1.65; }
+.privacy__section li::marker { color: var(--accent); }
+.privacy__contact { margin-top: var(--s-5); padding: var(--s-6); background: var(--panel-tint, var(--surface)); border: 1px solid var(--accent-line); border-radius: var(--r-md); }
+.privacy__contact h2 { margin-top: 0; font-size: 1.3rem; }
+@media (max-width: 560px) {
+  .privacy__short { grid-template-columns: minmax(0, 1fr); }
+  .privacy__section { flex-direction: column; gap: var(--s-2); }
+  .privacy__contact { padding: var(--s-4); }
+}
+
 /* ---------- credits ---------- */
 .credits { padding-block: var(--s-6) var(--s-8); }
 .credits .page-opening { margin-bottom: var(--s-5); }

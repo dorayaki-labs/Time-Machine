@@ -20,7 +20,7 @@
  *   originallyAt: string|null,
  *   lastBy: {name, avatar, username}|null,
  *   lastAt: string|null,
- *   verifiedBy: {name, avatar}|null,
+ *   verifiedBy: {name, avatar, username}|null,
  * }}
  */
 export function attributionFor(entryId, logRows = [], editRows = []) {
@@ -61,7 +61,7 @@ export function attributionFor(entryId, logRows = [], editRows = []) {
     lastBy: sameAct(first, last) ? null : person(last),
     lastAt: sameAct(first, last) ? null : last.at,
     verifiedBy: newestAccepted?.row.reviewer_name
-      ? { name: newestAccepted.row.reviewer_name, avatar: newestAccepted.row.reviewer_avatar }
+      ? { name: newestAccepted.row.reviewer_name, avatar: newestAccepted.row.reviewer_avatar, username: newestAccepted.row.reviewer_username ?? null }
       : null,
   };
 }

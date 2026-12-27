@@ -43,7 +43,7 @@ function Welcome({ member }) {
   const now = new Date();
   return (
     <header className="welcome">
-      <Avatar name={member.name} url={member.avatar} size={56} />
+      <Link to="/account" aria-label="My profile"><Avatar name={member.name} url={member.avatar} size={56} /></Link>
       <div>
         <h1>{greeting(now.getHours())}, {member.name}</h1>
         <p>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>

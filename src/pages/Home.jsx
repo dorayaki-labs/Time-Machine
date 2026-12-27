@@ -5,6 +5,7 @@ import CharacterCard from '@/components/CharacterCard.jsx';
 import GadgetCard from '@/components/GadgetCard.jsx';
 import EpisodeCard from '@/components/EpisodeCard.jsx';
 import MediaCard from '@/components/MediaCard.jsx';
+import PersonLink from '@/components/PersonLink.jsx';
 import ViewSwitch from '@/components/ViewSwitch.jsx';
 import ExpandableList from '@/components/ExpandableList.jsx';
 import Icon from '@/components/Icon.jsx';
@@ -68,14 +69,14 @@ export function RecentContributions() {
             <>
               <span className="recent-row__type mono"><Icon name={meta.icon} size={13} /></span>
               <span className="recent-row__num mono">{String(row.commit_sha ?? '').slice(0, 7)}</span>
-              <span className="recent-row__title">{row.editor_name ?? 'A staff member'} {meta.label} <span className="mono">{row.entity_id}</span></span>
+              <span className="recent-row__title"><PersonLink name={row.editor_name} username={row.editor_username} fallback="A staff member" /> {meta.label} <span className="mono">{row.entity_id}</span></span>
               <span className="recent-row__catalogue" />
               <span className="recent-row__date">{new Date(row.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
             </>
           );
           return (
             <li key={key}>
-              {path ? <Link to={path} className="recent-row">{body}</Link> : <div className="recent-row">{body}</div>}
+              <div className="recent-row">{path ? <Link to={path} className="row-cover" aria-label={`Open ${row.title ?? row.entity_id}`} /> : null}{body}</div>
             </li>
           );
         }
@@ -86,15 +87,15 @@ export function RecentContributions() {
             <span className={`recent-row__type mono recent-row__type--${meta.tone}`}>{meta.label}</span>
             <span className="recent-row__num mono">#{row.number}</span>
             <span className="recent-row__title">
-              {row.contributor_name ?? 'A community member'}: {row.title}
+              <PersonLink name={row.contributor_name} username={row.contributor_username} />: {row.title}
             </span>
-            <span className="recent-row__catalogue">{row.reviewer_name && row.status === 'accepted' ? `accepted by ${row.reviewer_name}` : ''}</span>
+            <span className="recent-row__catalogue">{row.reviewer_name && row.status === 'accepted' ? <>accepted by <PersonLink name={row.reviewer_name} username={row.reviewer_username} /></> : null}</span>
             <span className="recent-row__date">{new Date(row.at ?? row.submitted_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
           </>
         );
         return (
           <li key={key}>
-            {path ? <Link to={path} className="recent-row">{body}</Link> : <div className="recent-row">{body}</div>}
+            <div className="recent-row">{path ? <Link to={path} className="row-cover" aria-label={`Open ${row.title ?? row.entity_id}`} /> : null}{body}</div>
           </li>
         );
       })}

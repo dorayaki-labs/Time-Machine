@@ -29,6 +29,7 @@ export default function Footer() {
           <ul>
             <li><Link to="/about">About</Link></li>
             <li><Link to="/credits">Credits</Link></li>
+            <li><Link to="/privacy">Privacy Policy</Link></li>
             <li><Link to="/contribute">Contribute</Link></li>
             <li><Link to="/customize">Customize</Link></li>
             <li><Link to="/search">Search</Link></li>

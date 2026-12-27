@@ -11,6 +11,7 @@ import LoadingState from '@/components/LoadingState.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import Icon from '@/components/Icon.jsx';
 import Avatar from '@/components/Avatar.jsx';
+import PersonLink from '@/components/PersonLink.jsx';
 import ContributionModal, { submissionView, editView } from '@/components/ContributionModal.jsx';
 import { useAuth } from '@/hooks/useAuth.jsx';
 import { fetchPublicLog, fetchPublicEdits } from '@/lib/stats.js';
@@ -107,14 +108,12 @@ export default function ContributionLog() {
                 const meta = EDIT_EVENT[row.edit.action?.replace(/\./g, '_')] ?? { label: row.edit.action, icon: 'edit', tone: 'review' };
                 return (
                   <li key={row.key}>
-                    <button type="button" className={`activity-item activity-item--${meta.tone} activity-item--clickable`}
-                      onClick={() => setSelected(editView(row.edit))}>
+                    <div className={`activity-item activity-item--${meta.tone} activity-item--clickable`}>
+                      <button type="button" className="row-cover" aria-label={`Details: ${row.edit.entity_type} ${row.edit.entity_id}`} onClick={() => setSelected(editView(row.edit))} />
                       <Avatar name={row.edit.editor_name} url={row.edit.editor_avatar} size={34} />
                       <div className="activity-item__body">
                         <p className="activity-item__line">
-                          {row.edit.editor_username
-                            ? <Link className="activity-who" to={`/account/${row.edit.editor_username}`}><strong>{row.edit.editor_name ?? 'A staff member'}</strong></Link>
-                            : <strong>{row.edit.editor_name ?? 'A staff member'}</strong>}
+                          <PersonLink className="activity-who" name={row.edit.editor_name} username={row.edit.editor_username} fallback="A staff member" />
                           <span className={`activity-chip activity-chip--${meta.tone}`}>
                             <Icon name={meta.icon} size={12} /> {meta.label}
                           </span>
@@ -125,7 +124,7 @@ export default function ContributionLog() {
                           {row.edit.commit_sha ? <> · commit <span className="mono">{String(row.edit.commit_sha).slice(0, 7)}</span></> : null}
                         </p>
                       </div>
-                    </button>
+                    </div>
                   </li>
                 );
               }
@@ -133,14 +132,12 @@ export default function ContributionLog() {
               const meta = SUBMISSION_EVENT[sub.status] ?? SUBMISSION_EVENT.pending;
               return (
                 <li key={row.key}>
-                  <button type="button" className={`activity-item activity-item--${meta.tone} activity-item--clickable`}
-                    onClick={() => setSelected(submissionView(sub))}>
+                  <div className={`activity-item activity-item--${meta.tone} activity-item--clickable`}>
+                    <button type="button" className="row-cover" aria-label={`Details: #${sub.number} ${sub.title}`} onClick={() => setSelected(submissionView(sub))} />
                     <Avatar name={sub.contributor_name} url={sub.contributor_avatar} size={34} />
                     <div className="activity-item__body">
                       <p className="activity-item__line">
-                        {sub.contributor_username
-                          ? <Link className="activity-who" to={`/account/${sub.contributor_username}`}><strong>{sub.contributor_name ?? 'A community member'}</strong></Link>
-                          : <strong>{sub.contributor_name ?? 'A community member'}</strong>}
+                        <PersonLink className="activity-who" name={sub.contributor_name} username={sub.contributor_username} />
                         <span className={`activity-chip activity-chip--${meta.tone}`}>
                           <Icon name={meta.icon} size={12} /> {meta.label}
                         </span>
@@ -150,10 +147,10 @@ export default function ContributionLog() {
                         {sub.entry_id ? <span className="mono">{sub.entry_id}</span> : <span>{sub.type}</span>}
                         {' · '}{fmtTime(row.at)}
                         {sub.status === 'accepted' && sub.reviewer_name
-                          ? <> · accepted by {sub.reviewer_name}</> : null}
+                          ? <> · accepted by <PersonLink name={sub.reviewer_name} username={sub.reviewer_username} /></> : null}
                       </p>
                     </div>
-                  </button>
+                  </div>
                 </li>
               );
             })}

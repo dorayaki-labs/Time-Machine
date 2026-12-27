@@ -10,6 +10,7 @@ import LoadingState from '@/components/LoadingState.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import Icon from '@/components/Icon.jsx';
 import Avatar from '@/components/Avatar.jsx';
+import PersonLink from '@/components/PersonLink.jsx';
 import StatusChip from '@/components/StatusChip.jsx';
 import { useAuth, isStaff, isAdmin, isOwner } from '@/hooks/useAuth.jsx';
 import { fetchSubmissions, fetchAuditLog, STATUS_LABELS } from '@/lib/stats.js';
@@ -89,9 +90,9 @@ function SubmissionDetail({ row, onAcceptApplied, onRefresh, canReview, canDelet
           <div>
             <h3 className="submission__title">#{row.number} · {row.title}</h3>
             <p className="submission__meta">
-              {categoryLabel(row.type)} · Contributor: <strong>{row.profiles?.display_name ?? 'unknown'}</strong>
+              {categoryLabel(row.type)} · Contributor: <strong><PersonLink name={row.profiles?.display_name} username={row.profiles?.username} fallback="unknown" /></strong>
               {(row.status === 'accepted' || row.status === 'declined') && row.reviewer_profile
-                ? <> · {row.status === 'accepted' ? 'Accepted' : 'Reviewed'} by: <strong>{row.reviewer_profile.display_name ?? 'unknown'}</strong></>
+                ? <> · {row.status === 'accepted' ? 'Accepted' : 'Reviewed'} by: <strong><PersonLink name={row.reviewer_profile.display_name} username={row.reviewer_profile.username} fallback="unknown" /></strong></>
                 : null}
               {row.entry_id ? <> · <span className="mono">{row.entry_id}</span>{link ? <> <Link to={link}>view entry →</Link></> : null}</> : null}
               <br />submitted {fmtTime(row.created_at)}
@@ -284,8 +285,8 @@ function AuditTab() {
               <h3 className="submission__title">{row.action.replace(/[._]/g, ' ')}</h3>
               <p className="submission__meta">
                 {row.contribution_number ? <>contribution #{row.contribution_number} · </> : null}
-                {row.actor_display_name ? <>by <strong>{row.actor_display_name}</strong> · </> : null}
-                {row.target_display_name ? <>target <strong>{row.target_display_name}</strong> · </> : null}
+                {row.actor_display_name ? <>by <strong><PersonLink name={row.actor_display_name} username={row.actor_username} /></strong> · </> : null}
+                {row.target_display_name ? <>target <strong><PersonLink name={row.target_display_name} username={row.target_username} /></strong> · </> : null}
                 {row.entity_id ? <><span className="mono">{row.entity_id}</span> · </> : null}
                 {fmtTime(row.created_at)}
                 {row.commit_sha ? <> · commit <span className="mono">{String(row.commit_sha).slice(0, 7)}</span></> : null}

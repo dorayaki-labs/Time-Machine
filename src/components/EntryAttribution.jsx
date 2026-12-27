@@ -15,8 +15,8 @@
 //   * Names link to the contributor's public profile when they have one.
 
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import Avatar from './Avatar.jsx';
+import PersonLink from './PersonLink.jsx';
 import { useAuth } from '@/hooks/useAuth.jsx';
 import { fetchPublicLog, fetchPublicEdits } from '@/lib/stats.js';
 import { attributionFor } from '@/lib/attribution.js';
@@ -27,9 +27,7 @@ function AttributionPerson({ who, when, children }) {
     <span className="attribution__fact">
       {children}
       {' '}
-      {who.username
-        ? <Link className="attribution__who" to={`/account/${who.username}`}><Avatar name={who.name} url={who.avatar} size={18} /> {who.name}</Link>
-        : <span className="attribution__who"><Avatar name={who.name} url={who.avatar} size={18} /> {who.name}</span>}
+      <PersonLink {...who} size={18} className="attribution__who" />
       {when ? <span className="attribution__when muted small"> · {fmtDate(when)}</span> : null}
     </span>
   );

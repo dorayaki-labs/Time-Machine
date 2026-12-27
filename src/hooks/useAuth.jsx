@@ -98,10 +98,15 @@ export function AuthProvider({ children }) {
     if (error) setAuthError(error.message);
   }, []);
 
-  const signOut = useCallback(async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
+  /** 'local' = this browser, 'others' = every other one, 'global' = all.
+   *  Resolves to an error when it did not work, otherwise to null. */
+  const signOut = useCallback(async (scope = 'local') => {
+    if (!supabase) return null;
+    const { error } = await supabase.auth.signOut({ scope });
+    if (scope === 'others') return error;
+    if (error && scope === 'global') return error;
     setUser(null); setProfile(null);
+    return null;
   }, []);
 
   const refresh = useCallback(() => loadProfile(user), [loadProfile, user]);

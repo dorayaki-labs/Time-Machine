@@ -24,6 +24,7 @@ import GadgetDetails from '@/pages/GadgetDetails.jsx';
 import Search from '@/pages/Search.jsx';
 import About from '@/pages/About.jsx';
 import Credits from '@/pages/Credits.jsx';
+import Privacy from '@/pages/Privacy.jsx';
 import Customize from '@/pages/Customize.jsx';
 import Contribute from '@/pages/Contribute.jsx';
 import Statistics from '@/pages/Statistics.jsx';
@@ -34,6 +35,7 @@ import OwnerPanel from '@/pages/OwnerPanel.jsx';
 import Play from '@/pages/Play.jsx';
 import PublicProfile from '@/pages/PublicProfile.jsx';
 import Settings from '@/pages/Settings.jsx';
+import AccountSettings from '@/pages/AccountSettings.jsx';
 import SettingsTopBar from '@/pages/SettingsTopBar.jsx';
 import BanBanner from '@/components/BanBanner.jsx';
 import SettingsSync from '@/components/SettingsSync.jsx';
@@ -111,6 +113,7 @@ function Routed() {
         <Route path="/search" element={<Search />} />
         <Route path="/about" element={<About />} />
         <Route path="/credits" element={<Credits />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/customize" element={<Customize />} />
         <Route path="/contribute" element={<Contribute />} />
         <Route path="/stats" element={<Statistics />} />
@@ -118,6 +121,7 @@ function Routed() {
         <Route path="/play" element={<Play />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/top-bar" element={<SettingsTopBar />} />
+        <Route path="/settings/account" element={<AccountSettings />} />
         <Route path="/account" element={<Account />} />
         <Route path="/staff" element={<Staff />} />
         <Route path="/owner" element={<OwnerPanel />} />
