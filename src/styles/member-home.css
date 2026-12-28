@@ -27,7 +27,7 @@
 .tunnel :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* The gang is bigger than the tunnel and pokes out of it. */
-.tunnel__gang { position: relative; z-index: 1; width: 100%; margin: -88px 0 -60px; animation: tunnel-hover 3.4s ease-in-out infinite alternate; }
+.tunnel__gang { position: relative; z-index: 1; width: 100%; margin: -70px 0 -62px; animation: tunnel-hover 3.4s ease-in-out infinite alternate; }
 .tunnel__gang img { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 20px rgba(8, 4, 40, 0.45)); animation: hero-in 0.95s 0.2s both; }
 @keyframes tunnel-hover { from { transform: translatey(5px) rotate(-1.6deg); } to { transform: translatey(-9px) rotate(1.6deg); } }
 
