@@ -5,27 +5,43 @@
   "seriesId": "movies",
   "number": 4,
   "title": {
-    "en": "Movie 4",
-    "ja": null
+    "en": "Doraemon: What Am I for Momotaro?",
+    "ja": "ドラえもん ぼく、桃太郎のなんなのさ"
   },
   "alternateTitles": [],
   "originalLanguage": "ja",
   "release": {
-    "date": "1983-03-12",
+    "date": "1981-08-01",
     "precision": "day",
     "region": "JP"
   },
-  "durationMinutes": null,
+  "durationMinutes": 46,
   "director": null,
   "summary": null,
   "image": {
-    "url": null,
+    "url": "https://cdn.posteritati.com/posters/000/000/046/262/doraemon-boku-momotaro-no-nan-na-no-sa-md-web.jpg",
     "alt": null
   },
   "screenshots": [],
   "characters": [],
   "gadgets": [],
   "voiceActors": [],
-  "sources": [],
+  "sources": [
+    {
+      "type": "embed",
+      "data": "<iframe src=\"https://megaplay.buzz/stream/s-2/186028/sub\" width=\"100%\" height=\"100%\" frameborder=\"0\" scrolling=\"no\" allowfullscreen></iframe>",
+      "label": "Anikoto",
+      "language": "ja",
+      "subtitles": {
+        "has": true,
+        "type": null,
+        "languages": [
+          "English"
+        ]
+      },
+      "quality": "HD",
+      "notes": "best quality and good captions"
+    }
+  ],
   "updatedAt": "2026-11-02"
 }
