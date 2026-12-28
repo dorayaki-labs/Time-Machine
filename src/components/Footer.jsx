@@ -37,8 +37,6 @@ export default function Footer() {
             <li><Link to="/log">Contribution log</Link></li>
           </ul>
         </nav>
-
-        <img className="site-footer__art" src={FOOTER_ART} alt="" width="485" height="500" loading="lazy" />
       </div>
       <div className="container site-footer__legal">
         <p>
@@ -47,6 +45,7 @@ export default function Footer() {
           endorsed by them, and does not host copyrighted video.
         </p>
       </div>
+      <img className="site-footer__art" src={FOOTER_ART} alt="" width="485" height="500" loading="lazy" />
     </footer>
   );
 }
