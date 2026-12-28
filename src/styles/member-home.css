@@ -14,34 +14,23 @@
 /* Darker behind the text, so it stays easy to read. */
 .tunnel__space::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22, 27, 66, 0.82) 20%, rgba(22, 27, 66, 0) 62%); }
 
-.tunnel__copy { position: relative; z-index: 1; min-width: 0; }
-.tunnel__who { display: flex; align-items: center; gap: var(--s-4); margin-bottom: var(--s-5); }
+.tunnel__copy { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); align-self: stretch; min-width: 0; }
+.tunnel__who { display: flex; align-items: center; gap: var(--s-4); }
 .tunnel__who > a { flex: none; border-radius: 50%; }
 .tunnel__who > div { min-width: 0; }
 .tunnel h1 { margin: 0; color: #fff; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; overflow-wrap: anywhere; }
 .tunnel__who p { margin: 4px 0 0; color: rgba(255, 255, 255, 0.82); }
-/* The site's own buttons; only the see-through one needs colours that work on the video. */
-.tunnel__last { max-width: min(300px, 100%); color: #fff; background: rgba(16, 20, 50, 0.45); border-color: rgba(255, 255, 255, 0.38); }
-.tunnel__last:hover { color: #fff; background: rgba(16, 20, 50, 0.7); border-color: rgba(255, 255, 255, 0.65); }
-.tunnel__last .icon { flex: none; }
-.tunnel__last span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tunnel__stats { display: inline-flex; gap: var(--s-4); margin-top: var(--s-5); color: rgba(255, 255, 255, 0.82); font-size: 0.92rem; }
-.tunnel__stats:hover, .tunnel__stats strong { color: #fff; }
+/* The numbers, at the bottom of the box. */
+.tunnel__stats { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); color: rgba(255, 255, 255, 0.82); font-size: 1.05rem; }
+.tunnel__stats:hover { color: #fff; }
+.tunnel__stats strong { display: block; color: #fff; font-size: 2.3rem; line-height: 1.1; }
 .tunnel :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* The gang is bigger than the tunnel and pokes out of it. */
-.tunnel__gang { position: relative; z-index: 1; width: 100%; margin: -64px 0 -52px; padding: 0; cursor: pointer; background: none; border: 0; animation: tunnel-hover 3.4s ease-in-out infinite alternate; }
+.tunnel__gang { position: relative; z-index: 1; width: 100%; margin: -64px 0 -52px; animation: tunnel-hover 3.4s ease-in-out infinite alternate; }
 .tunnel__gang img { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 20px rgba(8, 4, 40, 0.45)); animation: hero-in 0.95s 0.2s both; }
 @keyframes tunnel-hover { from { transform: translatey(5px) rotate(-1.6deg); } to { transform: translatey(-9px) rotate(1.6deg); } }
 
-.tunnel.is-riding .tunnel__gang { animation: tunnel-ride 1s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
-@keyframes tunnel-ride {
-  12% { transform: translate(-5px, 4px) rotate(-3deg); }
-  22% { transform: translate(6px, 0) rotate(2deg); }
-  32% { transform: translate(-6px, 5px) rotate(-3deg); }
-  45% { transform: translate(-16px, 14px) scale(1.06) rotate(-6deg); opacity: 1; }
-  100% { transform: translate(40px, -60px) scale(0.04) rotate(200deg); opacity: 0; }
-}
 :root[data-motion='none'] :is(.tunnel__gang, .tunnel__gang img) { animation: none; }
 
 .daily {
@@ -100,6 +89,6 @@
   .tunnel__gang { order: -1; width: min(290px, 78%); margin: -62px auto 0; }
   .tunnel__space video { left: 0; width: 100%; height: 62%; }
   .tunnel__space::after { background: linear-gradient(rgba(34, 44, 92, 0) 16%, rgba(34, 44, 92, 0.86) 36%, #222c5c 58%); }
-  .tunnel .btn-row { justify-content: center; }
+  .tunnel__stats { justify-content: center; }
   .tunnel__who { flex-direction: column; gap: var(--s-3); }
 }

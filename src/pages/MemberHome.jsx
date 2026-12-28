@@ -34,47 +34,28 @@ function greeting(hour) {
   return 'Good evening';
 }
 
-const RIDE_MS = 1000;
-
-/** Somewhere worth landing: an entry with a picture or a video. */
-function anywhere() {
-  const places = getAllEntries().filter((e) => e.image?.url || e.sources?.length);
-  return places[Math.floor(Math.random() * places.length)] ?? null;
-}
-
-/* The gang in the time tunnel. "Surprise me", or a click on the gang, sends
-   them off and opens a random episode or movie. */
-function Welcome({ member, last }) {
+/* The greeting, with the gang in the time stream. */
+function Welcome({ member }) {
   const { settings } = useAppSettings();
   const [tally, setTally] = useState(null);
-  const [riding, setRiding] = useState(false);
-  const navigate = useNavigate();
   useEffect(() => {
     let active = true;
     // The greeting works without the numbers, so a failure just hides them.
     fetchMyContributions().then((rows) => { if (active && rows) setTally(tallyContributions(rows)); }).catch(() => {});
     return () => { active = false; };
   }, []);
-  useEffect(() => {
-    if (!riding) return undefined;
-    const timer = setTimeout(() => { const place = anywhere(); if (place) navigate(place.url); else setRiding(false); }, motionOff() ? 0 : RIDE_MS);
-    return () => clearTimeout(timer);
-  }, [riding, navigate]);
-  // The time stream only flows for people who have animations on, and rushes
-  // by during a ride.
+  // The time stream only flows for people who have animations on.
   const stream = useRef(null);
   useEffect(() => {
     const video = stream.current;
     if (!video) return;
     if (motionOff()) { video.pause(); return; }
     video.muted = true;
-    video.playbackRate = riding ? 5 : 1;
     video.play().catch(() => { /* not allowed right now: the still picture stays */ });
-  }, [riding, settings.animations]);
-  const ride = () => setRiding(true);
+  }, [settings.animations]);
   const now = new Date();
   return (
-    <header className={`tunnel${riding ? ' is-riding' : ''}`}>
+    <header className="tunnel">
       <div className="tunnel__space" aria-hidden="true">
         <video ref={stream} poster={TUNNEL_STILL} muted loop playsInline preload="auto">
           {TUNNEL_VIDEO.map(([src, type]) => <source key={type} src={src} type={type} />)}
@@ -88,10 +69,6 @@ function Welcome({ member, last }) {
             <p>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           </div>
         </div>
-        <div className="btn-row">
-          <button type="button" className="btn btn--primary" onClick={ride} disabled={riding}>Surprise me</button>
-          {last ? <Link to={last.url} className="btn btn--ghost tunnel__last"><Icon name="play" size={16} /> <span>{displayTitle(last)}</span></Link> : null}
-        </div>
         {tally?.submitted ? (
           <Link to="/account" className="tunnel__stats">
             <span><strong>{tally.submitted}</strong> sent</span>
@@ -100,10 +77,7 @@ function Welcome({ member, last }) {
           </Link>
         ) : null}
       </div>
-      {/* The button beside it does the same, so this one stays out of the tab order. */}
-      <button type="button" className="tunnel__gang" onClick={ride} disabled={riding} tabIndex={-1} aria-hidden="true">
-        <img src={HOME_ART} alt="" width="960" height="923" />
-      </button>
+      <div className="tunnel__gang" aria-hidden="true"><img src={HOME_ART} alt="" width="960" height="923" /></div>
     </header>
   );
 }
@@ -241,7 +215,7 @@ export default function MemberHome({ member }) {
 
   return (
     <PageContainer className="member-home">
-      <Welcome member={member} last={settings.homeRecent ? recent[0] : null} />
+      <Welcome member={member} />
       {settings.homePicks && picks.featured ? <Featured entry={picks.featured} /> : null}
 
       {settings.homeRecent && recent.length ? (
