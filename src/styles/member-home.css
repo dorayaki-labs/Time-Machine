@@ -5,41 +5,39 @@
 
 /* The time tunnel. A picture of its own, so its colours do not follow the theme. */
 .tunnel {
-  --middle: 74% 48%;
   position: relative; display: grid; grid-template-columns: 1fr minmax(0, 430px); align-items: center; gap: var(--s-5);
-  margin-top: var(--s-5); padding: var(--s-6) var(--s-7); color: #fff; border-radius: 28px;
-  background: radial-gradient(circle at var(--middle), #7ff0ff 0, #2fa4f5 13%, #2657d6 32%, #34248f 58%, #1a1147 100%);
+  margin-top: var(--s-5); padding: var(--s-6) var(--s-7); color: #fff; border: 3px solid #0b0b0b; border-radius: 22px; background: #222c5c;
 }
-.tunnel__space { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
-.tunnel__ring {
-  position: absolute; left: 74%; top: 48%; width: 460px; height: 460px; margin: -230px 0 0 -230px;
-  border: 3px solid rgba(190, 240, 255, 0.55); border-radius: 46% 54% 50% 50%;
-  transform: scale(calc(0.4 + var(--n) * 0.55)); opacity: 0.35; animation: tunnel-ring 7.5s calc(var(--n) * -1.5s) linear infinite;
-}
-@keyframes tunnel-ring {
-  from { transform: scale(0.1) rotate(0deg); opacity: 0; }
-  25% { opacity: 0.6; }
-  to { transform: scale(3.6) rotate(70deg); opacity: 0; }
-}
-.tunnel__clock { position: absolute; color: rgba(255, 255, 255, 0.34); animation: tunnel-drift 9s ease-in-out infinite alternate; }
-.tunnel__clock--0 { left: 45%; top: 9%; rotate: -18deg; }
-.tunnel__clock--1 { left: 53%; bottom: 7%; rotate: 24deg; scale: 0.7; animation-duration: 7s; }
-.tunnel__clock--2 { right: 2%; top: 12%; rotate: 14deg; scale: 0.85; animation-duration: 11s; }
-.tunnel__clock--3 { left: 30%; bottom: -14px; rotate: -30deg; scale: 0.6; animation-duration: 8s; }
-@keyframes tunnel-drift { to { transform: translate(14px, -18px) rotate(16deg); } }
+.tunnel__space { position: absolute; inset: 0; overflow: hidden; border-radius: 19px; }
+/* Wider than the box, so the light at the end is right behind the gang. */
+.tunnel__space video { position: absolute; left: -1%; top: 0; width: 150%; max-width: none; height: 100%; object-fit: cover; }
+/* Darker behind the text, so it stays easy to read. */
+.tunnel__space::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22, 27, 66, 0.82) 20%, rgba(22, 27, 66, 0) 62%); }
 
 .tunnel__copy { position: relative; z-index: 1; min-width: 0; }
 .tunnel__date { margin: 0 0 var(--s-1); color: rgba(255, 255, 255, 0.82); }
 .tunnel h1 { margin: 0; color: #fff; font-size: clamp(1.9rem, 4.2vw, 3.1rem); line-height: 1.08; overflow-wrap: anywhere; text-wrap: balance; }
 .tunnel__ask { margin: var(--s-3) 0 var(--s-5); font-size: 1.2rem; }
-.tunnel__go, .tunnel__back { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font: inherit; font-weight: 600; }
-.tunnel__go { cursor: pointer; color: #2b1c00; background: #ffd21f; border: 0; box-shadow: 0 5px 0 #c98a00; transition: transform 0.12s, box-shadow 0.12s; }
-.tunnel__go:hover { transform: translatey(-2px); box-shadow: 0 7px 0 #c98a00; }
-.tunnel__go:active, .tunnel__go:disabled { transform: translatey(4px); box-shadow: 0 1px 0 #c98a00; }
-.tunnel__back { max-width: min(300px, 100%); color: #fff; background: rgba(12, 8, 50, 0.5); transition: background 0.15s; }
-.tunnel__back:hover { color: #fff; background: rgba(12, 8, 50, 0.75); }
-.tunnel__back .icon { flex: none; }
+/* Made of the time machine itself: its blue pod and its pink control panel. */
+.tunnel__go, .tunnel__back {
+  position: relative; display: inline-flex; align-items: center; min-height: 54px; font: inherit; font-weight: 700;
+  border: 3px solid #0b0b0b; box-shadow: 0 5px 0 #0b0b0b; transition: transform 0.1s, box-shadow 0.1s;
+}
+.tunnel__go { padding: 0 34px 0 50px; cursor: pointer; color: #fff; font-size: 1.08rem; border-radius: 999px; background: linear-gradient(#3f62dd 0 24%, #0f33ad 24% 80%, #0a2384 80%); }
+/* The two white shines of the pod. */
+.tunnel__go::before, .tunnel__go::after { content: ''; position: absolute; left: 17px; background: #fff; border-radius: 999px; }
+.tunnel__go::before { top: 19px; left: 15px; width: 8px; height: 8px; }
+.tunnel__go::after { top: 9px; left: 22px; width: 20px; height: 7px; rotate: -8deg; }
+.tunnel__back {
+  max-width: min(310px, 100%); padding: 0 18px 0 48px; color: #1c1230; border-radius: 9px;
+  background: linear-gradient(112deg, #fde4f0 0 46%, #f9cfe3 46% 72%, #fde4f0 72%);
+}
+/* The three slots of the control panel. */
+.tunnel__back::before { content: ''; position: absolute; left: 14px; top: 50%; width: 22px; height: 24px; translate: 0 -50%; background: repeating-linear-gradient(#0f33ad 0 5px, transparent 5px 9.5px); }
+.tunnel__back:hover { color: #1c1230; }
 .tunnel__back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tunnel__go:hover:enabled, .tunnel__back:hover { transform: translatey(-2px); box-shadow: 0 7px 0 #0b0b0b; }
+.tunnel__go:active, .tunnel__go:disabled, .tunnel__back:active { transform: translatey(4px); box-shadow: 0 1px 0 #0b0b0b; }
 .tunnel__me { display: inline-flex; align-items: center; gap: 10px; margin-top: var(--s-5); color: rgba(255, 255, 255, 0.88); font-size: 0.92rem; }
 .tunnel__me:hover { color: #fff; }
 .tunnel :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -50,7 +48,6 @@
 @keyframes tunnel-hover { from { transform: translatey(5px) rotate(-1.6deg); } to { transform: translatey(-9px) rotate(1.6deg); } }
 
 .tunnel.is-riding .tunnel__gang { animation: tunnel-ride 1s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
-.tunnel.is-riding .tunnel__ring { animation-duration: 0.9s; animation-delay: calc(var(--n) * -0.18s); }
 @keyframes tunnel-ride {
   12% { transform: translate(-5px, 4px) rotate(-3deg); }
   22% { transform: translate(6px, 0) rotate(2deg); }
@@ -58,7 +55,7 @@
   45% { transform: translate(-16px, 14px) scale(1.06) rotate(-6deg); opacity: 1; }
   100% { transform: translate(40px, -60px) scale(0.04) rotate(200deg); opacity: 0; }
 }
-:root[data-motion='none'] :is(.tunnel__ring, .tunnel__clock, .tunnel__gang, .tunnel__gang img) { animation: none; }
+:root[data-motion='none'] :is(.tunnel__gang, .tunnel__gang img) { animation: none; }
 
 .daily {
   display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden; color: inherit;
@@ -112,11 +109,9 @@
 @media (max-width: 860px) {
   .member-split, .daily { grid-template-columns: 1fr; }
   .daily__body { padding: var(--s-4); }
-  .tunnel { --middle: 50% 26%; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-7); padding: var(--s-5); text-align: center; }
+  .tunnel { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-7); padding: var(--s-5); text-align: center; }
   .tunnel__gang { order: -1; width: min(290px, 78%); margin: -62px auto 0; }
-  .tunnel__ring { left: 50%; top: 26%; }
-  .tunnel__clock--0 { left: 4%; top: 12%; }
-  .tunnel__clock--1 { left: 8%; bottom: 8%; }
-  .tunnel__clock--3 { left: 78%; bottom: 20%; }
+  .tunnel__space video { left: 0; width: 100%; height: 62%; }
+  .tunnel__space::after { background: linear-gradient(rgba(34, 44, 92, 0) 16%, rgba(34, 44, 92, 0.86) 36%, #222c5c 58%); }
   .tunnel .btn-row { justify-content: center; }
 }

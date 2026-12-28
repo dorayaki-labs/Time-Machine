@@ -13,7 +13,7 @@ import MediaCard from '@/components/MediaCard.jsx';
 import MediaImage from '@/components/MediaImage.jsx';
 import Pagination from '@/components/Pagination.jsx';
 import ViewSwitch from '@/components/ViewSwitch.jsx';
-import { HOME_ART } from '@/config.js';
+import { HOME_ART, TUNNEL_STILL, TUNNEL_VIDEO } from '@/config.js';
 import { useAppSettings } from '@/hooks/useAppSettings.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
 import { motionOff } from '@/hooks/useTheatre.js';
@@ -35,8 +35,6 @@ function greeting(hour) {
 }
 
 const RIDE_MS = 1000;
-const RINGS = [0, 1, 2, 3, 4];
-const CLOCKS = [0, 1, 2, 3];
 
 /** Somewhere worth landing: an entry with a picture or a video. */
 function anywhere() {
@@ -47,6 +45,7 @@ function anywhere() {
 /* The gang in the time tunnel. "Surprise me", or a click on the gang, sends
    them off and opens a random episode or movie. */
 function Welcome({ member, last }) {
+  const { settings } = useAppSettings();
   const [tally, setTally] = useState(null);
   const [riding, setRiding] = useState(false);
   const navigate = useNavigate();
@@ -61,21 +60,33 @@ function Welcome({ member, last }) {
     const timer = setTimeout(() => { const place = anywhere(); if (place) navigate(place.url); else setRiding(false); }, motionOff() ? 0 : RIDE_MS);
     return () => clearTimeout(timer);
   }, [riding, navigate]);
+  // The time stream only flows for people who have animations on, and rushes
+  // by during a ride.
+  const stream = useRef(null);
+  useEffect(() => {
+    const video = stream.current;
+    if (!video) return;
+    if (motionOff()) { video.pause(); return; }
+    video.muted = true;
+    video.playbackRate = riding ? 5 : 1;
+    video.play().catch(() => { /* not allowed right now: the still picture stays */ });
+  }, [riding, settings.animations]);
   const ride = () => setRiding(true);
   const now = new Date();
   return (
     <header className={`tunnel${riding ? ' is-riding' : ''}`}>
       <div className="tunnel__space" aria-hidden="true">
-        {RINGS.map((n) => <span key={n} className="tunnel__ring" style={{ '--n': n }} />)}
-        {CLOCKS.map((n) => <span key={n} className={`tunnel__clock tunnel__clock--${n}`}><Icon name="clock" size={64} /></span>)}
+        <video ref={stream} poster={TUNNEL_STILL} muted loop playsInline preload="auto">
+          {TUNNEL_VIDEO.map(([src, type]) => <source key={type} src={src} type={type} />)}
+        </video>
       </div>
       <div className="tunnel__copy">
         <p className="tunnel__date">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1>{greeting(now.getHours())}, {member.name}!</h1>
         <p className="tunnel__ask">Where are we going today?</p>
         <div className="btn-row">
-          <button type="button" className="tunnel__go" onClick={ride} disabled={riding}>{riding ? 'Hold on tight!' : 'Surprise me'}</button>
-          {last ? <Link to={last.url} className="tunnel__back"><Icon name="play" size={16} /> <span>{displayTitle(last)}</span></Link> : null}
+          <button type="button" className="tunnel__go" onClick={ride} disabled={riding}><span>{riding ? 'Hold on tight!' : 'Surprise me'}</span></button>
+          {last ? <Link to={last.url} className="tunnel__back"><span>{displayTitle(last)}</span></Link> : null}
         </div>
         <Link to="/account" className="tunnel__me">
           <Avatar name={member.name} url={member.avatar} size={32} />
