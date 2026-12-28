@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
+import PlayerHost from '@/components/PlayerHost.jsx';
 import SearchOverlay from '@/components/SearchOverlay.jsx';
 import LoadingState from '@/components/LoadingState.jsx';
 import PageContainer from '@/components/PageContainer.jsx';
@@ -57,11 +58,7 @@ function ScrollToTop() {
     // html { scroll-behavior: smooth } would turn this into a long animated
     // scroll while the new page is already fading in, which reads as the
     // background glitching. Navigation jumps are always instant.
-    const root = document.documentElement;
-    const restore = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, 0);
-    root.style.scrollBehavior = restore;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname, state]);
   return null;
 }
@@ -174,6 +171,7 @@ export default function App() {
         <ErrorBoundary>
           <RoutedWithCatalog />
         </ErrorBoundary>
+        <PlayerHost />
         <Footer />
         <SearchOverlay />
         <DiscordPopup />

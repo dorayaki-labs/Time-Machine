@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 const TIMING = { duration: 380, easing: 'cubic-bezier(0.4, 0, 0.15, 1)', fill: 'both' };
 const VIDEO = 16 / 9;
 
-function motionOff() {
+export function motionOff() {
   const { motion, prefMotion } = document.documentElement.dataset;
   return motion === 'none' || prefMotion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -38,6 +38,9 @@ export default function useTheatre() {
   const closing = useRef(false);
 
   const open = useCallback(() => { if (slotRef.current) setExpanded(true); }, []);
+
+  /** Out of fullscreen at once: its page is gone. */
+  const drop = useCallback(() => { closing.current = false; setExpanded(false); }, []);
 
   const shrink = useCallback(() => {
     if (closing.current || !slotRef.current) return;
@@ -100,5 +103,5 @@ export default function useTheatre() {
     else shrink();
   }, [shrink]);
 
-  return { slotRef, frameRef, shadeRef, exitRef, expanded, open, close };
+  return { slotRef, frameRef, shadeRef, exitRef, expanded, open, close, drop };
 }

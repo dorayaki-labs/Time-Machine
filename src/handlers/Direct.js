@@ -43,7 +43,7 @@ export default function DirectPlayer({ data }) {
       playerRef.current = videojs(el, {
         controls: true,
         preload: 'metadata',
-        fluid: true,
+        fill: true, // its place is always 16:9
         playbackRates: [0.5, 1, 1.5, 2],
         sources: [{ src: data }],
       });

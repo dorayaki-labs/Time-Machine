@@ -1,11 +1,23 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import MetadataSection from './MetadataSection.jsx';
 import { handlerFor } from '@/handlers/index.js';
 import { useRecordWatch } from '@/hooks/useMember.js';
 import { useAppSettings } from '@/hooks/useAppSettings.jsx';
-import useTheatre from '@/hooks/useTheatre.js';
+import { attachSlot, detachSlot, expand, play, setBack, stop, usePlayer } from '@/lib/player.js';
+import { displayTitle, getEntry } from '@/lib/catalog.js';
+
+/** The spot on the page where the player lies (PlayerHost.jsx). */
+function PlayerSlot() {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const slot = ref.current;
+    attachSlot(slot);
+    return () => detachSlot(slot);
+  }, []);
+  return <div className="source-slot" ref={ref} />;
+}
 
 function SourceIcon({ type }) {
   return <Icon name={type === 'direct' ? 'play' : 'film'} size={16} />;
@@ -107,31 +119,30 @@ export function embedUrlOf(source) {
  * media URLs through video.js; the Embed handler shows a provider iframe
  * as-is. Non-playable entries fall through to plain link rows. Embed
  * sources can also grow to fill the window and shrink back (useTheatre).
+ * The player itself is not in here: it outlives the page (lib/player.js).
  */
 export default function SourceList({ sources = [], noun = 'entry', entryId = null }) {
-  const theatre = useTheatre();
-  const expandNext = useRef(false);
+  const { playing } = usePlayer();
+  const { pathname, search } = useLocation();
   const { settings } = useAppSettings();
   const remember = useRecordWatch();
   const recordWatch = (id) => { if (settings.homeRecent) remember(id); };
-  const [selected, setSelected] = useState(null);
   const playable = sources.filter((s) => handlerFor(s));
   const links = sources.filter((s) => !handlerFor(s));
+  // Only while it is still the same source: an edit can change the list.
+  const mine = playing && playing.entryId === entryId && playable[playing.index]?.data === playing.source.data;
+  const selected = mine ? playing.index : null;
   const current = selected !== null ? playable[selected] : null;
   const handler = current ? handlerFor(current) : null;
   const externalUrl = embedUrlOf(current);
 
   // The small button on a source: start it and grow it in one go.
-  const playExpanded = (index) => { recordWatch(entryId); expandNext.current = true; setSelected(index); };
-  useLayoutEffect(() => {
-    if (!expandNext.current || selected === null) return;
-    expandNext.current = false;
-    theatre.open();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected]);
-
-  // A different record's sources arrived: nothing should keep playing.
-  useEffect(() => { setSelected(null); }, [sources]);
+  const start = (index, bigger = false) => {
+    recordWatch(entryId);
+    play({ entryId, index, source: playable[index], title: displayTitle(getEntry(entryId)), back: pathname + search, expand: bigger });
+  };
+  const playExpanded = (index) => start(index, true);
+  useEffect(() => { if (mine) setBack(pathname + search); }, [mine, pathname, search]);
 
   return (
     <MetadataSection
@@ -154,23 +165,13 @@ export default function SourceList({ sources = [], noun = 'entry', entryId = nul
                 <SourceIcon type={current.type} />
                 <span>Playing <strong>{current.label ?? handler.label}</strong></span>
                 {externalUrl ? (
-                  <button type="button" className="source-stage__external" title="Fill the whole window" onClick={theatre.open}>
+                  <button type="button" className="source-stage__external" title="Fill the whole window" onClick={expand}>
                     <Icon name="expand" size={13} /> Fullscreen
                   </button>
                 ) : null}
-                <button type="button" className="source-stage__stop" onClick={() => setSelected(null)}>Stop</button>
+                <button type="button" className="source-stage__stop" onClick={stop}>Stop</button>
               </p>
-              <div className={`theatre${theatre.expanded ? ' is-expanded' : ''}`} ref={theatre.slotRef}>
-                <div className="theatre__shade" ref={theatre.shadeRef} />
-                <div className="theatre__frame" ref={theatre.frameRef}>
-                  <handler.Player data={current.data} />
-                </div>
-                {theatre.expanded ? (
-                  <button type="button" className="theatre__exit" ref={theatre.exitRef} onClick={theatre.close} aria-label="Leave fullscreen" title="Leave fullscreen (Esc)">
-                    <Icon name="shrink" size={20} />
-                  </button>
-                ) : null}
-              </div>
+              <PlayerSlot />
               {current.type === 'embed' ? (
                 <p className="source-stage__note muted small">
                   An external player, shown as submitted. If the frame stays blank, the provider
@@ -198,8 +199,7 @@ export default function SourceList({ sources = [], noun = 'entry', entryId = nul
                   index={i}
                   selected={selected === i}
                   onSelect={() => {
-                    if (selected !== i) recordWatch(entryId);
-                    setSelected(selected === i ? null : i);
+                    if (selected === i) stop(); else start(i);
                   }}
                   onOpenPlayer={playExpanded}
                 />

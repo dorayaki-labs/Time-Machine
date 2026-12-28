@@ -1,0 +1,24 @@
+/* The site-wide player (PlayerHost.jsx): over its slot in the page, or small in
+   the corner. Fullscreen (.theatre.is-expanded) is in pages.css. */
+/* The margin keeps it clear of the top bar when it is scrolled to. */
+.source-slot { scroll-margin-top: 112px; aspect-ratio: 16 / 9; border-radius: var(--r-md); background: #000; }
+.theatre__frame { overflow: hidden; background: #000; border-radius: var(--r-md); }
+.theatre__frame.is-docked { position: absolute; z-index: 2; }
+/* Below the top bar, so the logo and the menu stay in reach. */
+.theatre__frame.is-mini {
+  position: fixed; z-index: 58; top: calc(82px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left));
+  width: min(340px, 52vw); aspect-ratio: 16 / 9; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+.theatre__frame :is(.source-stage__embed, .source-stage__player) { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.mini-btn {
+  position: absolute; z-index: 3; top: 8px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  cursor: pointer; color: #fff; background: rgba(0, 0, 0, 0.68); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: var(--r-sm);
+  opacity: 0; transition: opacity 0.16s, background 0.15s;
+}
+.mini-btn--back { left: 8px; }
+.mini-btn--stop { right: 8px; }
+.mini-btn:hover { background: rgba(0, 0, 0, 0.9); }
+.theatre__frame:hover .mini-btn, .mini-btn:focus-visible { opacity: 1; }
+/* Touch screens cannot hover. */
+@media (hover: none) { .mini-btn { opacity: 1; } }
+@media (max-width: 640px) { .theatre__frame.is-mini { top: calc(72px + env(safe-area-inset-top)); left: 10px; } }
