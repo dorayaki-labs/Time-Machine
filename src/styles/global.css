@@ -445,3 +445,17 @@ button { font: inherit; color: inherit; }
 .chip--removable button:hover { background: var(--bad); color: #fff; }
 .entry-actions__hint { align-self: center; margin: 0; }
 .log-btn { position: relative; }
+
+/* ---------- selecting text ----------
+   Dragging across the page selects nothing, like in an app, except what people
+   want to copy: names and titles, the texts and facts of a record, whatever
+   they type, and messages worth sending to someone when something goes wrong. */
+body { -webkit-user-select: none; user-select: none; }
+:is(
+  input, textarea, [contenteditable='true'], pre, code,
+  h1:not(.hero__slogan), .segment-heading h2, .detail-head__ja, .detail-head__alt, .episode-card__title, .media-card__title, .media-card__subtitle,
+  .prose, .facts dd, .data-table td, .changes-table td, .submission__fields dd,
+  .profile-header__handle, .profile-header__bio, .profile-header__url a, .account-facts dd,
+  .about-chapter__body, .privacy__section, .privacy__contact p,
+  .notice--error, .notice--warn, .form-summary, .ban-banner__text
+) { -webkit-user-select: text; user-select: text; }
