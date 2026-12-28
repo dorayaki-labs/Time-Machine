@@ -4,15 +4,8 @@
 .hero__slogan { margin-bottom: var(--s-4); }
 .hero__lead { color: var(--text-2); font-size: 1.05rem; max-width: 54ch; margin-bottom: var(--s-5); }
 .hero__art { display: flex; justify-content: center; align-items: flex-end; }
-.hero__art img { width: min(450px, 100%); height: auto; filter: drop-shadow(0 18px 28px rgba(20, 24, 32, 0.28)); animation: hero-in 0.95s 0.15s both; }
-/* Swings in like it just landed: a little too far, then back. */
-@keyframes hero-in {
-  0% { opacity: 0; transform: scale(0.55) rotate(-16deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  35% { opacity: 1; }
-  62% { transform: scale(1.05) rotate(4deg); animation-timing-function: ease-in-out; }
-  82% { transform: scale(0.99) rotate(-1.2deg); animation-timing-function: ease-in-out; }
-  100% { opacity: 1; transform: none; }
-}
+.hero__art img { width: min(450px, 100%); height: auto; filter: drop-shadow(0 18px 28px rgba(20, 24, 32, 0.28)); animation: hero-in 1.8s 0.5s cubic-bezier(0.22, 0.8, 0.25, 1) both; }
+@keyframes hero-in { from { opacity: 0; transform: scale(0.65) rotate(-14deg); } to { opacity: 1; transform: none; } }
 
 .home-section { padding-block: var(--s-6); }
 .home-catalogues { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
