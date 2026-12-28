@@ -21,12 +21,12 @@
     --header-tint: color-mix(in srgb, var(--bg) var(--panel-alpha), transparent);
   }
   :root[data-glass='on']:not([data-glass-header='off']) .site-header,
-  :root[data-glass='on']:not([data-glass-cards='off']) :is(.media-card, .page-contributions, .collapsible, .film-record, .profile, .contribute-form-wrap, .daily, .welcome__stats, .help-list li, .give-card, .submission, .catalogue-card, .theme-card, .studio-panel),
+  :root[data-glass='on']:not([data-glass-cards='off']) :is(.media-card, .page-contributions, .collapsible, .film-record, .profile, .contribute-form-wrap, .daily, .help-list li, .give-card, .submission, .catalogue-card, .theme-card, .studio-panel),
   :root[data-glass='on']:not([data-glass-windows='off']) :is(.modal, .search-dialog, .theme-menu__panel, .notifications__panel, .account-menu__panel, .segment-dock) {
     -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-saturation));
     backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-saturation));
   }
-  :root[data-glass='on']:not([data-glass-cards='off']) :is(.media-card, .film-record, .daily, .welcome__stats, .help-list li, .give-card, .submission, .theme-card, .studio-panel) {
+  :root[data-glass='on']:not([data-glass-cards='off']) :is(.media-card, .film-record, .daily, .help-list li, .give-card, .submission, .theme-card, .studio-panel) {
     background: var(--panel-tint); border-color: color-mix(in srgb, var(--accent) var(--glass-edge), var(--border));
   }
   :root[data-glass='on']:not([data-glass-windows='off']) :is(.modal, .search-dialog, .theme-menu__panel, .notifications__panel, .account-menu__panel, .segment-dock) {

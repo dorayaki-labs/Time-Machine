@@ -73,8 +73,6 @@
   .hero .btn-row .btn { flex: 1; justify-content: center; white-space: nowrap; padding-inline: 12px; }
   .home-section { padding-block: var(--s-5); }
   .member-home { gap: var(--s-6); padding-top: var(--s-5); }
-  .welcome { gap: var(--s-3); margin-bottom: calc(var(--s-3) * -1); }
-  .welcome__stats { width: 100%; justify-content: space-around; }
   /* Today's pick: the picture spans the card, everything else sits below it. */
   .daily, .daily--movie { grid-template-columns: minmax(0, 1fr); }
   .daily .media { min-height: 0; }

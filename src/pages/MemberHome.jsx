@@ -13,8 +13,10 @@ import MediaCard from '@/components/MediaCard.jsx';
 import MediaImage from '@/components/MediaImage.jsx';
 import Pagination from '@/components/Pagination.jsx';
 import ViewSwitch from '@/components/ViewSwitch.jsx';
+import { HOME_ART } from '@/config.js';
 import { useAppSettings } from '@/hooks/useAppSettings.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
+import { motionOff } from '@/hooks/useTheatre.js';
 import { displayTitle, getAllEntries, getCharacters, getEntries, getEntry, getGadgets, SERIES, SERIES_IDS } from '@/lib/catalog.js';
 import { dailyPicks } from '@/lib/dailyPicks.js';
 import { formatRelease } from '@/lib/dates.js';
@@ -32,29 +34,60 @@ function greeting(hour) {
   return 'Good evening';
 }
 
-function Welcome({ member }) {
+const RIDE_MS = 1000;
+const RINGS = [0, 1, 2, 3, 4];
+const CLOCKS = [0, 1, 2, 3];
+
+/** Somewhere worth landing: an entry with a picture or a video. */
+function anywhere() {
+  const places = getAllEntries().filter((e) => e.image?.url || e.sources?.length);
+  return places[Math.floor(Math.random() * places.length)] ?? null;
+}
+
+/* The gang in the time tunnel. "Surprise me", or a click on the gang, sends
+   them off and opens a random episode or movie. */
+function Welcome({ member, last }) {
   const [tally, setTally] = useState(null);
+  const [riding, setRiding] = useState(false);
+  const navigate = useNavigate();
   useEffect(() => {
     let active = true;
     // The greeting works without the numbers, so a failure just hides them.
     fetchMyContributions().then((rows) => { if (active && rows) setTally(tallyContributions(rows)); }).catch(() => {});
     return () => { active = false; };
   }, []);
+  useEffect(() => {
+    if (!riding) return undefined;
+    const timer = setTimeout(() => { const place = anywhere(); if (place) navigate(place.url); else setRiding(false); }, motionOff() ? 0 : RIDE_MS);
+    return () => clearTimeout(timer);
+  }, [riding, navigate]);
+  const ride = () => setRiding(true);
   const now = new Date();
   return (
-    <header className="welcome">
-      <Link to="/account" aria-label="My profile"><Avatar name={member.name} url={member.avatar} size={56} /></Link>
-      <div>
-        <h1>{greeting(now.getHours())}, {member.name}</h1>
-        <p>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+    <header className={`tunnel${riding ? ' is-riding' : ''}`}>
+      <div className="tunnel__space" aria-hidden="true">
+        {RINGS.map((n) => <span key={n} className="tunnel__ring" style={{ '--n': n }} />)}
+        {CLOCKS.map((n) => <span key={n} className={`tunnel__clock tunnel__clock--${n}`}><Icon name="clock" size={64} /></span>)}
       </div>
-      {tally?.submitted ? (
-        <Link to="/account" className="welcome__stats">
-          <span><strong>{tally.submitted}</strong> sent</span>
-          <span><strong>{tally.accepted}</strong> accepted</span>
-          {tally.pending ? <span><strong>{tally.pending}</strong> waiting</span> : null}
+      <div className="tunnel__copy">
+        <p className="tunnel__date">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h1>{greeting(now.getHours())}, {member.name}!</h1>
+        <p className="tunnel__ask">Where are we going today?</p>
+        <div className="btn-row">
+          <button type="button" className="tunnel__go" onClick={ride} disabled={riding}>{riding ? 'Hold on tight!' : 'Surprise me'}</button>
+          {last ? <Link to={last.url} className="tunnel__back"><Icon name="play" size={16} /> <span>{displayTitle(last)}</span></Link> : null}
+        </div>
+        <Link to="/account" className="tunnel__me">
+          <Avatar name={member.name} url={member.avatar} size={32} />
+          {tally?.submitted
+            ? <span><strong>{tally.submitted}</strong> sent, <strong>{tally.accepted}</strong> accepted{tally.pending ? <>, <strong>{tally.pending}</strong> waiting</> : null}</span>
+            : <span>My profile</span>}
         </Link>
-      ) : null}
+      </div>
+      {/* The button beside it does the same, so this one stays out of the tab order. */}
+      <button type="button" className="tunnel__gang" onClick={ride} disabled={riding} tabIndex={-1} aria-hidden="true">
+        <img src={HOME_ART} alt="" width="960" height="923" />
+      </button>
     </header>
   );
 }
@@ -192,7 +225,7 @@ export default function MemberHome({ member }) {
 
   return (
     <PageContainer className="member-home">
-      <Welcome member={member} />
+      <Welcome member={member} last={settings.homeRecent ? recent[0] : null} />
       {settings.homePicks && picks.featured ? <Featured entry={picks.featured} /> : null}
 
       {settings.homeRecent && recent.length ? (
