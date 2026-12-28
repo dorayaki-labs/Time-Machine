@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import { handlerFor } from '@/handlers/index.js';
 import useTheatre, { motionOff } from '@/hooks/useTheatre.js';
+import useMiniSize from '@/hooks/useMiniSize.js';
 import { setExpand, setFrame, stop, takeSeen, usePlayer } from '@/lib/player.js';
 import '@/styles/player.css';
 
@@ -30,6 +31,7 @@ export default function PlayerHost() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { slotRef, frameRef, shadeRef, exitRef, expanded, open, close, drop } = useTheatre();
+  const size = useMiniSize(frameRef);
   const last = useRef({ id: null, mode: null });
   const glide = useRef(null);
   const returning = useRef(false);
@@ -106,7 +108,8 @@ export default function PlayerHost() {
   return (
     <div key={playing.id} className={`theatre${expanded ? ' is-expanded' : ''}`}>
       <div className="theatre__shade" ref={shadeRef} />
-      <div className={`theatre__frame ${slot ? 'is-docked' : 'is-mini'}`} ref={frameRef} role="region" aria-label={`Player: ${playing.title}`}>
+      <div className={`theatre__frame ${slot ? 'is-docked' : 'is-mini'}${size.resizing ? ' is-resizing' : ''}`} ref={frameRef}
+        style={{ '--mini-width': size.width ? `${size.width}px` : undefined }} role="region" aria-label={`Player: ${playing.title}`}>
         <Player data={playing.source.data} />
         {slot ? null : (
           <>
@@ -116,6 +119,10 @@ export default function PlayerHost() {
             <button type="button" className="mini-btn mini-btn--stop" onClick={stop} aria-label="Stop the video" title="Stop">
               <Icon name="close" size={18} />
             </button>
+            <div className="mini-grip mini-grip--right" {...size.grip('right')} />
+            <div className="mini-grip mini-grip--bottom" {...size.grip('bottom')} />
+            <button type="button" className="mini-grip mini-grip--corner" {...size.grip('corner')} onKeyDown={size.onKeyDown}
+              aria-label="Change the size (arrow keys)" title="Drag to change the size, double-click to reset" />
           </>
         )}
       </div>
