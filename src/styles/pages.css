@@ -4,8 +4,16 @@
 .hero__slogan { margin-bottom: var(--s-4); }
 .hero__lead { color: var(--text-2); font-size: 1.05rem; max-width: 54ch; margin-bottom: var(--s-5); }
 .hero__art { display: flex; justify-content: center; align-items: flex-end; }
-.hero__art img { width: min(450px, 100%); height: auto; filter: drop-shadow(0 18px 28px rgba(20, 24, 32, 0.28)); animation: hero-in 1.8s 0.5s cubic-bezier(0.22, 0.8, 0.25, 1) both; }
-@keyframes hero-in { from { opacity: 0; transform: scale(0.65) rotate(-14deg); } to { opacity: 1; transform: none; } }
+.hero__art img { width: min(450px, 100%); height: auto; filter: drop-shadow(0 18px 28px rgba(20, 24, 32, 0.28)); animation: hero-fade 0.45s 0.5s ease-out both, hero-size 1.9s 0.5s var(--spring-size) both, hero-tilt 1.9s 0.5s var(--spring-tilt) both; }
+/* Two real springs (sampled): the tilt is looser than the size, so the picture
+   swings like something with weight. */
+.hero__art {
+  --spring-size: linear(0, 0.042, 0.149, 0.296, 0.461, 0.625, 0.776, 0.905, 1.007, 1.082, 1.131, 1.157, 1.163, 1.155, 1.136, 1.112, 1.085, 1.058, 1.034, 1.013, 0.997, 0.985, 0.978, 0.974, 0.973, 0.975, 0.978, 0.982, 0.987, 0.991, 0.995, 0.998, 1.001, 1.003, 1.004, 1.004, 1);
+  --spring-tilt: linear(0, 0.056, 0.2, 0.397, 0.615, 0.825, 1.008, 1.149, 1.242, 1.29, 1.295, 1.268, 1.219, 1.157, 1.092, 1.032, 0.981, 0.944, 0.921, 0.912, 0.914, 0.925, 0.941, 0.96, 0.979, 0.996, 1.01, 1.019, 1.025, 1.026, 1.025, 1.021, 1.016, 1.01, 1.004, 1, 1);
+}
+@keyframes hero-fade { from { opacity: 0; } }
+@keyframes hero-size { from { scale: 0.5; } }
+@keyframes hero-tilt { from { rotate: -18deg; } }
 
 .home-section { padding-block: var(--s-6); }
 .home-catalogues { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
