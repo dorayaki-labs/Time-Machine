@@ -34,7 +34,7 @@
   .hero { padding-top: var(--s-6); }
   .hero__inner { grid-template-columns: 1fr; gap: var(--s-4); }
   .hero__art { order: -1; }
-  .hero__art img { width: min(210px, 55vw); }
+  .hero__art img { width: min(300px, 70vw); }
   .hero__lead { font-size: 1rem; }
   .explore-grid { grid-template-columns: 1fr; }
   .detail-columns, .detail-columns--after-film, .detail-columns--record { grid-template-columns: 1fr; }

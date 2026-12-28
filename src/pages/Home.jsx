@@ -15,7 +15,7 @@ import { getArchiveStats } from '@/lib/statistics.js';
 import { fetchPublicLog, fetchPublicEdits } from '@/lib/stats.js';
 import { useAuth } from '@/hooks/useAuth.jsx';
 import { SUBMISSION_EVENT, EDIT_EVENT, entryPath } from '@/lib/activity.js';
-import { DOOR_ART } from '@/config.js';
+import { HOME_ART } from '@/config.js';
 import { randomMenuImage, randomSlogan } from '@/lib/menuContent.js';
 
 // Both picks are made once per page load, at module scope, a re-render can
@@ -126,17 +126,17 @@ function ArchiveRecentList() {
 }
 
 /* The hero illustration. A picked image from the menu-images rotation, with
-   the standing door art as the fallback when the rotation is empty or the
+   the gang in the time machine as the fallback when the rotation is empty or the
    file fails to load, the hero is never a broken-image icon. */
 function HeroArt({ src }) {
   const [failed, setFailed] = useState(false);
-  const url = failed || !src ? DOOR_ART : src;
+  const url = failed || !src ? HOME_ART : src;
   return (
     <img
       src={url}
       alt=""
-      width="380"
-      height="611"
+      width="960"
+      height="923"
       loading="eager"
       decoding="async"
       onError={() => setFailed(true)}
@@ -190,7 +190,7 @@ export default function Home() {
           </div>
           <div className="hero__art" aria-hidden="true">
             {/* The rotation from public/menu images/ when it has images; the
-                standing door artwork when it does not (empty rotation, or the
+                time machine artwork when it does not (empty rotation, or the
                 picked file fails to load). */}
             <HeroArt src={HERO_ART} />
           </div>

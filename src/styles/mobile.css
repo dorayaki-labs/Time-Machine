@@ -69,7 +69,7 @@
 
   /* ---------- home ---------- */
   .hero { padding: var(--s-5) 0 var(--s-4); }
-  .hero__art img { width: min(170px, 44vw); }
+  .hero__art img { width: min(240px, 60vw); }
   .hero .btn-row .btn { flex: 1; justify-content: center; white-space: nowrap; padding-inline: 12px; }
   .home-section { padding-block: var(--s-5); }
   .member-home { gap: var(--s-6); padding-top: var(--s-5); }
