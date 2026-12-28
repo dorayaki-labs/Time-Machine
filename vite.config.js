@@ -27,6 +27,11 @@ const embedPlugin = {
   },
 };
 
+// The folder for everything the build names after its content. Not "assets": for a
+// short while the live site told browsers to keep whatever came from there for a
+// year, and during an update that could be the wrong answer.
+const FILES = 'static';
+
 // The archive in two parts (see lib/catalog.js): the cards in the page itself,
 // the details as one file with a name that changes with its content.
 function archivePlugin(basePath) {
@@ -38,7 +43,7 @@ function archivePlugin(basePath) {
     buildStart() {
       pack = packArchive(fileURLToPath(new URL('.', import.meta.url)).replace(/\/$/, ''));
       pack.source = JSON.stringify(pack.files);
-      name = `assets/archive-${createHash('sha256').update(pack.source).digest('hex').slice(0, 10)}.json`;
+      name = `${FILES}/archive-${createHash('sha256').update(pack.source).digest('hex').slice(0, 10)}.json`;
     },
     generateBundle() { this.emitFile({ type: 'asset', fileName: name, source: pack.source }); },
     transformIndexHtml: {
@@ -75,7 +80,7 @@ export default defineConfig(({ mode }) => {
         '@': r('./src'),
       },
     },
-    build: {
+    build: { assetsDir: FILES,
       chunkSizeWarningLimit: 900,
     },
   };

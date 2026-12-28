@@ -7,7 +7,7 @@ const LONGEST_WAIT = 5000; // after that the device's own font has to do
 const sheet = new Promise((resolve) => {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = `${import.meta.env.BASE_URL}fonts/noto-sans-jp/index.css`;
+  link.href = `${import.meta.env.BASE_URL}fonts/noto-jp/index.css`;
   link.onload = () => resolve(true);
   link.onerror = () => resolve(false);
   document.head.append(link);

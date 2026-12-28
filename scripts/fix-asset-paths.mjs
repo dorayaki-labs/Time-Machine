@@ -23,7 +23,7 @@ const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 // `b` used to silently fall back to the Pages default and re-prefix a
 // root-domain build, which is the Cloudflare white page.
 const INDEX_HTML = await readFile(join(DIST, 'index.html'), 'utf8').catch(() => null);
-const fromBuild = INDEX_HTML?.match(/(?:src|href)="\/([^"]+?)\/assets\//);
+const fromBuild = INDEX_HTML?.match(/(?:src|href)="\/([^"]+?)\/(?:assets|static)\//);
 const base = fromBuild
   ? `/${fromBuild[1]}/`
   : (process.env.VITE_BASE_PATH || '/').replace(/\/+$/, '') + '/';
@@ -37,7 +37,7 @@ if (base === '/') {
 // preserved. Won't touch protocol-relative `//host/...`, won't re-prefix an
 // already-prefixed `/time-machine/assets/...` (the segment after `/` would be
 // `time-machine`, not one of the listed names).
-const ROOT_ABS = /(["'(=`])(\/)(assets|fonts|archive|data|favicon\.ico|robots\.txt|site\.webmanifest|vite\.svg|logo)/g;
+const ROOT_ABS = /(["'(=`])(\/)(assets|static|fonts|archive|data|favicon\.ico|robots\.txt|site\.webmanifest|vite\.svg|logo)/g;
 
 function rewrite(text) {
   return text.replace(ROOT_ABS, (_m, pre, _slash, name) => `${pre}${base}${name}`);
