@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
@@ -63,7 +63,7 @@ function MoveToHistorical() {
   return <Navigate to={id ? `/historical/1973/${id}` : '/historical/1973'} replace />;
 }
 
-function Routed() {
+function Routed({ inPlace }) {
   const { pathname } = useLocation();
   // The fullscreen player must not live inside the animated <main>: the
   // page-in animation carries a transform, and a transformed ancestor turns
@@ -79,7 +79,7 @@ function Routed() {
   return (
     <main
       id="main"
-      className="site-main"
+      className={`site-main${inPlace ? ' site-main--in-place' : ''}`}
       key={pathname}
       tabIndex={-1}
     >
@@ -149,6 +149,8 @@ function RoutedWithCatalog() {
   const { ready, full, error } = status;
   const { pathname, search } = useLocation();
   useEffect(() => { if (full) fetchLater(); }, [full]);
+  const shapeAt = useRef(null); // the address whose grey shape was on screen last
+  if (shapeAt.current !== pathname) shapeAt.current = null;
   if (error && !ready) {
     return (
       <main id="main" className="site-main">
@@ -163,13 +165,14 @@ function RoutedWithCatalog() {
     );
   }
   if (!canShow(status, pathname, search)) {
+    shapeAt.current = pathname;
     return (
       <main id="main" className="site-main">
         <PageSkeleton pathname={pathname} />
       </main>
     );
   }
-  return <Routed />;
+  return <Routed inPlace={shapeAt.current === pathname} />;
 } 
 
 export default function App() {

@@ -76,10 +76,15 @@ button { font: inherit; color: inherit; }
    section, so it replays once per real navigation. Animating the direct
    children instead made every late-mounted child (search results, log rows
    arriving after their fetch) fade in again on top of the page fade. */
-/* Only a fade: the page is already in its place, often right over its own
-   grey shape (Skeletons.jsx), so it must not move. */
-@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes page-in {
+  from { opacity: 0; transform: translatey(14px); }
+  to { opacity: 1; transform: none; }
+}
 .site-main { animation: page-in 0.26s var(--ease) backwards; }
+/* A page that takes over from its own grey shape (Skeletons.jsx) is in its place
+   already: it fades, but must not move. */
+@keyframes page-fade { from { opacity: 0; } to { opacity: 1; } }
+.site-main--in-place { animation-name: page-fade; }
 /* page-in must NOT keep its fill state: a retained transform on .site-main
    would become the containing block for every position: fixed descendant
    (modals, lightboxes, dropdown panels), pinning them to the page instead
