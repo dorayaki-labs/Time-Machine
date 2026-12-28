@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
 import ContributeDialog from '@/components/ContributeDialog.jsx';
+import { GuidelinesPopup } from '@/components/Popup.jsx';
 import Icon from '@/components/Icon.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
 import { CONTRIBUTION_CATEGORIES } from '@/lib/contributionForms.js';
@@ -32,6 +33,7 @@ export default function Contribute() {
   const requested = params.get('category');
   const entry = params.get('entry');
   const [active, setActive] = useState(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const saveDraft = useCallback((id, values) => keepDraft(id, values, entry), [entry]);
 
   useEffect(() => {
@@ -66,6 +68,9 @@ export default function Contribute() {
           <li><Icon name="check" size={14} /> Everything is reviewed before publishing</li>
           <li><Icon name="check" size={14} /> Follow your submissions in “My contributions”</li>
         </ul>
+        <button type="button" className="btn btn--ghost btn--sm contribute-guide" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}>
+          <Icon name="book" size={16} /> Editing guidelines
+        </button>
       </header>
 
       <div className="give-cards">
@@ -87,6 +92,8 @@ export default function Contribute() {
           );
         })}
       </div>
+
+      {guideOpen ? <GuidelinesPopup onClose={() => setGuideOpen(false)} /> : null}
 
       {start && current ? (
         <ContributeDialog

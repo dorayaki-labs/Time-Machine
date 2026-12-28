@@ -31,7 +31,8 @@ export function AppSettingsProvider({ children }) {
     setSettings((current) => ({ ...current, [key]: value }));
   }, []);
 
-  const resetAll = useCallback(() => setSettings(defaultAppSettings()), []);
+  // Having read the guidelines is not a preference, so a reset keeps it.
+  const resetAll = useCallback(() => setSettings(({ guidelinesSeen }) => ({ ...defaultAppSettings(), guidelinesSeen })), []);
 
   const replace = useCallback((next) => setSettings(next), []);
 

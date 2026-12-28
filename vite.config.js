@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { HOME, embedTags } from './worker/embeds.js';
 
 // Rewrites %BASE_URL% in index.html so font/icon references follow the
 // configured base path on both hosting targets.
@@ -13,6 +14,16 @@ function baseUrlPlugin(basePath) {
     },
   };
 }
+
+// The home page's link preview, and the tab title until the app starts. The
+// other pages get theirs from worker/index.js.
+const embedPlugin = {
+  name: 'tm-embed',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html) => html.replace('<!-- embed -->', () => `<!-- embed -->\n    ${embedTags(HOME, new URL('https://timemachine.website/')).replace(/<title>.*?<\/title>/, '<title>Time Machine</title>')}`),
+  },
+};
 
 const r = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -31,7 +42,7 @@ export default defineConfig(({ mode }) => {
     || '/';
   return {
     base: basePath,
-    plugins: [react(), baseUrlPlugin(basePath)],
+    plugins: [react(), baseUrlPlugin(basePath), embedPlugin],
 
     resolve: {
       alias: {

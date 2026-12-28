@@ -36,7 +36,8 @@ export default function SettingsSync() {
         if (data && readUnsaved() !== userId && JSON.stringify(latest.current) === before) {
           const theirs = cleanSettings(data.settings);
           saved.current = JSON.stringify(packSettings(theirs));
-          replace(theirs);
+          // Guidelines read here before signing in stay read.
+          replace({ ...theirs, guidelinesSeen: theirs.guidelinesSeen || latest.current.guidelinesSeen });
         }
         // No row yet counts as "all defaults", so nothing is stored for those.
         if (!data) saved.current = '{}';

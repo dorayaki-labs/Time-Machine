@@ -5,8 +5,11 @@
   // set Build output directory = dist in the dashboard instead.
   "name": "time-machine",
   "compatibility_date": "2026-11-06",
+  // Fills in link previews (Discord and friends), see worker/index.js.
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   }
 }

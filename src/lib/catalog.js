@@ -352,9 +352,10 @@ export function loadCatalog() {
  */
 export function reloadCatalog() {
   if (!reloadPromise) {
+    resetArchiveSource(); // or the same old copy is read again
     reloadPromise = buildState()
       .then((next) => { applyState(next); })
-      .catch((error) => { reloadPromise = null; throw error; });
+      .finally(() => { reloadPromise = null; }); // so the next reload is a new one
   }
   return reloadPromise;
 }

@@ -1,0 +1,46 @@
+/* The editing guidelines, inside the shared pop-up (contribute.css). */
+.modal.give-dialog:has(.guide) { width: min(780px, 100%); }
+.modal__actions { display: flex; flex: none; align-items: center; gap: var(--s-1); }
+.guide__intro { margin: 0 0 var(--s-4); color: var(--text-2); line-height: 1.5; }
+.guide { display: grid; gap: var(--s-2); }
+.guide__section { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel-tint-2, var(--surface-2)); }
+.guide__head { margin: 0; font-size: 1rem; }
+.guide__head button {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: var(--s-3) var(--s-4);
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
+  background: none; border: 0; border-radius: var(--r-md);
+}
+/* 0fr to 1fr unfolds content of any height smoothly, as in .collapsible. */
+.guide__panel { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows 0.32s var(--ease), opacity 0.25s var(--ease), visibility 0.32s; }
+.guide__section.is-open .guide__panel { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+.guide__num {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--r-sm);
+  background: var(--accent-soft); color: var(--accent); font-size: 0.88rem; font-weight: 700;
+}
+.guide__title { font-weight: 600; }
+.guide__chev { margin-left: auto; flex: none; color: var(--text-3); transition: transform 0.32s var(--ease); }
+.guide__head button:hover .guide__chev { color: var(--accent); }
+.guide__section.is-open .guide__chev { transform: rotate(180deg); }
+:root[data-motion='none'] :is(.guide__chev, .guide__panel) { transition: none; }
+
+/* The space around the rules is on the first and last one, so a folded section has no height left. */
+.guide__rules { display: grid; gap: var(--s-4); min-height: 0; overflow: hidden; padding-inline: var(--s-4); }
+.guide__rule:first-child { margin-top: var(--s-2); }
+.guide__rule:last-child { margin-bottom: var(--s-4); }
+.guide__done { min-width: 9em; justify-content: center; font-variant-numeric: tabular-nums; }
+.guide__rule { min-width: 0; }
+.guide__rule h4 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 2px; font-size: 0.96rem; }
+.guide__rule p { margin: 0; max-width: 68ch; color: var(--text-2); font-size: 0.92rem; line-height: 1.55; }
+.guide__sub { color: var(--accent); font-family: var(--mono); font-size: 0.84rem; font-weight: 500; }
+.guide__rule.is-important { padding: var(--s-3) var(--s-4); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-sm); }
+.guide__flag { padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.72rem; font-weight: 600; }
+.guide__list { margin-top: var(--s-3); font-size: 0.9rem; }
+.guide__list ol { margin: 4px 0 var(--s-3); padding-left: 1.5em; }
+.guide__examples { display: grid; gap: 4px; margin: var(--s-2) 0 0; padding: 0; list-style: none; font-size: 0.9rem; line-height: 1.45; }
+.guide__examples li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.guide__examples .icon { flex: none; margin-top: 3px; }
+.guide__examples--good .icon { color: var(--ok); }
+.guide__examples--bad .icon { color: var(--bad); }
+.guide__examples--bad li { color: var(--text-2); }
+.contribute-guide { margin-top: var(--s-3); }
+.modal__actions .icon-btn:disabled, .guide__done:disabled { opacity: 0.5; cursor: not-allowed; }

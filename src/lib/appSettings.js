@@ -141,6 +141,12 @@ export const APP_SETTINGS = {
     type: 'toggle',
     default: true,
   },
+  // Set by closing the editing guidelines, not on the settings page.
+  guidelinesSeen: {
+    label: 'Editing guidelines read',
+    description: 'The guidelines open by themselves until this is on.',
+    type: 'seen', default: false,
+  },
 };
 
 export const defaultAppSettings = () => Object.fromEntries(
