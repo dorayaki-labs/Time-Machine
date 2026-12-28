@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LOGO, RUNNING_ART, TAGLINE } from '@/config.js';
+import { FOOTER_ART, LOGO, TAGLINE } from '@/config.js';
 
 export default function Footer() {
   return (
@@ -38,7 +38,7 @@ export default function Footer() {
           </ul>
         </nav>
 
-        <img className="site-footer__art" src={RUNNING_ART} alt="" width="374" height="500" loading="lazy" />
+        <img className="site-footer__art" src={FOOTER_ART} alt="" width="485" height="500" loading="lazy" />
       </div>
       <div className="container site-footer__legal">
         <p>
