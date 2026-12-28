@@ -221,24 +221,27 @@ function show(next, from) {
 async function loadEverything() {
   resetArchiveSource(); // or the same old copy is read again
   const next = await fetchAll();
+  const before = files ?? {};
+  const changed = [...new Set([...Object.keys(before), ...Object.keys(next)])].some((path) => JSON.stringify(before[path]) !== JSON.stringify(next[path]));
   show(next, resolvedSha);
+  return changed;
 }
 
 const ARCHIVE_FILE = /^public\/((?:archive|data)\/.+\.json)$/;
 
 /** Brings the archive up to date. Resolves to whether anything changed. */
 async function sync() {
-  if (import.meta.env.DEV || !commit) { await loadEverything(); return true; }
+  if (import.meta.env.DEV || !commit) return loadEverything();
   const response = await fetch(`https://api.github.com/repos/${ARCHIVE_REPO}/compare/${commit}...${ARCHIVE_BRANCH}?at=${Date.now()}`, {
     headers: { accept: 'application/vnd.github+json' }, cache: 'no-store', signal: AbortSignal.timeout(8000),
   });
   // GitHub does not know this build's commit: nothing to compare with.
-  if (response.status === 404) { await loadEverything(); return true; }
+  if (response.status === 404) return loadEverything();
   if (!response.ok) throw new Error(`GitHub API ${response.status}`);
   const news = await response.json();
   if (news.status === 'identical' || news.status === 'behind') return false;
   // Too much for one answer, or a different line of history.
-  if (news.status !== 'ahead' || news.files.length >= 300 || news.total_commits > news.commits.length) { await loadEverything(); return true; }
+  if (news.status !== 'ahead' || news.files.length >= 300 || news.total_commits > news.commits.length) return loadEverything();
   const head = news.commits.at(-1).sha;
   const next = { ...files };
   let changed = false;

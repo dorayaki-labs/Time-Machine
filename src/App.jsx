@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
@@ -35,6 +35,7 @@ import BanBanner from '@/components/BanBanner.jsx';
 import SettingsSync from '@/components/SettingsSync.jsx';
 import DiscordPopup from '@/components/DiscordPopup.jsx';
 import GiftReveal from '@/components/GiftReveal.jsx';
+import PullToRefresh from '@/components/PullToRefresh.jsx';
 import NotFound from '@/pages/NotFound.jsx';
 import { AccountSettings, Contribute, Customize, fetchLater, OwnerPanel, Privacy, Staff, Statistics } from '@/pages/later.js';
 import { getCharacter, getEntry, getGadget } from '@/lib/catalog.js';
@@ -63,7 +64,7 @@ function MoveToHistorical() {
   return <Navigate to={id ? `/historical/1973/${id}` : '/historical/1973'} replace />;
 }
 
-function Routed({ inPlace }) {
+function Routed({ inPlace, round }) {
   const { pathname } = useLocation();
   // The fullscreen player must not live inside the animated <main>: the
   // page-in animation carries a transform, and a transformed ancestor turns
@@ -80,7 +81,7 @@ function Routed({ inPlace }) {
     <main
       id="main"
       className={`site-main${inPlace ? ' site-main--in-place' : ''}`}
-      key={pathname}
+      key={`${pathname} ${round}`}
       tabIndex={-1}
     >
       <Suspense fallback={<PageSkeleton pathname={pathname} />}>
@@ -144,13 +145,15 @@ function canShow({ ready, full, settled }, pathname, search) {
   return [...new URLSearchParams(search).keys()].every((key) => key === 'page' || key === 'sort'); // filters look at the details
 }
 
-function RoutedWithCatalog() {
+function RoutedWithCatalog({ round }) {
   const status = useCatalog();
   const { ready, full, error } = status;
   const { pathname, search } = useLocation();
   useEffect(() => { if (full) fetchLater(); }, [full]);
   const shapeAt = useRef(null); // the address whose grey shape was on screen last
   if (shapeAt.current !== pathname) shapeAt.current = null;
+  const lastRound = useRef(round); // pulled down to refresh: the same page again, so it stays in place too
+  if (lastRound.current !== round) { lastRound.current = round; shapeAt.current = pathname; }
   if (error && !ready) {
     return (
       <main id="main" className="site-main">
@@ -172,10 +175,12 @@ function RoutedWithCatalog() {
       </main>
     );
   }
-  return <Routed inPlace={shapeAt.current === pathname} />;
+  return <Routed inPlace={shapeAt.current === pathname} round={round} />;
 } 
 
 export default function App() {
+  const [round, setRound] = useState(0);
+  const showAgain = useCallback(() => setRound((n) => n + 1), []);
   return (
     <AuthProvider>
     <CatalogProvider>
@@ -186,8 +191,9 @@ export default function App() {
         <Header />
         <ScrollToTop />
         <ErrorBoundary>
-          <RoutedWithCatalog />
+          <RoutedWithCatalog round={round} />
         </ErrorBoundary>
+        <PullToRefresh onRefreshed={showAgain} />
         <PlayerHost />
         <Footer />
         <SearchOverlay />
