@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
+import { BoxesSkeleton } from '@/components/Skeletons.jsx';
 import Icon from '@/components/Icon.jsx';
 import { DonutChart, BarChart } from '@/components/charts.jsx';
 import { useAuth } from '@/hooks/useAuth.jsx';
@@ -152,7 +152,7 @@ export default function Statistics() {
   return (
     <PageContainer>
       <div className="page-opening">
-        <p className="eyebrow">Community project</p>
+        <p className="eyebrow">The archive in numbers</p>
         <h1>Statistics</h1>
         <p className="page-opening__lead">
           How far the archive reaches, who appears in it, and what the community has been
@@ -235,7 +235,7 @@ export default function Statistics() {
         <p className="notice notice--warn">Community statistics could not be loaded right now ({logError}).
           The archive itself is unaffected.</p>
       ) : community === null ? (
-        <LoadingState label="Loading community statistics…" />
+        <BoxesSkeleton label="Loading community statistics" />
       ) : (
         <div className="chart-grid">
           <ChartCard title="Contribution outcomes" aside={`${community.byStatus.submitted.toLocaleString()} submitted`}>

@@ -31,7 +31,7 @@ export default function Characters() {
   return (
     <PageContainer className="directory">
       <header className="page-head">
-        <p className="eyebrow">Directory</p>
+        <p className="eyebrow">Doraemon and friends</p>
         <h1>Characters</h1>
         <p className="page-head__lead">The people, robots, and relatives of Doraemon’s world. Every appearance on a character’s page is generated from the archive’s catalogues.</p>
       </header>

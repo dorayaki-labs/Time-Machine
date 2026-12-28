@@ -1,104 +1,121 @@
-// About. Written as an editorial page: a short lead, then numbered
-// chapters with the heading beside the text, not a wall of identical cards.
+// About: what this is, in plain words, beside a few pictures from the archive.
 
 import { Link } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
+import Icon from '@/components/Icon.jsx';
+import DiscordMark, { DISCORD_INVITE_URL } from '@/components/DiscordMark.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
-import { DOOR_ART } from '@/config.js';
+import { displayTitle, getCharacters, getEntries, getEntry, getGadgets, SERIES } from '@/lib/catalog.js';
+import { DOOR_ART, LOGO } from '@/config.js';
 
-const CHAPTERS = [
-  {
-    id: 'idea',
-    kicker: 'The idea',
-    title: 'Why this exists',
-    body: [
-      'Doraemon has been on the air almost continuously since 1979: two television series, forty-plus theatrical films, thousands of individual stories. Few cartoons can match that. Now try looking up one episode’s original broadcast date.',
-      'The information is out there, but it is scattered across databases, fan wikis and regional releases, much of it incomplete or contradicting itself. Time Machine gathers it in one place: what is known, where it came from, and where you can watch it.',
-    ],
-  },
-  {
-    id: 'lost',
-    kicker: 'Why it matters',
-    title: 'The 1973 series',
-    body: [
-      'The first Doraemon anime, from 1973, is the cautionary tale. Of its 52 stories only a fraction survives today, most of that in fragments. When something drops out of circulation for that long, it tends to stay lost.',
-      'That series gets its own historical section here, tracking story by story what survives, what survives only in part, and what is gone. Everything else gets the same care: broadcast dates, titles and credits are recorded with their sources, so the record stays checkable.',
-    ],
-  },
-  {
-    id: 'rules',
-    kicker: 'The rules',
-    title: 'What this is',
-    body: [
-      'An archive, not a streaming site. Nothing copyrighted is hosted here. The archive records facts and sources, and links to places where something can legally be watched. No ads, no subscriptions, no account needed to browse.',
-      'It is also an unofficial fan project. Doraemon, its characters and artwork belong to their rights holders; there is no affiliation or endorsement, and there never will be.',
-    ],
-  },
-  {
-    id: 'contributions',
-    kicker: 'Contributions',
-    title: 'How it grows',
-    body: [
-      'Most of what fills the gaps comes from the community. People document episodes, verify titles and broadcast dates, write synopses, identify characters and gadgets, and submit viewing sources.',
-      // eslint-disable-next-line react/jsx-key -- keyed by index in the map below
-      <>Sign in with Discord, fill in a form or press <em>Edit this entry</em> on any page, and a checker looks at it before anything is published. You can follow each of your submissions, pending or decided, in your own contribution history. Accepted changes land in the public log and on the statistics page.</>,
-    ],
-  },
-  {
-    id: 'open',
-    kicker: 'The records',
-    title: 'Open by design',
-    body: [
-      'The whole archive lives in a public GitHub repository. Every episode file, every correction, every review decision is visible in the commit history. Nothing happens behind a curtain. Anyone can check where a piece of information came from, and anyone can propose a better version of it.',
-    ],
-  },
-];
+const REPOSITORY = 'https://github.com/dorayaki-labs/time-machine';
+const PICTURES = ['anime-1979-0003', 'anime-2005-0008', 'anime-2005-0001', 'anime-2005-0002'];
+
+function Part({ icon, title, children }) {
+  return (
+    <section className="about__part">
+      <h2><Icon name={icon} size={22} /> {title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default function About() {
   useDocumentTitle('About');
+  const pictures = PICTURES.map(getEntry).filter((entry) => entry?.image?.url).slice(0, 3);
+  const characters = getCharacters().filter((c) => c.image?.url);
+  const shelves = [
+    ['play', SERIES['anime-1979'].basePath, 'Anime (1979)', `${getEntries('anime-1979').length} episodes`],
+    ['play', SERIES['anime-2005'].basePath, 'Anime (2005)', `${getEntries('anime-2005').length} episodes`],
+    ['clock', SERIES['anime-1973'].basePath, 'Anime (1973)', `${getEntries('anime-1973').length} stories`],
+    ['film', '/movies', 'Movies', `${getEntries('movies').length} so far`],
+    ['user', '/characters', 'Characters', `${getCharacters().length} so far`],
+    ['gadget', '/gadgets', 'Gadgets', `${getGadgets().length} so far`],
+  ];
+
   return (
     <PageContainer className="about">
-      <header className="about__hero">
-        <div className="about__intro">
-          <p className="eyebrow">About the project</p>
-          <h1>Why Time Machine exists.</h1>
+      <header className="about__top">
+        <div>
+          <h1>About <img src={LOGO} alt="Time Machine" width="900" height="244" /></h1>
           <p className="about__lead">
-            A community-maintained record of the whole Doraemon franchise: episodes, movies,
-            characters and gadgets. It is free to browse and open to anyone who wants to help.
+            A fan-made archive of Doraemon. We’re putting every episode, movie, character and gadget
+            in one place.
           </p>
-          <ul className="about__facts" aria-label="The archive at a glance">
-            <li><strong>3</strong><span>TV series covered</span></li>
-            <li><strong>40+</strong><span>theatrical films</span></li>
-            <li><strong>1973</strong><span>preservation tracking</span></li>
-          </ul>
         </div>
-        <img className="about__art" src={DOOR_ART} alt="" width="260" height="260" loading="lazy" />
+        <img className="about__art" src={DOOR_ART} alt="" width="760" height="1222" />
       </header>
 
-      <div className="about__chapters">
-        {CHAPTERS.map((chapter, i) => (
-          <section key={chapter.id} className="about-chapter" aria-labelledby={`${chapter.id}-t`}>
-            <div className="about-chapter__side">
-              <span className="about-chapter__num mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <span className="about-chapter__kicker">{chapter.kicker}</span>
-            </div>
-            <div className="about-chapter__body">
-              <h2 id={`${chapter.id}-t`}>{chapter.title}</h2>
-              {chapter.body.map((paragraph, j) => <p key={j}>{paragraph}</p>)}
-            </div>
-          </section>
-        ))}
+      <div className="about__columns">
+        <div className="about__text">
+          <Part icon="search" title="Why?">
+            <p>
+              Try finding out when one specific Doraemon episode aired. You end up on a bunch of
+              different websites, and half of them don’t agree. Here it’s on one page: the date, the
+              Japanese title, who’s in it and where to watch it.
+            </p>
+          </Part>
+
+          <Part icon="archive" title="What’s in here">
+            <ul className="about__shelves">
+              {shelves.map(([icon, to, name, count]) => (
+                <li key={to}><Link to={to}><Icon name={icon} size={18} /> <strong>{name}</strong> <span>{count}</span></Link></li>
+              ))}
+            </ul>
+          </Part>
+
+          <Part icon="film" title="The lost series">
+            <p>
+              There was a Doraemon anime before the famous one. It came out in 1973, and most of it is
+              gone. We made a page for all 52 stories anyway. If you know anything about them, please
+              add it!
+            </p>
+            <p><Link className="text-link" to="/historical/1973">See the 1973 series</Link></p>
+          </Part>
+
+          <Part icon="edit" title="Can I help?">
+            <p>
+              Yes please! Sign in with Discord, open any page and press <strong>Edit this entry</strong>.
+              Someone on the team checks it before it goes online, and you get credit for it.
+            </p>
+            <p><Link className="text-link" to="/contribute">How to contribute</Link></p>
+          </Part>
+
+          <Part icon="book" title="Good to know">
+            <ul className="about__notes">
+              <li><Icon name="external" size={18} /> <span>We don’t host any videos. They’re on other websites, and we show you where.</span></li>
+              <li><Icon name="eyeOff" size={18} /> <span>There are no ads, and you don’t need an account to look around.</span></li>
+              <li><Icon name="user" size={18} /> <span>We’re just fans. We have nothing to do with the companies that own Doraemon.</span></li>
+              <li><Icon name="eye" size={18} /> <span>Every change to the archive is public <a className="text-link" href={REPOSITORY} target="_blank" rel="noreferrer noopener">on GitHub</a>.</span></li>
+            </ul>
+          </Part>
+        </div>
+
+        <div className="about__pictures">
+          {pictures.map((entry) => (
+            <Link key={entry.id} to={entry.url}>
+              <img src={entry.image.url} alt={entry.image.alt ?? ''} loading="lazy" />
+              <span>{displayTitle(entry)}, {SERIES[entry.seriesId].short} series</span>
+            </Link>
+          ))}
+        </div>
       </div>
 
-      <section className="about-closing" aria-label="Closing statement">
-        <p className="about-closing__line">Stories shouldn’t disappear just because they’re hard to find.</p>
-        <p className="about-closing__line about-closing__line--strong">Let’s keep them in time.</p>
-        <div className="btn-row about-closing__actions">
-          <Link to="/contribute" className="btn btn--primary">Help build the archive</Link>
-          <Link to="/credits" className="btn btn--ghost">Credits</Link>
-          <Link to="/historical/1973" className="btn btn--ghost">Browse the 1973 archive</Link>
-        </div>
-      </section>
+      {characters.length ? (
+        <section className="about__faces" aria-labelledby="about-faces">
+          <h2 id="about-faces">Who’s who</h2>
+          <ul>
+            {characters.map((c) => (
+              <li key={c.id}><Link to={`/characters/${c.id}`}><img src={c.image.url} alt="" loading="lazy" /> <span>{c.name.en}</span></Link></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <footer className="about__end">
+        <p>Run by piesimp and sneykk, with a lot of help from <Link className="text-link" to="/credits">these people</Link>.</p>
+        <a className="btn btn--ghost" href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer noopener"><DiscordMark size={18} /> Talk to us on Discord</a>
+      </footer>
     </PageContainer>
   );
 }

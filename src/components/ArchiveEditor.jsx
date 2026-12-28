@@ -11,7 +11,7 @@ import useAutosave from '@/hooks/useAutosave.js';
 import { reviewContribution, directEditArchive } from '@/lib/staffApi.js';
 import { deepDiff } from '@/lib/diff.js';
 import { mergeEdit, readDraft } from '@/lib/drafts.js';
-import { getCharacters, getGadgets, getAllEntries } from '@/lib/catalog.js';
+import { getCharacters, getGadgets, getAllEntries, whenFresh } from '@/lib/catalog.js';
 
 const ENTITY_OPTIONS = [
   { value: 'episode', label: 'Episode' },
@@ -132,10 +132,16 @@ export default function ArchiveEditor({ contribution, preset, popup = false, onS
     // version it was based on) so their exact changes are the starting point.
     if (contribution?.presetRecord) {
       open(contribution.entityType, contribution.entityId, contribution.presetBase ?? null, contribution.presetRecord);
-      return;
+      return undefined;
     }
-    if (contribution?.entityId) loadEntity(contribution.entityType, contribution.entityId);
-    else if (preset?.entityId) loadEntity(preset.entityType, preset.entityId);
+    // From the newest version: the server refuses an edit of an older one.
+    let active = true;
+    whenFresh().then(() => {
+      if (!active) return;
+      if (contribution?.entityId) loadEntity(contribution.entityType, contribution.entityId);
+      else if (preset?.entityId) loadEntity(preset.entityType, preset.entityId);
+    });
+    return () => { active = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setField = (path, value) => setDraft((d) => {

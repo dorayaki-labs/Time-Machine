@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
+import { ListSkeleton } from '@/components/Skeletons.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import Icon from '@/components/Icon.jsx';
 import Avatar from '@/components/Avatar.jsx';
@@ -257,7 +257,7 @@ function QueueTab({ onRefresh }) {
         <input type="search" placeholder="Search by name or entry id…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search submissions" />
       </div>
       {error ? <p className="notice notice--error">{error}</p> : null}
-      {rows === null ? <LoadingState label="Loading submissions…" /> : rows.length === 0 ? (
+      {rows === null ? <ListSkeleton label="Loading submissions" /> : rows.length === 0 ? (
         <EmptyState icon="archive" title="Nothing here">No submissions match this filter.</EmptyState>
       ) : rows.map((row) => (
         <SubmissionDetail
@@ -282,7 +282,7 @@ function AuditTab() {
       .catch((err) => setError(err.message));
   }, []);
   if (error) return <p className="notice notice--error">{error}</p>;
-  if (rows === null) return <LoadingState label="Loading the audit log…" />;
+  if (rows === null) return <ListSkeleton label="Loading the audit log" />;
   if (rows.length === 0) return <EmptyState icon="archive" title="No audit events yet">Actions will be recorded here as they happen.</EmptyState>;
   return (
     <div>
@@ -476,7 +476,7 @@ export default function Staff() {
       </PageContainer>
     );
   }
-  if (!ready) return <PageContainer><LoadingState label="Loading…" /></PageContainer>;
+  if (!ready) return <PageContainer><ListSkeleton /></PageContainer>;
   if (!user) {
     return (
       <PageContainer>

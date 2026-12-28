@@ -1,11 +1,11 @@
 // The home page for signed-in people: today's picks, where they left off, and
 // a few entries that could use their help. Guests get Home.jsx.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { EntryEditDialog } from '@/pages/later.js';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
 import Avatar from '@/components/Avatar.jsx';
 import CharacterCard from '@/components/CharacterCard.jsx';
-import EntryEditDialog from '@/components/EntryEditDialog.jsx';
 import EpisodeCard from '@/components/EpisodeCard.jsx';
 import GadgetCard from '@/components/GadgetCard.jsx';
 import Icon from '@/components/Icon.jsx';
@@ -272,7 +272,7 @@ export default function MemberHome({ member }) {
       {settings.homeEpisodes ? <Browse /> : null}
 
       <Section title="Recent contributions"><RecentContributions /></Section>
-      {helping ? <EntryEditDialog entry={helping} onClose={() => setHelping(null)} /> : null}
+      {helping ? <Suspense fallback={null}><EntryEditDialog entry={helping} onClose={() => setHelping(null)} /></Suspense> : null}
     </PageContainer>
   );
 }

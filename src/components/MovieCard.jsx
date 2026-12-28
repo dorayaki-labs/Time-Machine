@@ -1,29 +1,27 @@
-import MediaCard from './MediaCard.jsx';
-import StatusIndicator from './StatusIndicator.jsx';
-import { displayTitle, secondaryTitle } from '@/lib/catalog.js';
+// The movie card: the episode card (EpisodeCard.jsx) with a tall poster.
+import { Link } from 'react-router-dom';
+import MediaImage from './MediaImage.jsx';
+import { displayTitle } from '@/lib/catalog.js';
 import { formatRelease } from '@/lib/dates.js';
 
-export default function MovieCard({ entry, large = false, showType = false }) {
+export default function MovieCard({ entry }) {
+  const title = displayTitle(entry);
+  const missing = entry.availability !== 'available';
+  const facts = [formatRelease(entry.release), entry.durationMinutes ? `${entry.durationMinutes} min` : null].filter(Boolean).join(' · ');
   return (
-    <MediaCard
-      to={entry.url}
-      kind="movie"
-      seed={entry.id}
-      image={entry.image?.url ?? null}
-      imageAlt={entry.image?.alt ?? ''}
-      label={`No. ${entry.number}`}
-      title={displayTitle(entry)}
-      subtitle={secondaryTitle(entry)}
-      badge={<span className="chip chip--mono">No. {entry.number}</span>}
-      glow
-      className={large ? 'media-card--large' : ''}
-    >
-      <p className="media-card__meta">
-        {showType ? <>Movie<span className="sep" aria-hidden="true"> / </span></> : null}
-        {formatRelease(entry.release)}
-        {entry.durationMinutes ? <><span className="sep" aria-hidden="true"> / </span>{entry.durationMinutes} min</> : null}
-      </p>
-      <div className="media-card__row"><StatusIndicator kind="availability" value={entry.availability} compact /></div>
-    </MediaCard>
+    <article className={`episode-card episode-card--movie${missing ? ' is-missing' : ''}`}>
+      <Link to={entry.url} className="episode-card__link" aria-label={`Movie ${entry.number}: ${title}`}>
+        <div className="episode-card__art">
+          <MediaImage kind="movie" seed={entry.id} src={entry.image?.url ?? null} alt={entry.image?.alt ?? ''} />
+        </div>
+        <div className="episode-card__row">
+          <div>
+            <h3 className="episode-card__title">{title}</h3>
+            <p className="episode-card__meta">{facts}{missing ? <span className="episode-card__none">No source yet</span> : null}</p>
+          </div>
+          <span className="episode-card__num">#{entry.number}</span>
+        </div>
+      </Link>
+    </article>
   );
 }

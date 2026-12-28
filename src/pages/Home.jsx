@@ -4,6 +4,8 @@ import PageContainer from '@/components/PageContainer.jsx';
 import CharacterCard from '@/components/CharacterCard.jsx';
 import GadgetCard from '@/components/GadgetCard.jsx';
 import EpisodeCard from '@/components/EpisodeCard.jsx';
+import { Bone } from '@/components/ProfileSkeleton.jsx';
+import { Skeleton } from '@/components/Skeletons.jsx';
 import MediaCard from '@/components/MediaCard.jsx';
 import PersonLink from '@/components/PersonLink.jsx';
 import ViewSwitch from '@/components/ViewSwitch.jsx';
@@ -53,7 +55,7 @@ export function RecentContributions() {
   }, [backendConfigured]);
 
   if (backendConfigured && events === null) {
-    return <ul className="recent-list"><li className="recent-row muted">Loading recent contributions…</li></ul>;
+    return <Skeleton label="Loading recent contributions"><div className="recent-list" aria-hidden="true">{[62, 48, 55].map((w) => <div key={w} className="recent-row recent-row--bone"><Bone w={`${w}%`} /></div>)}</div></Skeleton>;
   }
   if (!backendConfigured || (events && events.length === 0)) {
     return <ArchiveRecentList />;

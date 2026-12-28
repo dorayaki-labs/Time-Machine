@@ -17,6 +17,7 @@ import { useAuth } from '@/hooks/useAuth.jsx';
 import useAutosave from '@/hooks/useAutosave.js';
 import { deepDiff } from '@/lib/diff.js';
 import { mergeEdit, readDraft } from '@/lib/drafts.js';
+import { whenFresh } from '@/lib/catalog.js';
 import { submitArchiveEdit } from '@/lib/staffApi.js';
 import { entityTypeFor } from './EntryActions.jsx';
 
@@ -31,22 +32,28 @@ export default function EntryEditDialog({ entry, onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState(null);
+  const [missing, setMissing] = useState(false);
   const [restored, setRestored] = useState(null); // { at, clashes } when an unfinished edit came back
 
   const draftKey = `${entityType}:${entry.id}`;
   const open = (record) => { setDraft(structuredClone(record)); setRawJson(JSON.stringify(record, null, 2)); };
 
   useEffect(() => {
-    // Raw record file, the server compares it against GitHub for freshness.
+    // Raw record file, the server compares it against GitHub for freshness. So
+    // wait until anything newer has arrived.
+    let active = true;
+    whenFresh().then(() => {
     const raw = findEntity(entityType, entry.id);
-    if (raw) {
+    if (active && raw) {
       setBase(structuredClone(raw));
       const saved = readDraft(draftKey);
       const merged = saved?.base ? mergeEdit(saved.base, saved.record, raw) : null;
       setRestored(merged ? { at: saved.at, clashes: merged.clashes } : null);
       if (merged) setNote(saved.note ?? '');
       open(merged?.record ?? raw);
-    }
+    } else if (active) setMissing(true);
+    });
+    return () => { active = false; };
   }, [entityType, entry.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setField = (path, value) => setDraft((d) => {
@@ -122,6 +129,8 @@ export default function EntryEditDialog({ entry, onClose }) {
               <div className="btn-row"><button type="button" className="btn btn--primary" onClick={signIn}><Icon name="user" size={16} /> Sign in with Discord</button></div>
             </div>
           </div>
+        ) : !draft && !missing ? (
+          <div><p className="muted small">Getting the newest version…</p></div>
         ) : !draft ? (
           <div><p className="notice notice--warn">This record could not be loaded for editing. Refresh the page and try again.</p></div>
         ) : (

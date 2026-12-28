@@ -12,13 +12,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import Avatar from '@/components/Avatar.jsx';
 import Icon from '@/components/Icon.jsx';
 import RoleBadge from '@/components/RoleBadge.jsx';
 import ContributionCalendar from '@/components/ContributionCalendar.jsx';
 import ArchiveImpact from '@/components/ArchiveImpact.jsx';
+import { ActivitySkeleton, Bone, HeaderSkeleton, HistorySkeleton } from '@/components/ProfileSkeleton.jsx';
 import ContributionModal, { submissionView } from '@/components/ContributionModal.jsx';
 import NotFound from './NotFound.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
@@ -91,7 +91,7 @@ export default function PublicProfile() {
     );
   }
 
-  if (profile === undefined) return <PageContainer><LoadingState label="Loading profile…" /></PageContainer>;
+  if (profile === undefined) return <PageContainer className="my-profile"><HeaderSkeleton /></PageContainer>;
 
   if (!profile) {
     return (
@@ -105,7 +105,9 @@ export default function PublicProfile() {
   }
 
   const own = user?.id === profile.id;
-  const tally = tallyContributions(rows ?? []);
+  const count = tallyContributions(rows ?? []);
+  const tally = rows === null && !error ? { submitted: <Bone w="1.6em" h="0.9em" />, accepted: <Bone w="1.6em" h="0.9em" />, pending: <Bone w="1em" h="0.9em" />, declined: <Bone w="1em" h="0.9em" /> } : count;
+  const activityLoading = !error && (profile.show_activity ? !done : !rows);
 
   return (
     <PageContainer className="my-profile">
@@ -142,10 +144,12 @@ export default function PublicProfile() {
             <h2 id="profile-activity-title">Activity</h2>
             <span className="detail-section__aside muted small">contributions per day</span>
           </header>
-          <div className="profile-activity">
-            <ContributionCalendar activity={activity} />
-            {done ? <ArchiveImpact own={own} rows={done} activity={activity} /> : null}
-          </div>
+          {activityLoading ? <ActivitySkeleton impact={profile.show_activity} /> : (
+            <div className="profile-activity">
+              <ContributionCalendar activity={activity} />
+              {done ? <ArchiveImpact own={own} rows={done} activity={activity} /> : null}
+            </div>
+          )}
         </section>
       ) : null}
 
@@ -155,7 +159,7 @@ export default function PublicProfile() {
           <h2 id="profile-history-title">Contributions</h2>
           <span className="detail-section__aside muted small">{rows === null ? '…' : `${rows.length} shown`}</span>
         </header>
-        {rows === null ? <LoadingState label="Loading contributions…" /> : rows.length === 0 ? (
+        {rows === null ? (error ? null : <HistorySkeleton />) : rows.length === 0 ? (
           <p className="muted">No contributions yet.</p>
         ) : (
           <ul className="log-list" style={{ listStyle: 'none' }}>

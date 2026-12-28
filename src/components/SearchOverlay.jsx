@@ -1,3 +1,4 @@
+import { useCatalog } from '@/hooks/useCatalog.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
@@ -15,7 +16,8 @@ export default function SearchOverlay() {
   const openerRef = useRef(null);
   const navigate = useNavigate();
 
-  const results = useMemo(() => search(query, { perGroup: 4 }), [query]);
+  const { version } = useCatalog(); // searches again once the details are there
+  const results = useMemo(() => search(query, { perGroup: 4 }), [query, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const flat = useMemo(() => results.groups.flatMap((g) => g.items), [results]);
 
   useEffect(() => {

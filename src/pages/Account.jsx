@@ -7,9 +7,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import ArchiveImpact from '@/components/ArchiveImpact.jsx';
+import { ActivitySkeleton, Bone, HeaderSkeleton, HistorySkeleton } from '@/components/ProfileSkeleton.jsx';
 import Avatar from '@/components/Avatar.jsx';
 import ExpandableList from '@/components/ExpandableList.jsx';
 import Icon from '@/components/Icon.jsx';
@@ -155,7 +155,7 @@ export default function Account() {
     );
   }
 
-  if (!ready) return <PageContainer><LoadingState label="Loading your profile…" /></PageContainer>;
+  if (!ready) return <PageContainer className="my-profile"><HeaderSkeleton /></PageContainer>;
 
   if (!user) {
     return (
@@ -169,7 +169,9 @@ export default function Account() {
     );
   }
 
-  const tally = tallyContributions(rows ?? []);
+  const loading = rows === null && !error;
+  const count = tallyContributions(rows ?? []);
+  const tally = loading ? { submitted: <Bone w="1.6em" h="0.9em" />, accepted: <Bone w="1.6em" h="0.9em" />, pending: <Bone w="1em" h="0.9em" />, declined: <Bone w="1em" h="0.9em" /> } : count;
   const name = profile?.display_name ?? 'Member';
   // Public profiles live at /account/<username> (see PublicProfile).
   const publicPath = profile?.username ? `/account/${profile.username}` : null;
@@ -233,10 +235,12 @@ export default function Account() {
             <Link to="/settings/account?tab=privacy" className="detail-section__aside muted small">{profile.show_activity && profile.show_name_in_log ? 'shown on your public page' : 'hidden from others'}</Link>
           ) : null}
         </header>
-        <div className="profile-activity">
-          <ContributionCalendar activity={activity} />
-          {rows ? <ArchiveImpact own rows={rows} activity={activity} /> : null}
-        </div>
+        {loading ? <ActivitySkeleton /> : (
+          <div className="profile-activity">
+            <ContributionCalendar activity={activity} />
+            {rows ? <ArchiveImpact own rows={rows} activity={activity} /> : null}
+          </div>
+        )}
       </section>
 
       <section className="detail-section profile-history" aria-labelledby="my-history-title">
@@ -245,7 +249,7 @@ export default function Account() {
           <Link to="/settings/account?tab=privacy" className="detail-section__aside muted small">{profile?.show_contributions ? 'shown on your public page' : 'hidden from others'}</Link>
         </header>
 
-        {rows === null && !error ? <LoadingState label="Loading your history…" /> : null}
+        {loading ? <HistorySkeleton /> : null}
 
         {rows !== null && rows.length === 0 ? (
           <EmptyState icon="archive" title="No contributions yet">

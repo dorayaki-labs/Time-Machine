@@ -120,7 +120,7 @@
 .studio-preview__bar .is-active { color: var(--accent); font-weight: 600; }
 .studio-preview__cards { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--s-4); align-items: start; }
 .studio-preview__pair, .studio-preview__main { display: grid; gap: var(--s-4); }
-.studio-preview__pair .media-card--movie .media { --ratio: 4 / 3; }
+.studio-preview__pair .episode-card--movie .media { --ratio: 4 / 3; }
 .studio-preview__text h3 { margin-bottom: 4px; font-size: 1.25rem; }
 .studio-preview__text p { margin: 0 0 6px; color: var(--text-2); }
 .studio-preview__text .studio-preview__faint { color: var(--text-3); font-size: 0.84rem; }

@@ -28,7 +28,7 @@ export default function Gadgets() {
   return (
     <PageContainer className="directory">
       <header className="page-head">
-        <p className="eyebrow">Directory</p>
+        <p className="eyebrow">From the 4D pocket</p>
         <h1>Gadgets</h1>
         <p className="page-head__lead">Doraemon's inventions from the four-dimensional pocket. Where and when each one appears is worked out from the episode and movie records.</p>
       </header>

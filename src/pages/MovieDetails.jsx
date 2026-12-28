@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
+import { MovieSkeleton } from '@/components/Skeletons.jsx';
 import StatusIndicator from '@/components/StatusIndicator.jsx';
 import MediaImage from '@/components/MediaImage.jsx';
 import AmbientPoster from '@/components/AmbientPoster.jsx';
@@ -14,8 +14,8 @@ import EntryAttribution from '@/components/EntryAttribution.jsx';
 import { CharactersSection, GadgetsSection, VoiceActorsSection, Completeness, PrevNext } from '@/components/EntrySections.jsx';
 import NotFound from './NotFound.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
-import useAsync from '@/hooks/useAsync.js';
-import { getEntry, loadRecord, getNeighbors, getRelatedMovies, displayTitle, secondaryTitle } from '@/lib/catalog.js';
+import { useCatalog } from '@/hooks/useCatalog.jsx';
+import { getEntry, getNeighbors, getRelatedMovies, displayTitle, secondaryTitle } from '@/lib/catalog.js';
 import { formatRelease, formatRuntime } from '@/lib/dates.js';
 import { metadataChecklist } from '@/lib/statistics.js';
 
@@ -23,12 +23,12 @@ export default function MovieDetails() {
   const { id } = useParams();
   const entry = getEntry(id);
   const valid = Boolean(entry) && entry.kind === 'movie';
-  const { data: record, loading, error } = useAsync(() => (valid ? loadRecord(entry) : null), [id]);
+  const { full } = useCatalog();
+  const record = full && valid ? entry : null; // until then only the card is known
   useDocumentTitle(valid ? displayTitle(entry) : 'Movie not found');
 
   if (!valid) return <NotFound title="Movie not found" message="That movie is not in the archive yet, or the link is wrong." />;
-  if (loading) return <PageContainer><LoadingState label="Loading movie…" /></PageContainer>;
-  if (error || !record) return <NotFound title="This record could not be loaded" message="The movie is listed in the catalogue, but its record file is missing or damaged." />;
+  if (!record) return <MovieSkeleton entry={entry} />;
 
   const { previous, next } = getNeighbors(entry);
   const related = getRelatedMovies(entry, 4);

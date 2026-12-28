@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "id": "movies",
   "type": "series",
-  "description": "The theatrical films catalogue, numbered in release order. Records document titles, dates, and viewing sources as they are contributed.",
+  "description": "Every Doraemon movie, from Nobita’s Dinosaur in 1980 to today. We’re still adding them, so some are missing.",
   "entries": [
     {
       "id": "movie-0001",

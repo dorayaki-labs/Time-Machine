@@ -3,11 +3,10 @@
 // review" dialog; staff additionally get the archive editor, as a pop-up on
 // the same page. All rules are enforced again server-side, this row is convenience.
 
-import { useState } from 'react';
+import { EntryEditDialog, ArchiveEditorDialog } from '@/pages/later.js';
+import { Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
-import EntryEditDialog from './EntryEditDialog.jsx';
-import ArchiveEditorDialog from './ArchiveEditorDialog.jsx';
 import { useAuth, isStaff } from '@/hooks/useAuth.jsx';
 
 export function entityTypeFor(entry) {
@@ -53,8 +52,8 @@ export default function EntryActions({ entry }) {
           <Icon name="archive" size={15} /> Open in archive editor
         </button>
       ) : null}
-      {editOpen ? <EntryEditDialog entry={entry} onClose={() => setEditOpen(false)} /> : null}
-      {archiveOpen ? <ArchiveEditorDialog preset={{ entityType: type, entityId: entry.id }} onClose={() => setArchiveOpen(false)} /> : null}
+      {editOpen ? <Suspense fallback={null}><EntryEditDialog entry={entry} onClose={() => setEditOpen(false)} /></Suspense> : null}
+      {archiveOpen ? <Suspense fallback={null}><ArchiveEditorDialog preset={{ entityType: type, entityId: entry.id }} onClose={() => setArchiveOpen(false)} /></Suspense> : null}
     </div>
   );
 }

@@ -76,10 +76,9 @@ button { font: inherit; color: inherit; }
    section, so it replays once per real navigation. Animating the direct
    children instead made every late-mounted child (search results, log rows
    arriving after their fetch) fade in again on top of the page fade. */
-@keyframes page-in {
-  from { opacity: 0; transform: translatey(14px); }
-  to { opacity: 1; transform: none; }
-}
+/* Only a fade: the page is already in its place, often right over its own
+   grey shape (Skeletons.jsx), so it must not move. */
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 .site-main { animation: page-in 0.26s var(--ease) backwards; }
 /* page-in must NOT keep its fill state: a retained transform on .site-main
    would become the containing block for every position: fixed descendant
@@ -111,13 +110,8 @@ button { font: inherit; color: inherit; }
 :root[data-strong-focus='on'] :focus-visible { outline-width: 3px; }
 
 /* ---------- shared pieces ---------- */
-.eyebrow {
-  font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
-  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
-  margin-bottom: var(--s-2);
-}
+.eyebrow { margin: 0 0 6px; color: var(--accent); font-family: var(--font); font-size: 0.98rem; font-weight: 500; }
 
-.eyebrow--plain { font-family: var(--font); font-size: 0.92rem; letter-spacing: 0; text-transform: none; }
 
 .btn {
   display: inline-flex; align-items: center; gap: var(--s-2);
@@ -226,16 +220,6 @@ button { font: inherit; color: inherit; }
 }
 .empty-state__action { margin-top: var(--s-2); }
 
-.loading-state {
-  display: flex; align-items: center; gap: var(--s-3); justify-content: center;
-  padding: var(--s-7) var(--s-4); color: var(--text-2);
-}
-.loading-state__spinner {
-  width: 18px; height: 18px; border-radius: 50%;
-  border: 2px solid var(--border); border-top-color: var(--accent);
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
 
 .facts { display: grid; gap: 0; margin: 0; }
 .facts > div {
@@ -456,6 +440,9 @@ body { -webkit-user-select: none; user-select: none; }
   h1:not(.hero__slogan), .segment-heading h2, .detail-head__ja, .detail-head__alt, .episode-card__title, .media-card__title, .media-card__subtitle,
   .prose, .facts dd, .data-table td, .changes-table td, .submission__fields dd,
   .profile-header__handle, .profile-header__bio, .profile-header__url a, .account-facts dd,
-  .about-chapter__body, .privacy__section, .privacy__contact p,
+  .about__lead, .about__text, .privacy__section, .privacy__contact p,
   .notice--error, .notice--warn, .form-summary, .ban-banner__text
 ) { -webkit-user-select: text; user-select: text; }
+
+/* Japanese text whose font is still on its way (lib/japaneseFont.js). */
+.is-waiting-font { width: fit-content; color: transparent !important; background: var(--surface-3); border-radius: 6px; animation: bone-pulse 0.35s ease-in-out infinite alternate; }

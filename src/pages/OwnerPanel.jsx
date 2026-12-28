@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
+import { ListSkeleton } from '@/components/Skeletons.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import Icon from '@/components/Icon.jsx';
 import Avatar from '@/components/Avatar.jsx';
@@ -204,7 +204,7 @@ export default function OwnerPanel() {
       </PageContainer>
     );
   }
-  if (!ready) return <PageContainer><LoadingState label="Loading…" /></PageContainer>;
+  if (!ready) return <PageContainer><ListSkeleton /></PageContainer>;
   if (!owner) {
     return (
       <PageContainer>
@@ -255,7 +255,7 @@ export default function OwnerPanel() {
       {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
 
       {users === null ? (
-        <LoadingState label="Loading accounts…" />
+        <ListSkeleton label="Loading accounts" />
       ) : filtered.length === 0 ? (
         <EmptyState icon="user" title="No accounts match">
           <p>No registered account matches this search or filter.</p>

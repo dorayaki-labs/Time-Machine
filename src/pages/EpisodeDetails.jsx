@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
+import { EpisodeSkeleton } from '@/components/Skeletons.jsx';
 import StatusIndicator from '@/components/StatusIndicator.jsx';
 import MediaImage from '@/components/MediaImage.jsx';
 import AmbientPoster from '@/components/AmbientPoster.jsx';
@@ -17,9 +17,9 @@ import Synopsis from '@/components/Synopsis.jsx';
 import { CharactersSection, GadgetsSection, VoiceActorsSection, Completeness, PrevNext } from '@/components/EntrySections.jsx';
 import NotFound from './NotFound.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
-import useAsync from '@/hooks/useAsync.js';
+import { useCatalog } from '@/hooks/useCatalog.jsx';
 import useKeepPlace from '@/hooks/useKeepPlace.js';
-import { getEntry, loadRecord, getNeighbors, displayTitle, secondaryTitle, segmentTitle, SERIES, languageName, preservationLabel } from '@/lib/catalog.js';
+import { getEntry, getNeighbors, displayTitle, secondaryTitle, segmentTitle, SERIES, languageName, preservationLabel } from '@/lib/catalog.js';
 import { formatRelease } from '@/lib/dates.js';
 import { metadataChecklist } from '@/lib/statistics.js';
 
@@ -35,7 +35,8 @@ export default function EpisodeDetails({ seriesId }) {
   const { id } = useParams();
   const entry = getEntry(id);
   const valid = Boolean(entry) && entry.seriesId === seriesId;
-  const { data: record, loading, error } = useAsync(() => (valid ? loadRecord(entry) : null), [id, seriesId]);
+  const { full } = useCatalog();
+  const record = full && valid ? entry : null; // until then only the card is known
   const [params, setParams] = useSearchParams();
   const series = SERIES[seriesId];
   const segments = valid && Array.isArray(record?.segments) ? record.segments : [];
@@ -72,8 +73,7 @@ export default function EpisodeDetails({ seriesId }) {
     : 'Episode not found');
 
   if (!valid) return <NotFound title="Episode not found" message="That episode is not in the archive yet. It may not have been documented, or the link may be wrong." />;
-  if (loading) return <PageContainer><LoadingState label="Loading episode…" /></PageContainer>;
-  if (error || !record) return <NotFound title="This record could not be loaded" message="The episode is listed in the catalogue, but its record file is missing or damaged." />;
+  if (!record) return <EpisodeSkeleton entry={entry} />;
 
   const { previous, next } = getNeighbors(entry);
   const secondary = secondaryTitle(entry);

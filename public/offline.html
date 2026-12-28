@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Shown by sw.js when there is no internet. It stands on its own: everything it needs is listed there. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>You're offline · Time Machine</title>
+    <link rel="icon" type="image/png" href="/assets/logo/tm-mark-128.png" />
+    <style>
+      @font-face { font-family: 'Space Grotesk'; src: url('/fonts/SpaceGrotesk-600-latin.woff2') format('woff2'); font-weight: 600; }
+      :root { color-scheme: light; --bg: #f4f1ea; --text: #26231d; --text-2: #5c574c; --accent: #2b5d8f; --on-accent: #f7f5ef; }
+      :root.dark { color-scheme: dark; --bg: #151a22; --text: #ece9e1; --text-2: #aaa79e; --accent: #8fb7e3; --on-accent: #131820; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 600 1rem/1.55 'Space Grotesk', system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+      main { display: flex; align-items: center; justify-content: center; gap: 48px; box-sizing: border-box; min-height: 100vh; min-height: 100dvh; padding: 24px; }
+      img { flex: none; width: auto; height: min(340px, 46vh); }
+      h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.15; }
+      p { max-width: 24em; margin: 12px 0 24px; color: var(--text-2); }
+      button { padding: 11px 20px; cursor: pointer; font: inherit; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 8px; }
+      button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+      @media (max-width: 640px) { main { flex-direction: column; gap: 28px; text-align: center; } img { height: min(250px, 38vh); } }
+    </style>
+    <script>
+      // The same light or dark as the rest of the site.
+      (function () {
+        var background = { dark: '#151a22', midnight: '#0d1220', ocean: '#071824', forest: '#10160f', amethyst: '#14101d', glass: '#0b1420' };
+        var theme = null;
+        try { theme = localStorage.getItem('tm-theme'); } catch (e) { /* private mode */ }
+        var light = theme === 'light' || theme === 'sakura';
+        if (background[theme] || (!light && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.className = 'dark';
+        if (background[theme]) document.documentElement.style.setProperty('--bg', background[theme]);
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <img src="/assets/doraemon-eating.webp" alt="Doraemon eating dorayaki" width="485" height="500" />
+      <div>
+        <h1>You're offline</h1>
+        <p>Check your internet connection. This page goes away by itself when you're back.</p>
+        <button type="button" id="again">Try again</button>
+      </div>
+    </main>
+    <script>
+      (function () {
+        // Opened by its own address there is no page to go back to, except home.
+        var own = /\/offline(\.html)?$/.test(location.pathname);
+        function again() { if (own) location.href = location.pathname.replace(/offline(\.html)?$/, ''); else location.reload(); }
+        document.getElementById('again').addEventListener('click', again);
+        if (own) return;
+        function look() { fetch(location.href, { method: 'HEAD', cache: 'no-store' }).then(again, function () {}); }
+        addEventListener('online', look);
+        setInterval(look, 8000);
+      })();
+    </script>
+  </body>
+</html>

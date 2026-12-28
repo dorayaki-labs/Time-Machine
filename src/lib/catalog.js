@@ -6,8 +6,9 @@
 // Editing a record file is therefore visible everywhere, cards, search, the
 // detail page: after a refresh, with no second copy to keep in sync.
 
-import { normalizeSources, availabilityFor } from './sources.js';
-import { computeStatus } from './records.js';
+import { DATA_PATHS, INDEX_PATHS, mergeEntry, recordPath, SERIES, SERIES_IDS } from './entries.js';
+
+export { HISTORICAL_IDS, SERIES, SERIES_IDS } from './entries.js';
 
 const BASE = import.meta.env.BASE_URL || '/';
 
@@ -63,22 +64,6 @@ async function archiveHeadSha({ force = false } = {}) {
   return sha;
 }
 
-/**
- * Re-resolves the repository HEAD and reports whether the archive moved
- * since the data currently on screen was loaded. Callers reload when true.
- * Cheap (one API request, no file traffic) and failure-safe.
- */
-export async function refreshArchiveIfStale() {
-  if (import.meta.env.DEV || !state.loaded) return false;
-  const previous = resolvedSha;
-  try {
-    const fresh = await archiveHeadSha({ force: true });
-    return Boolean(previous && fresh !== previous);
-  } catch {
-    return false;
-  }
-}
-
 let sourcePromise = null;
 
 function archiveSource() {
@@ -120,22 +105,6 @@ async function fetchJson(path) {
   return response.json();
 }
 
-export const SERIES = {
-  'anime-1979': { id: 'anime-1979', kind: 'episode', label: 'Anime (1979)', short: '1979', basePath: '/anime/1979', historical: false, yearsCovered: '1979–2005' },
-  'anime-2005': { id: 'anime-2005', kind: 'episode', label: 'Anime (2005)', short: '2005', basePath: '/anime/2005', historical: false, yearsCovered: '2005–Present' },
-  movies: { id: 'movies', kind: 'movie', label: 'Movies', short: 'Movies', basePath: '/movies', historical: false, yearsCovered: '1980–Present' },
-  'anime-1973': { id: 'anime-1973', kind: 'episode', label: 'Anime (1973)', short: '1973', basePath: '/historical/1973', historical: true, yearsCovered: '1973–1974' },
-};
-export const SERIES_IDS = ['anime-1979', 'anime-2005', 'movies'];
-export const HISTORICAL_IDS = ['anime-1973'];
-
-const INDEX_PATHS = {
-  'anime-1979': 'archive/anime-1979/index.json',
-  'anime-2005': 'archive/anime-2005/index.json',
-  movies: 'archive/movies/index.json',
-  'anime-1973': 'archive/historical/anime-1973/index.json',
-};
-
 const state = {
   loaded: false,
   entries: [],
@@ -149,97 +118,10 @@ const state = {
   relations: null,
 };
 
-let loadPromise = null;
-let reloadPromise = null;
 
 /** Public URL for a commit in the archive repository (for log links). */
 export const commitUrl = (sha) => (sha
   ? `https://github.com/${ARCHIVE_REPO}/commit/${String(sha).slice(0, 40)}` : null);
-
-/**
- * Normalizes the segments of an episode entry (schema 4). Legacy schema-3
- * episode records carried the single story directly on the record, those are
- * synthesized into one segment so the whole app can rely on the same shape.
- * Movies have no segments (they are single stories) and return undefined.
- */
-function normalizeSegments(entry) {
-  if (entry.kind !== 'episode') return undefined;
-  const raw = Array.isArray(entry.segments) && entry.segments.length ? entry.segments : [{
-    title: entry.title, alternateTitles: entry.alternateTitles, summary: entry.summary,
-    description: entry.description, image: entry.image, screenshots: entry.screenshots,
-    characters: entry.characters, gadgets: entry.gadgets, voiceActors: entry.voiceActors,
-    durationMinutes: entry.durationMinutes,
-  }];
-  const segments = raw.map((s, i) => {
-    const image = s?.image && typeof s?.image === 'object'
-      ? s.image
-      : typeof s?.image === 'string' ? { url: s.image, alt: null } : { url: null, alt: null };
-    return {
-      id: typeof s?.id === 'string' && s.id ? s.id : `${entry.id}-${String(i + 1).padStart(2, '0')}`,
-      segmentNumber: Number.isInteger(s?.segmentNumber) ? s.segmentNumber : i + 1,
-      title: s?.title && typeof s?.title === 'object' ? s.title
-        : typeof s?.title === 'string' ? { en: s.title, ja: null } : { en: '', ja: null },
-      alternateTitles: Array.isArray(s?.alternateTitles) ? s.alternateTitles : [],
-      summary: typeof s?.summary === 'string' ? s.summary : null,
-      description: typeof s?.description === 'string' ? s.description : null,
-      image,
-      screenshots: Array.isArray(s?.screenshots)
-        ? s.screenshots.filter((shot) => shot && typeof shot === 'object' && (shot.url || shot.data))
-        : [],
-      characters: Array.isArray(s?.characters) ? s.characters : [],
-      gadgets: Array.isArray(s?.gadgets) ? s.gadgets : [],
-      voiceActors: Array.isArray(s?.voiceActors) ? s.voiceActors : [],
-      durationMinutes: Number.isInteger(s?.durationMinutes) ? s.durationMinutes : null,
-    };
-  });
-  // Story fields live on the segments; the merged entry carries the unions so
-  // filters, relations and statistics keep working without segment plumbing.
-  entry.characters = [...new Set(segments.flatMap((s) => s.characters))];
-  entry.gadgets = [...new Set(segments.flatMap((s) => s.gadgets))];
-  entry.voiceActors = segments.flatMap((s) => s.voiceActors);
-  entry.screenshots = segments.flatMap((s) => s.screenshots);
-  entry.alternateTitles = [...new Set(segments.flatMap((s) => s.alternateTitles))];
-  // Episode cover and synopsis fallback: the first segment that has one.
-  entry.image = segments.find((s) => s.image?.url)?.image ?? segments[0]?.image ?? { url: null, alt: null };
-  entry.summary = segments.find((s) => s.summary)?.summary ?? null;
-  entry.segmentCount = segments.length;
-  return segments;
-}
-
-/**
- * Merges a record file over its roster entry. The record wins on every field
- * it defines; the roster only supplies identity (id, number, path) and the
- * routing the UI needs. Derived fields (normalized segments, sources,
- * availability, status) are computed here so no component ever sees raw
- * editor input.
- */
-function mergeEntry(rosterEntry, record, seriesId, meta) {
-  const base = {
-    id: rosterEntry.id,
-    number: rosterEntry.number,
-    path: rosterEntry.path,
-    seriesId,
-    kind: meta.kind,
-    url: `${meta.basePath}/${rosterEntry.id}`,
-  };
-  const entry = { ...base, ...(record ?? {}) };
-  entry.characters = Array.isArray(entry.characters) ? entry.characters : [];
-  entry.gadgets = Array.isArray(entry.gadgets) ? entry.gadgets : [];
-  entry.voiceActors = Array.isArray(entry.voiceActors) ? entry.voiceActors : [];
-  entry.languages = Array.isArray(entry.languages) ? entry.languages : [];
-  entry.alternateTitles = Array.isArray(entry.alternateTitles) ? entry.alternateTitles : [];
-  entry.image = entry.image && typeof entry.image === 'object'
-    ? entry.image
-    : typeof entry.image === 'string' ? { url: entry.image, alt: null } : { url: null, alt: null };
-  entry.screenshots = Array.isArray(entry.screenshots)
-    ? entry.screenshots.filter((shot) => shot && typeof shot === 'object' && (shot.url || shot.data))
-    : [];
-  entry.segments = normalizeSegments(entry);
-  entry.sources = normalizeSources(entry.sources);
-  entry.availability = availabilityFor(entry.sources);
-  entry.status = computeStatus(entry);
-  return entry;
-}
 
 /**
  * Characters and gadgets come from array files that have historically stored
@@ -264,119 +146,171 @@ export function previewRecord(entityType, id, record) {
   return mergeEntry({ id, number, path: '' }, record, SERIES[seriesId] ? seriesId : 'anime-2005', meta);
 }
 
-async function buildState() {
-  const [idx79, idx05, idxMovies, idx73, characters, gadgets, languages, categories] = await Promise.all([
-    fetchJson(INDEX_PATHS['anime-1979']),
-    fetchJson(INDEX_PATHS['anime-2005']),
-    fetchJson(INDEX_PATHS.movies),
-    fetchJson(INDEX_PATHS['anime-1973']),
-    fetchJson('data/characters.json'),
-    fetchJson('data/gadgets.json'),
-    fetchJson('data/languages.json'),
-    fetchJson('data/categories.json'),
-  ]);
+/** Every file of the archive, one by one: { path: content }. The slow way, for
+ *  when the packed archive cannot be used (see startCatalog). */
+async function fetchAll() {
+  const files = {};
+  const get = async (path) => { files[path] = await fetchJson(path); };
+  await Promise.all([...Object.values(INDEX_PATHS), ...DATA_PATHS].map(get));
+  // A missing or damaged record fails alone: that entry shows up as an untitled
+  // skeleton instead of taking the whole archive down.
+  await Promise.all(Object.entries(INDEX_PATHS).flatMap(([id, path]) => (files[path].entries ?? []).map((line) => get(recordPath(id, line))
+    .catch((error) => console.warn(`Time Machine: record for ${line.id} could not be loaded`, error)))));
+  return files;
+}
 
-  const indexes = { 'anime-1979': idx79, 'anime-2005': idx05, movies: idxMovies, 'anime-1973': idx73 };
-
-  // Every record file, fetched in parallel. A missing or damaged file fails
-  // alone: that entry shows up as an untitled skeleton instead of taking the
-  // whole archive down.
-  const recordsBySeries = {};
-  await Promise.all(Object.entries(indexes).flatMap(([id, index]) =>
-    (index.entries ?? []).map(async (rosterEntry) => {
-      const dir = SERIES[id].historical ? 'archive/historical/' : 'archive/';
-      try {
-        (recordsBySeries[id] ??= {})[rosterEntry.id] = await fetchJson(`${dir}${id}/${rosterEntry.path}`);
-      } catch (error) {
-        console.warn(`Time Machine: record for ${rosterEntry.id} could not be loaded`, error);
-      }
-    })));
-
+/** The catalogue made from the files. Built completely off to the side and
+ *  swapped in at once, so nothing ever sees half of it. */
+function assemble(files, { cardsOnly = false } = {}) {
+  const entries = [];
+  const entriesById = new Map();
+  const series = new Map();
   // Raw record files, exactly as stored in the repository. Editors commit
   // against THESE: merged entries carry derived fields (path, kind, forced
   // arrays, normalized sources) that never exist in the file, so using one
   // as an edit base fails the server's concurrency check.
-  const rawEntries = new Map(Object.values(recordsBySeries).flatMap((recs) => Object.entries(recs)));
-
-  const entries = [];
-  const entriesById = new Map();
-  const series = new Map();
+  const rawEntries = new Map();
   for (const [id, meta] of Object.entries(SERIES)) {
-    const index = indexes[id];
-    const records = recordsBySeries[id] ?? {};
-    const seriesEntries = (index.entries ?? []).map((rosterEntry) => mergeEntry(rosterEntry, records[rosterEntry.id], id, meta));
-    for (const entry of seriesEntries) entriesById.set(entry.id, entry);
-    series.set(id, {
-      ...meta,
-      title: index.title ?? meta.label,
-      description: index.description ?? '',
-      entries: seriesEntries,
+    const index = files[INDEX_PATHS[id]] ?? {};
+    const seriesEntries = (index.entries ?? []).map((line) => {
+      const record = files[recordPath(id, line)];
+      if (record && !cardsOnly) rawEntries.set(line.id, record);
+      return mergeEntry(line, record, id, meta);
     });
+    for (const entry of seriesEntries) entriesById.set(entry.id, entry);
+    series.set(id, { ...meta, title: index.title ?? meta.label, description: index.description ?? '', entries: seriesEntries });
     entries.push(...seriesEntries);
   }
-
-  // Built completely off to the side and swapped in by applyState(), so a
-  // reload never leaves a half-empty catalogue visible mid-render.
   return {
-    loaded: true,
-    entries,
-    entriesById,
-    series,
-    rawEntries,
-    characters: (characters ?? []).map(normalizePerson),
-    gadgets: (gadgets ?? []).map(normalizePerson),
-    languages: languages ?? [],
-    categories: categories ?? {},
-    relations: null,
+    loaded: true, entries, entriesById, series, rawEntries, relations: null,
+    characters: (files['data/characters.json'] ?? []).map(normalizePerson),
+    gadgets: (files['data/gadgets.json'] ?? []).map(normalizePerson),
+    languages: files['data/languages.json'] ?? [],
+    categories: files['data/categories.json'] ?? {},
   };
 }
 
-function applyState(next) {
-  Object.assign(state, next);
+// ---- loading, the visible part first ----------------------------------------
+//
+//   1. The page itself carries every card (title, date, picture): the lists and
+//      the home page are there at once. Written into index.html by the build.
+//   2. In the background, the details: the whole archive as one small file.
+//   3. Then one question to GitHub: what changed since that build? Only those
+//      files are fetched, so edits still show up without a new deploy.
+//
+// While developing, and in the desktop app, there is no packed archive: then
+// every file is fetched as before.
+
+let files = null; // the archive as it is on screen, by path
+let commit = null; // the commit those files are from
+let status = { ready: false, full: false, settled: false, error: null, version: 0 };
+const listeners = new Set();
+
+/** ready: the cards are there. full: the details too. settled: and nothing newer
+ *  is on its way. */
+export const catalogStatus = () => status;
+export const watchCatalog = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
+const tell = (change) => { status = { ...status, ...change, version: status.version + 1 }; listeners.forEach((listener) => listener()); };
+
+function show(next, from) {
+  files = next;
+  commit = from;
+  Object.assign(state, assemble(files));
 }
 
-/** Loads the catalogue once. Concurrent callers share the same request. */
-export function loadCatalog() {
-  if (!loadPromise) {
-    loadPromise = buildState()
-      .then((next) => { applyState(next); })
-      .catch((error) => { loadPromise = null; throw error; });
-  }
-  return loadPromise;
+async function loadEverything() {
+  resetArchiveSource(); // or the same old copy is read again
+  const next = await fetchAll();
+  show(next, resolvedSha);
 }
 
-/**
- * Rebuilds the catalogue from GitHub and swaps it in atomically (no
- * half-empty state mid-render). Called after a staff edit, and by the
- * focus-based freshness check when the repository HEAD moved.
- */
+const ARCHIVE_FILE = /^public\/((?:archive|data)\/.+\.json)$/;
+
+/** Brings the archive up to date. Resolves to whether anything changed. */
+async function sync() {
+  if (import.meta.env.DEV || !commit) { await loadEverything(); return true; }
+  const response = await fetch(`https://api.github.com/repos/${ARCHIVE_REPO}/compare/${commit}...${ARCHIVE_BRANCH}?at=${Date.now()}`, {
+    headers: { accept: 'application/vnd.github+json' }, cache: 'no-store', signal: AbortSignal.timeout(8000),
+  });
+  // GitHub does not know this build's commit: nothing to compare with.
+  if (response.status === 404) { await loadEverything(); return true; }
+  if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+  const news = await response.json();
+  if (news.status === 'identical' || news.status === 'behind') return false;
+  // Too much for one answer, or a different line of history.
+  if (news.status !== 'ahead' || news.files.length >= 300 || news.total_commits > news.commits.length) { await loadEverything(); return true; }
+  const head = news.commits.at(-1).sha;
+  const next = { ...files };
+  let changed = false;
+  await Promise.all(news.files.map(async (file) => {
+    const old = ARCHIVE_FILE.exec(file.previous_filename ?? '')?.[1];
+    if (old) { delete next[old]; changed = true; }
+    const path = ARCHIVE_FILE.exec(file.filename)?.[1];
+    if (!path) return;
+    changed = true;
+    if (file.status === 'removed') { delete next[path]; return; }
+    const res = await fetch(`https://raw.githubusercontent.com/${ARCHIVE_REPO}/${head}/public/${path}`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`${path} (${res.status})`);
+    next[path] = await res.json();
+  }));
+  if (changed) show(next, head); else commit = head;
+  return changed;
+}
+
+let syncing = null;
+/** Checks for newer data and shows it. One at a time. */
 export function reloadCatalog() {
-  if (!reloadPromise) {
-    resetArchiveSource(); // or the same old copy is read again
-    reloadPromise = buildState()
-      .then((next) => { applyState(next); })
-      .finally(() => { reloadPromise = null; }); // so the next reload is a new one
-  }
-  return reloadPromise;
+  syncing ??= sync().then((changed) => { if (changed) tell({ ready: true, full: true, settled: true, error: null }); return changed; })
+    .finally(() => { syncing = null; });
+  return syncing;
 }
 
-export const isCatalogReady = () => state.loaded;
+function packed() {
+  try { return JSON.parse(document.getElementById('tm-archive')?.textContent ?? 'null'); } catch { return null; }
+}
+
+let started = null;
+/** Starts loading, once. The cards are in place when this returns. */
+export function startCatalog() {
+  started ??= (() => {
+    const pack = packed();
+    if (pack) {
+      Object.assign(state, assemble(pack.cards, { cardsOnly: true }));
+      status = { ...status, ready: true };
+    }
+    return (async () => {
+      try {
+        if (!pack) throw null;
+        const response = await fetch(pack.file, { signal: AbortSignal.timeout(20_000) });
+        if (!response.ok) throw new Error(`${pack.file} (${response.status})`);
+        show(await response.json(), pack.commit);
+      } catch (problem) {
+        if (problem) console.warn('Time Machine: the packed archive is unavailable, fetching every file', problem);
+        try { await loadEverything(); } catch (error) { tell({ error, settled: true }); return; }
+        tell({ ready: true, full: true, settled: true });
+        return;
+      }
+      tell({ full: true });
+      // Without an answer from GitHub, what the site came with stays.
+      await reloadCatalog().catch((error) => console.warn('Time Machine: could not check for newer data', error));
+      if (!status.settled) tell({ settled: true });
+    })();
+  })();
+  return started;
+}
+
+/** Resolves once the newest data is here, for the editors: an edit has to start
+ *  from the record as it is now. Never waits forever. */
+export function whenFresh() {
+  if (status.settled) return Promise.resolve();
+  return Promise.race([startCatalog(), new Promise((resolve) => setTimeout(resolve, 12_000))]);
+}
 
 export const getSeries = (seriesId) => state.series.get(seriesId)
   ?? { ...SERIES[seriesId], title: SERIES[seriesId].label, description: '', entries: [] };
 export const getEntries = (seriesId) => getSeries(seriesId).entries;
 export const getAllEntries = () => state.entries;
 export const getEntry = (id) => state.entriesById.get(id) ?? null;
-
-/**
- * Full record behind an entry (or an entry id). Records are merged into the
- * catalogue at load time, so this simply resolves to the merged entry.
- * Resolves to null when the id is unknown.
- */
-export async function loadRecord(entryOrId) {
-  const entry = typeof entryOrId === 'string' ? getEntry(entryOrId) : entryOrId;
-  return entry ?? null;
-}
 
 /**
  * The RAW record file behind an entry id, exactly as stored in the repository

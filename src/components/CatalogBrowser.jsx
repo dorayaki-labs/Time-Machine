@@ -17,7 +17,7 @@ import { filterEntries, sortEntries, paginate, availableYears, availableLanguage
 const DEFAULTS = { q: '', sort: 'number-asc', numMin: '', numMax: '', year: '', language: '', availability: '', character: '', preservation: '', page: '1' };
 
 // Where and when each series was shown, above its title.
-const AIRED = {
+export const AIRED = {
   'anime-1973': 'Nippon TV · 1973',
   'anime-1979': 'TV Asahi · 1979 to 2005',
   'anime-2005': 'TV Asahi · 2005 to now',
@@ -69,7 +69,7 @@ export default function CatalogBrowser({ seriesId, before = null }) {
     <PageContainer className="catalog">
       <header className="catalog-header">
         <div className="catalog-header__body">
-          {AIRED[series.id] ? <p className="eyebrow eyebrow--plain">{AIRED[series.id]}</p> : null}
+          {AIRED[series.id] ? <p className="eyebrow">{AIRED[series.id]}</p> : null}
           <h1>{series.title}</h1>
           <p className="catalog-header__desc">{series.description}</p>
           <dl className="stat-row">

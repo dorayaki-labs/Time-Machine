@@ -1,4 +1,4 @@
-/* The episode card (EpisodeCard.jsx). */
+/* The episode card (EpisodeCard.jsx), and the movie card made from it. */
 .episode-card { position: relative; z-index: 0; container-type: inline-size; min-width: 0; }
 .grid:has(> .episode-card) { gap: 18px; }
 .episode-card__link, .episode-card__link:hover { position: relative; display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
@@ -28,6 +28,6 @@
   .episode-card__link { --side: 10px; }
   .episode-card__row { gap: 8px; min-height: 6.85rem; padding: 7px var(--side) 7px; }
 }
-@media (max-width: 700px) { .grid.grid--episodes:has(> .episode-card) { gap: 18px 14px !important; } }
+@media (max-width: 700px) { .grid:is(.grid--episodes, .grid--movies):has(> .episode-card) { gap: 18px 14px !important; } }
 :root[data-pref-card-hover='off'] .episode-card .episode-card__link { transform: none; }
 :root[data-pref-card-badges='off'] .episode-card__num { display: none; }

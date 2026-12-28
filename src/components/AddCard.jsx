@@ -1,8 +1,8 @@
 // The hollow card at the end of a catalogue: suggests an entry the archive
 // does not have yet. It never changes one that exists.
-import { useState } from 'react';
+import { AddEntryDialog } from '@/pages/later.js';
+import { Suspense, useState } from 'react';
 import Icon from './Icon.jsx';
-import AddEntryDialog from './AddEntryDialog.jsx';
 import { NOUNS } from '@/lib/newEntries.js';
 
 /** `query` is a search that found nothing: it becomes the name (or the number). */
@@ -16,8 +16,8 @@ export default function AddCard({ entityType, seriesId = null, query = '' }) {
         <span className="add-card__hint">Suggest a new {NOUNS[entityType]}</span>
       </button>
       {round ? (
-        <AddEntryDialog key={round} entityType={entityType} seriesId={seriesId} query={round === 1 ? wanted : ''}
-          onAnother={() => setRound(round + 1)} onClose={() => setRound(0)} />
+        <Suspense fallback={null}><AddEntryDialog key={round} entityType={entityType} seriesId={seriesId} query={round === 1 ? wanted : ''}
+          onAnother={() => setRound(round + 1)} onClose={() => setRound(0)} /></Suspense>
       ) : null}
     </>
   );

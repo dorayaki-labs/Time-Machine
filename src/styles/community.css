@@ -351,3 +351,48 @@ a.barchart__link:hover .barchart__label { color: var(--accent); }
 .row-cover { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; background: none; border: 0; border-radius: inherit; cursor: pointer; }
 .row-cover:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row-cover ~ * .person--link { position: relative; z-index: 2; }
+
+/* ---------- a profile while it loads (ProfileSkeleton.jsx) ---------- */
+.bone { display: block; max-width: 100%; background: var(--surface-3); border-radius: 6px; }
+.bone--round { flex: none; width: 72px; height: 72px; border-radius: 50%; }
+.bones { display: grid; align-content: start; gap: 10px; }
+.impact .bones { gap: 15px; }
+.stat-card__value .bone { display: inline-block; vertical-align: middle; }
+.profile-activity.is-loading > div:first-child { display: grid; }
+.profile-activity.is-loading .contrib-calendar__total { color: transparent; background: var(--surface-3); border-radius: 6px; }
+.bone, .is-loading :is(.contrib-calendar__grid > .contrib-calendar__cell, .contrib-calendar__total) { animation: bone-pulse 0.35s ease-in-out infinite alternate; }
+@keyframes bone-pulse { from { opacity: 1; } to { opacity: 0.45; } }
+:root[data-motion='none'] :is(.bone, .is-loading *) { animation: none; }
+
+/* ---------- any page while it loads (Skeletons.jsx) ---------- */
+.skeleton { pointer-events: none; animation: skeleton-in 0.18s ease-out both; }
+/* One pulse for the whole shape instead of one per bar: a page has over a
+   hundred, and that many stutter while the site is busy loading. It starts on its way up,
+   together with the fade-in, so the first beat is as long as the others. */
+.skeleton > * { animation: bone-pulse 0.35s ease-in-out infinite alternate-reverse; }
+.skeleton :is(.bone, .ghost, .media.media, .hero__art img) { animation: none !important; }
+:root[data-motion='none'] .skeleton > * { animation: none; }
+@keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+.skeleton .ghost { color: transparent !important; background: var(--surface-3); border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: bone-pulse 0.35s ease-in-out infinite alternate; }
+.skeleton .searchbar { position: relative; }
+.skeleton .skeleton__placeholder { position: absolute; left: 42px; top: 50%; max-width: calc(100% - 60px); translate: 0 -50%; overflow: hidden; white-space: nowrap; font-size: 0.9rem; }
+.skeleton__dropdown { display: flex; align-items: center; padding: 0 var(--s-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.skeleton__switch { visibility: hidden; }
+.skeleton .skeleton__btn { color: transparent; background: var(--surface-3); border-color: transparent; }
+.skeleton .hero__art img { aspect-ratio: 960 / 923; background: var(--surface-3); border-radius: var(--r-lg); filter: none; animation: bone-pulse 0.35s ease-in-out infinite alternate; }
+.skeleton .skeleton__tunnel { background: var(--surface); }
+/* The dots of a text that is cut off. */
+.skeleton :is(.daily__summary, .media-card__desc, .episode-card__title) { color: transparent; }
+/* These pages are a grid of their parts, and the shapes stand in between. */
+.detail > .skeleton, .detail > .skeleton > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: inherit; }
+.skeleton__gang { aspect-ratio: 960 / 923; animation: none !important; }
+.skeleton__me { width: 68px; height: 68px; margin-bottom: 7px; }
+:root .skeleton:not(.skeleton--known) .media.media { background: var(--surface-3); animation: bone-pulse 0.35s ease-in-out infinite alternate; }
+.skeleton__boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s-4); }
+.skeleton__box { display: grid; gap: 16px; padding: var(--s-5); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }
+.bone--small { width: 34px; height: 34px; }
+.recent-row--bone { display: block; }
+:root[data-motion='none'] .skeleton :is(.media, .ghost, .hero__art img) { animation: none; }
+/* The title and the picture are known already: they stand still, at once. */
+.skeleton--known, .skeleton--known > * { animation: none; }
+.skeleton--known .ghost { animation: bone-pulse 0.35s ease-in-out infinite alternate-reverse !important; }

@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
+import { ListSkeleton } from '@/components/Skeletons.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import Icon from '@/components/Icon.jsx';
 import Avatar from '@/components/Avatar.jsx';
@@ -69,7 +69,7 @@ export default function ContributionLog() {
   return (
     <PageContainer>
       <div className="page-opening">
-        <p className="eyebrow">Community project</p>
+        <p className="eyebrow">Who changed what</p>
         <h1>Contribution log</h1>
         <p className="page-opening__lead">
           Every change to the archive, newest first: submissions, review decisions, staff edits.
@@ -88,7 +88,7 @@ export default function ContributionLog() {
           SQL editor.
         </p>
       ) : rows === null ? (
-        <LoadingState label="Loading the contribution log…" />
+        <ListSkeleton rows={10} label="Loading the contribution log" />
       ) : rows.length === 0 ? (
         <EmptyState icon="archive" title="No activity yet">
           <p>Be the first: <Link to="/contribute">suggest a contribution</Link>.</p>

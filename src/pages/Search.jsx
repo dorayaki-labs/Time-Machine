@@ -22,7 +22,7 @@ export default function Search() {
   return (
     <PageContainer className="directory" narrow>
       <header className="page-head">
-        <p className="eyebrow">Search</p>
+        <p className="eyebrow">Looking for something?</p>
         <h1>Search the archive</h1>
         <p className="page-head__lead">Episodes, movies, characters, and gadgets, by English or Japanese title, alias, or number.</p>
       </header>

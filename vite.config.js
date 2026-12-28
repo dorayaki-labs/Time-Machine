@@ -1,6 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { packArchive } from './scripts/pack-archive.mjs';
 import { HOME, embedTags } from './worker/embeds.js';
 
 // Rewrites %BASE_URL% in index.html so font/icon references follow the
@@ -25,6 +27,30 @@ const embedPlugin = {
   },
 };
 
+// The archive in two parts (see lib/catalog.js): the cards in the page itself,
+// the details as one file with a name that changes with its content.
+function archivePlugin(basePath) {
+  let pack;
+  let name;
+  return {
+    name: 'tm-archive',
+    apply: 'build',
+    buildStart() {
+      pack = packArchive(fileURLToPath(new URL('.', import.meta.url)).replace(/\/$/, ''));
+      pack.source = JSON.stringify(pack.files);
+      name = `assets/archive-${createHash('sha256').update(pack.source).digest('hex').slice(0, 10)}.json`;
+    },
+    generateBundle() { this.emitFile({ type: 'asset', fileName: name, source: pack.source }); },
+    transformIndexHtml: {
+      order: 'post',
+      handler: () => [{
+        tag: 'script', attrs: { type: 'application/json', id: 'tm-archive' }, injectTo: 'body',
+        children: JSON.stringify({ commit: pack.commit, file: `${basePath}${name}`, cards: pack.cards }).replaceAll('<', '\\u003c'),
+      }],
+    },
+  };
+}
+
 const r = (p) => fileURLToPath(new URL(p, import.meta.url));
 
 // GitHub Pages serves project sites under /<repo>/, the build must know that
@@ -42,7 +68,7 @@ export default defineConfig(({ mode }) => {
     || '/';
   return {
     base: basePath,
-    plugins: [react(), baseUrlPlugin(basePath), embedPlugin],
+    plugins: [react(), baseUrlPlugin(basePath), embedPlugin, archivePlugin(basePath)],
 
     resolve: {
       alias: {

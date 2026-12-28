@@ -1,13 +1,4 @@
-/* Self-hosted Japanese font. The file ships with the site in public/fonts, so
-   kanji always render, no network font service, no reliance on system fonts,
-   works offline in every browser. One variable file covers weights 100–900. */
-@font-face {
-  font-family: 'Noto Sans JP';
-  src: url('/fonts/NotoSansJP-Variable.woff2') format('woff2-variations');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* The Japanese font (Noto Sans JP) loads beside the site: lib/japaneseFont.js. */
 
 :root,
 :root[data-theme='light'] {

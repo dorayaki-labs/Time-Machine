@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
+import { BoxesSkeleton } from '@/components/Skeletons.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import Avatar from '@/components/Avatar.jsx';
 import Icon from '@/components/Icon.jsx';
@@ -234,7 +234,7 @@ export default function AccountSettings() {
   if (!backendConfigured) {
     content = <EmptyState icon="user" title="Accounts are not connected here" message="The archive works without one." />;
   } else if (!ready) {
-    content = <LoadingState label="Loading your account…" />;
+    content = <BoxesSkeleton boxes={1} label="Loading your account" />;
   } else if (!user) {
     content = (
       <EmptyState icon="user" title="You are not signed in" message="Sign in to change your name, your privacy and more."

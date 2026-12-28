@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
 import PlayerHost from '@/components/PlayerHost.jsx';
 import SearchOverlay from '@/components/SearchOverlay.jsx';
-import LoadingState from '@/components/LoadingState.jsx';
+import { PageSkeleton } from '@/components/Skeletons.jsx';
 import PageContainer from '@/components/PageContainer.jsx';
 import ErrorBoundary from '@/components/ErrorBoundary.jsx';
 import { SearchProvider } from '@/hooks/SearchContext.jsx';
@@ -25,28 +25,22 @@ import GadgetDetails from '@/pages/GadgetDetails.jsx';
 import Search from '@/pages/Search.jsx';
 import About from '@/pages/About.jsx';
 import Credits from '@/pages/Credits.jsx';
-import Privacy from '@/pages/Privacy.jsx';
-import Customize from '@/pages/Customize.jsx';
-import Contribute from '@/pages/Contribute.jsx';
-import Statistics from '@/pages/Statistics.jsx';
 import ContributionLog from '@/pages/ContributionLog.jsx';
 import Account from '@/pages/Account.jsx';
-import Staff from '@/pages/Staff.jsx';
-import OwnerPanel from '@/pages/OwnerPanel.jsx';
 import Play from '@/pages/Play.jsx';
 import PublicProfile from '@/pages/PublicProfile.jsx';
 import Settings from '@/pages/Settings.jsx';
-import AccountSettings from '@/pages/AccountSettings.jsx';
 import SettingsTopBar from '@/pages/SettingsTopBar.jsx';
 import BanBanner from '@/components/BanBanner.jsx';
 import SettingsSync from '@/components/SettingsSync.jsx';
 import DiscordPopup from '@/components/DiscordPopup.jsx';
 import GiftReveal from '@/components/GiftReveal.jsx';
 import NotFound from '@/pages/NotFound.jsx';
+import { AccountSettings, Contribute, Customize, fetchLater, OwnerPanel, Privacy, Staff, Statistics } from '@/pages/later.js';
+import { getCharacter, getEntry, getGadget } from '@/lib/catalog.js';
 
-// Pages are imported eagerly, not code-split: the whole app is small, and a
-// single bundle makes every navigation instantaneous, no chunk request, no
-// Suspense flicker on first visit to a page.
+// The pages people read are in the first download, so moving between them is
+// instant. The rest comes right after it (pages/later.js).
 
 function ScrollToTop() {
   const { pathname, state } = useLocation();
@@ -89,6 +83,7 @@ function Routed() {
       key={pathname}
       tabIndex={-1}
     >
+      <Suspense fallback={<PageSkeleton pathname={pathname} />}>
       <Routes>
         <Route path="/" element={<HomeRoute />} />
         <Route path="/gift" element={<HomeRoute />} />
@@ -129,13 +124,32 @@ function Routed() {
         <Route path="/account/:username" element={<PublicProfile />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </main>
   );
 }
 
+/** Whether this address can be shown already. Lists, the home page and texts only
+ *  need the cards; numbers, search and people need the details as well. */
+function canShow({ ready, full, settled }, pathname, search) {
+  if (!ready) return false;
+  const [, kind, id] = /^\/(?:(anime|historical)\/\d+|movies|characters|gadgets)\/([^/]+)/.exec(pathname) ? [null, pathname.split('/')[1], decodeURIComponent(pathname.split('/').filter(Boolean).at(-1))] : [];
+  if (id) {
+    // Newer than this build? It may still arrive with the check on GitHub.
+    if (!(getEntry(id) ?? getCharacter(id) ?? getGadget(id))) return settled;
+    return full || (kind !== 'characters' && kind !== 'gadgets'); // episodes and movies fill in their own details
+  }
+  if (full) return true;
+  if (/^\/(search|stats|play|account|staff|owner|contribute)(\/|$)/.test(pathname)) return false;
+  return [...new URLSearchParams(search).keys()].every((key) => key === 'page' || key === 'sort'); // filters look at the details
+}
+
 function RoutedWithCatalog() {
-  const { ready, error } = useCatalog();
-  if (error) {
+  const status = useCatalog();
+  const { ready, full, error } = status;
+  const { pathname, search } = useLocation();
+  useEffect(() => { if (full) fetchLater(); }, [full]);
+  if (error && !ready) {
     return (
       <main id="main" className="site-main">
         <PageContainer>
@@ -148,10 +162,10 @@ function RoutedWithCatalog() {
       </main>
     );
   }
-  if (!ready) {
+  if (!canShow(status, pathname, search)) {
     return (
       <main id="main" className="site-main">
-        <PageContainer><LoadingState label="Loading the archive…" /></PageContainer>
+        <PageSkeleton pathname={pathname} />
       </main>
     );
   }
