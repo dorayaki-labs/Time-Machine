@@ -1,7 +1,7 @@
 /* The site-wide player (PlayerHost.jsx): over its slot in the page, or small in
    the corner. Fullscreen (.theatre.is-expanded) is in pages.css. */
 /* The margin keeps it clear of the top bar when it is scrolled to. */
-.source-slot { scroll-margin-top: 112px; aspect-ratio: 16 / 9; border-radius: var(--r-md); background: #000; }
+.source-slot { scroll-margin-top: 112px; aspect-ratio: 16 / 9; }
 .theatre__frame { overflow: hidden; background: #000; border-radius: var(--r-md); }
 .theatre__frame.is-docked { position: absolute; z-index: 2; }
 /* Below the top bar, so the logo and the menu stay in reach. */
