@@ -164,7 +164,7 @@ html { overscroll-behavior-y: none; }
 
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--border); background: var(--surface); margin-top: var(--s-8); }
-.site-footer__inner { display: grid; grid-template-columns: minmax(240px, 1.4fr) 1fr 1fr; gap: var(--s-6); padding-block: var(--s-7) var(--s-5); }
+.site-footer__inner { position: relative; display: grid; grid-template-columns: minmax(240px, 1.4fr) 1fr 1fr auto; gap: var(--s-6); padding-block: var(--s-7) var(--s-5); }
 .site-footer__brand img { height: 34px; width: auto; margin-bottom: var(--s-3); }
 .site-footer__brand p { color: var(--text-2); font-size: 0.9rem; max-width: 40ch; }
 .site-footer__tagline { font-family: var(--mono); font-size: 0.78rem; color: var(--text-3) !important; }
@@ -172,6 +172,8 @@ html { overscroll-behavior-y: none; }
 .site-footer__col ul { display: grid; gap: var(--s-1); }
 .site-footer__col a { color: var(--text-2); font-size: 0.9rem; transition: color 0.15s; }
 .site-footer__col a:hover { color: var(--accent); }
+/* Doraemon stands on the line above the small print. */
+.site-footer__art { align-self: end; width: auto; height: 236px; margin-bottom: calc(var(--s-5) * -1); }
 .site-footer__legal { padding-block: var(--s-4); border-top: 1px solid var(--border); }
 .site-footer__legal p { margin: 0; color: var(--text-3); font-size: 0.8rem; max-width: 90ch; }
 

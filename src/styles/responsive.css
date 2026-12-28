@@ -46,6 +46,7 @@
   .source-picker { grid-template-columns: 1fr; }
   .site-footer__inner { grid-template-columns: 1fr 1fr; }
   .site-footer__brand { grid-column: 1 / -1; }
+  .site-footer__art { position: absolute; right: var(--s-4); bottom: 0; height: 190px; margin: 0; }
 }
 
 /* Phone */
