@@ -81,19 +81,24 @@ function Welcome({ member, last }) {
         </video>
       </div>
       <div className="tunnel__copy">
-        <p className="tunnel__date">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1>{greeting(now.getHours())}, {member.name}!</h1>
-        <p className="tunnel__ask">Where are we going today?</p>
-        <div className="btn-row">
-          <button type="button" className="tunnel__go" onClick={ride} disabled={riding}><span>{riding ? 'Hold on tight!' : 'Surprise me'}</span></button>
-          {last ? <Link to={last.url} className="tunnel__back"><span>{displayTitle(last)}</span></Link> : null}
+        <div className="tunnel__who">
+          <Link to="/account" aria-label="My profile"><Avatar name={member.name} url={member.avatar} size={68} /></Link>
+          <div>
+            <h1>{greeting(now.getHours())}, {member.name}</h1>
+            <p>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          </div>
         </div>
-        <Link to="/account" className="tunnel__me">
-          <Avatar name={member.name} url={member.avatar} size={32} />
-          {tally?.submitted
-            ? <span><strong>{tally.submitted}</strong> sent, <strong>{tally.accepted}</strong> accepted{tally.pending ? <>, <strong>{tally.pending}</strong> waiting</> : null}</span>
-            : <span>My profile</span>}
-        </Link>
+        <div className="btn-row">
+          <button type="button" className="btn btn--primary" onClick={ride} disabled={riding}>Surprise me</button>
+          {last ? <Link to={last.url} className="btn btn--ghost tunnel__last"><Icon name="play" size={16} /> <span>{displayTitle(last)}</span></Link> : null}
+        </div>
+        {tally?.submitted ? (
+          <Link to="/account" className="tunnel__stats">
+            <span><strong>{tally.submitted}</strong> sent</span>
+            <span><strong>{tally.accepted}</strong> accepted</span>
+            {tally.pending ? <span><strong>{tally.pending}</strong> waiting</span> : null}
+          </Link>
+        ) : null}
       </div>
       {/* The button beside it does the same, so this one stays out of the tab order. */}
       <button type="button" className="tunnel__gang" onClick={ride} disabled={riding} tabIndex={-1} aria-hidden="true">

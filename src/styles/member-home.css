@@ -6,40 +6,27 @@
 /* The time tunnel. A picture of its own, so its colours do not follow the theme. */
 .tunnel {
   position: relative; display: grid; grid-template-columns: 1fr minmax(0, 430px); align-items: center; gap: var(--s-5);
-  margin-top: var(--s-5); padding: var(--s-6) var(--s-7); color: #fff; border: 3px solid #0b0b0b; border-radius: 22px; background: #222c5c;
+  margin-top: var(--s-5); padding: var(--s-6) var(--s-7); color: #fff; border-radius: var(--r-lg); background: #222c5c;
 }
-.tunnel__space { position: absolute; inset: 0; overflow: hidden; border-radius: 19px; }
+.tunnel__space { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 /* Wider than the box, so the light at the end is right behind the gang. */
 .tunnel__space video { position: absolute; left: -1%; top: 0; width: 150%; max-width: none; height: 100%; object-fit: cover; }
 /* Darker behind the text, so it stays easy to read. */
 .tunnel__space::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22, 27, 66, 0.82) 20%, rgba(22, 27, 66, 0) 62%); }
 
 .tunnel__copy { position: relative; z-index: 1; min-width: 0; }
-.tunnel__date { margin: 0 0 var(--s-1); color: rgba(255, 255, 255, 0.82); }
-.tunnel h1 { margin: 0; color: #fff; font-size: clamp(1.9rem, 4.2vw, 3.1rem); line-height: 1.08; overflow-wrap: anywhere; text-wrap: balance; }
-.tunnel__ask { margin: var(--s-3) 0 var(--s-5); font-size: 1.2rem; }
-/* Made of the time machine itself: its blue pod and its pink control panel. */
-.tunnel__go, .tunnel__back {
-  position: relative; display: inline-flex; align-items: center; min-height: 54px; font: inherit; font-weight: 700;
-  border: 3px solid #0b0b0b; box-shadow: 0 5px 0 #0b0b0b; transition: transform 0.1s, box-shadow 0.1s;
-}
-.tunnel__go { padding: 0 34px 0 50px; cursor: pointer; color: #fff; font-size: 1.08rem; border-radius: 999px; background: linear-gradient(#3f62dd 0 24%, #0f33ad 24% 80%, #0a2384 80%); }
-/* The two white shines of the pod. */
-.tunnel__go::before, .tunnel__go::after { content: ''; position: absolute; left: 17px; background: #fff; border-radius: 999px; }
-.tunnel__go::before { top: 19px; left: 15px; width: 8px; height: 8px; }
-.tunnel__go::after { top: 9px; left: 22px; width: 20px; height: 7px; rotate: -8deg; }
-.tunnel__back {
-  max-width: min(310px, 100%); padding: 0 18px 0 48px; color: #1c1230; border-radius: 9px;
-  background: linear-gradient(112deg, #fde4f0 0 46%, #f9cfe3 46% 72%, #fde4f0 72%);
-}
-/* The three slots of the control panel. */
-.tunnel__back::before { content: ''; position: absolute; left: 14px; top: 50%; width: 22px; height: 24px; translate: 0 -50%; background: repeating-linear-gradient(#0f33ad 0 5px, transparent 5px 9.5px); }
-.tunnel__back:hover { color: #1c1230; }
-.tunnel__back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tunnel__go:hover:enabled, .tunnel__back:hover { transform: translatey(-2px); box-shadow: 0 7px 0 #0b0b0b; }
-.tunnel__go:active, .tunnel__go:disabled, .tunnel__back:active { transform: translatey(4px); box-shadow: 0 1px 0 #0b0b0b; }
-.tunnel__me { display: inline-flex; align-items: center; gap: 10px; margin-top: var(--s-5); color: rgba(255, 255, 255, 0.88); font-size: 0.92rem; }
-.tunnel__me:hover { color: #fff; }
+.tunnel__who { display: flex; align-items: center; gap: var(--s-4); margin-bottom: var(--s-5); }
+.tunnel__who > a { flex: none; border-radius: 50%; }
+.tunnel__who > div { min-width: 0; }
+.tunnel h1 { margin: 0; color: #fff; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; overflow-wrap: anywhere; }
+.tunnel__who p { margin: 4px 0 0; color: rgba(255, 255, 255, 0.82); }
+/* The site's own buttons; only the see-through one needs colours that work on the video. */
+.tunnel__last { max-width: min(300px, 100%); color: #fff; background: rgba(16, 20, 50, 0.45); border-color: rgba(255, 255, 255, 0.38); }
+.tunnel__last:hover { color: #fff; background: rgba(16, 20, 50, 0.7); border-color: rgba(255, 255, 255, 0.65); }
+.tunnel__last .icon { flex: none; }
+.tunnel__last span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tunnel__stats { display: inline-flex; gap: var(--s-4); margin-top: var(--s-5); color: rgba(255, 255, 255, 0.82); font-size: 0.92rem; }
+.tunnel__stats:hover, .tunnel__stats strong { color: #fff; }
 .tunnel :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* The gang is bigger than the tunnel and pokes out of it. */
@@ -114,4 +101,5 @@
   .tunnel__space video { left: 0; width: 100%; height: 62%; }
   .tunnel__space::after { background: linear-gradient(rgba(34, 44, 92, 0) 16%, rgba(34, 44, 92, 0.86) 36%, #222c5c 58%); }
   .tunnel .btn-row { justify-content: center; }
+  .tunnel__who { flex-direction: column; gap: var(--s-3); }
 }
