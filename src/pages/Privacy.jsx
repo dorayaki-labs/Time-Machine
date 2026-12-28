@@ -42,7 +42,7 @@ const SECTIONS = [
   ]],
   ['stats', 'public', 'What can others see?', [
     'If you have contributed or are staff, you have a public profile with your username, display name, avatar, role, join date and, if you write one, a short bio.',
-    'Your contributions only show on that page if you turn that on. The contribution log and the archive pages do name who contributed.',
+    'Your contributions and your activity only show on that page if you turn that on. The contribution log and the archive pages do name who contributed.',
     'Under Settings, Account, Privacy you can hide your name in the log, your picture and your join date.',
     'Your email address and Discord ID are not shown on your profile.',
     'Accepted changes are saved to a public repository on GitHub, and the change description can include your display name. That history is public and may be copied by others.',

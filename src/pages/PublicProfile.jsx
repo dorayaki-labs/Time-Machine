@@ -9,7 +9,7 @@
 // reserved list below stays as a second guard (it also blocks /account/…
 // slugs that should never resolve, like "signin").
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageContainer from '@/components/PageContainer.jsx';
 import LoadingState from '@/components/LoadingState.jsx';
@@ -18,11 +18,12 @@ import Avatar from '@/components/Avatar.jsx';
 import Icon from '@/components/Icon.jsx';
 import RoleBadge from '@/components/RoleBadge.jsx';
 import ContributionCalendar from '@/components/ContributionCalendar.jsx';
+import ArchiveImpact from '@/components/ArchiveImpact.jsx';
 import ContributionModal, { submissionView } from '@/components/ContributionModal.jsx';
 import NotFound from './NotFound.jsx';
 import useDocumentTitle from '@/hooks/useDocumentTitle.js';
 import { useAuth } from '@/hooks/useAuth.jsx';
-import { fetchPublicProfile, fetchPublicContributions } from '@/lib/profiles.js';
+import { fetchPublicProfile, fetchPublicActivity, fetchPublicContributions } from '@/lib/profiles.js';
 import { tallyContributions, activityByDay } from '@/lib/profileStats.js';
 import { fmtDate } from '@/lib/activity.js';
 import { STATUS_LABELS } from '@/lib/stats.js';
@@ -52,6 +53,7 @@ export default function PublicProfile() {
   const { backendConfigured, user } = useAuth();
   const [profile, setProfile] = useState(undefined); // undefined = loading, null = missing
   const [rows, setRows] = useState(null);
+  const [done, setDone] = useState(null); // what the calendar and the percentage count
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
 
@@ -59,7 +61,7 @@ export default function PublicProfile() {
 
   useEffect(() => {
     let active = true;
-    setProfile(undefined); setRows(null); setError(null); setSelected(null);
+    setProfile(undefined); setRows(null); setDone(null); setError(null); setSelected(null);
     if (!backendConfigured || !username || RESERVED_USERNAMES.has(username.toLowerCase())) {
       setProfile(null);
       return undefined;
@@ -68,14 +70,15 @@ export default function PublicProfile() {
       .then((found) => {
         if (!active) return;
         setProfile(found);
-        if (!found?.show_contributions) return;
-        return fetchPublicContributions(found.id)
-          .then((history) => active && setRows(history ?? []))
-          .catch((err) => active && setError(err.message));
+        const failed = (err) => active && setError(err.message);
+        if (found?.show_contributions) fetchPublicContributions(found.id).then((history) => active && setRows(history ?? [])).catch(failed);
+        if (found?.show_activity) fetchPublicActivity(found.id).then((days) => active && setDone(days)).catch(failed);
       })
       .catch((err) => active && (setProfile(null), setError(err.message)));
     return () => { active = false; };
   }, [username, backendConfigured]);
+
+  const activity = useMemo(() => activityByDay(done ?? rows ?? []), [done, rows]);
 
   if (!backendConfigured) {
     return (
@@ -103,7 +106,6 @@ export default function PublicProfile() {
 
   const own = user?.id === profile.id;
   const tally = tallyContributions(rows ?? []);
-  const activity = activityByDay(rows ?? []);
 
   return (
     <PageContainer className="my-profile">
@@ -132,15 +134,22 @@ export default function PublicProfile() {
         <StatTile value={tally.pending} label="pending review" tone="pending" />
         <StatTile value={tally.declined} label="declined" tone="declined" />
       </div>
+      </> : null}
 
-      <section className="detail-section" aria-labelledby="profile-activity-title">
-        <header className="detail-section__head">
-          <h2 id="profile-activity-title">Activity</h2>
-          <span className="detail-section__aside muted small">contributions per day</span>
-        </header>
-        <ContributionCalendar activity={activity} />
-      </section>
+      {profile.show_contributions || profile.show_activity ? (
+        <section className="detail-section" aria-labelledby="profile-activity-title">
+          <header className="detail-section__head">
+            <h2 id="profile-activity-title">Activity</h2>
+            <span className="detail-section__aside muted small">contributions per day</span>
+          </header>
+          <div className="profile-activity">
+            <ContributionCalendar activity={activity} />
+            {done ? <ArchiveImpact own={own} rows={done} activity={activity} /> : null}
+          </div>
+        </section>
+      ) : null}
 
+      {profile.show_contributions ? (
       <section className="detail-section profile-history" aria-labelledby="profile-history-title">
         <header className="detail-section__head">
           <h2 id="profile-history-title">Contributions</h2>
@@ -163,7 +172,7 @@ export default function PublicProfile() {
           </ul>
         )}
       </section>
-      </> : (
+      ) : (
         <EmptyState icon="eyeOff" title={own ? 'Others cannot see your contributions' : 'Contributions are private'}
           message={own
             ? <>You can show them in your <Link className="text-link" to="/settings/account?tab=privacy">privacy settings</Link>.</>

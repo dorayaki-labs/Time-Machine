@@ -26,9 +26,11 @@ const TABS = [
 const NAME_MAX = 32;
 const BIO_MAX = 200;
 
-// [column, label, help, default]
+// [column, label, help, default]. show_activity is left out until the database
+// has it (migration 0009).
 const PRIVACY = [
   ['show_contributions', 'Show my contributions', 'Your profile page shows your numbers, your activity calendar and the list of what you sent in. You can also appear in "Most active contributors". Off by default.', false],
+  ['show_activity', 'Show my activity', 'Your profile page shows your activity calendar and how much of the catalogue you filled in, without the list of what you sent in. Only works while "Show my name on my contributions" is on. Off by default.', false],
   ['show_name_in_log', 'Show my name on my contributions', 'Off: the contribution log and the archive pages say "Anonymous member" and do not link to you. Staff still see who sent what, and names already saved on GitHub stay there.', true],
   ['show_picture', 'Show my picture', 'Off: others see the first letter of your name instead.', true],
   ['show_join_date', 'Show when I joined', 'The date on your profile page.', true],
@@ -258,7 +260,7 @@ export default function AccountSettings() {
         {tab === 'profile' ? <ProfileTab profile={profile} save={save} /> : null}
         {tab === 'privacy' ? (
           <Section id="privacy" icon="eye" title="What others see" note="Changes are saved right away.">
-            <Switches rows={PRIVACY} profile={profile} save={save} />
+            <Switches rows={PRIVACY.filter(([key]) => key !== 'show_activity' || key in profile)} profile={profile} save={save} />
           </Section>
         ) : null}
         {tab === 'notifications' ? (

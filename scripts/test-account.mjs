@@ -34,6 +34,7 @@ assert.deepEqual((await update({ bio: '  ' })).saved[1], { bio: null });
 r = await update({ show_contributions: true, role: 'owner', banned: false, id: 'other' }, { today: 10 });
 assert.deepEqual(r.saved, ['me', { show_contributions: true }], 'only known settings, only for yourself');
 assert.equal(r.audits.length, 0, 'privacy choices are not logged');
+assert.deepEqual((await update({ show_activity: true })).saved[1], { show_activity: true });
 assert.equal((await update({ show_contributions: 'yes' })).status, 400);
 assert.equal((await update({ role: 'owner' })).status, 400);
 

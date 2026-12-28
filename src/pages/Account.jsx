@@ -229,10 +229,13 @@ export default function Account() {
       <section className="detail-section" aria-labelledby="my-activity-title">
         <header className="detail-section__head">
           <h2 id="my-activity-title">Activity</h2>
+          {'show_activity' in (profile ?? {}) ? (
+            <Link to="/settings/account?tab=privacy" className="detail-section__aside muted small">{profile.show_activity && profile.show_name_in_log ? 'shown on your public page' : 'hidden from others'}</Link>
+          ) : null}
         </header>
         <div className="profile-activity">
           <ContributionCalendar activity={activity} />
-          {rows ? <ArchiveImpact rows={rows} activity={activity} /> : null}
+          {rows ? <ArchiveImpact own rows={rows} activity={activity} /> : null}
         </div>
       </section>
 

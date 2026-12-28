@@ -10,7 +10,7 @@ import { json, preflight, checkOrigin } from '../cors.js';
 import { authenticate, readJson } from '../auth.js';
 
 export const SWITCHES = [
-  'show_contributions', 'show_name_in_log', 'show_picture', 'show_join_date',
+  'show_contributions', 'show_activity', 'show_name_in_log', 'show_picture', 'show_join_date',
   'notify_accepted', 'notify_declined', 'notify_deleted',
 ];
 const NAME_MIN = 2;

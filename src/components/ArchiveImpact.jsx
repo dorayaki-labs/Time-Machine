@@ -1,4 +1,5 @@
-// The numbers beside the activity calendar: what your contributions added.
+// The numbers beside the activity calendar: what someone's contributions added.
+// `own` when it is the reader's own page.
 import { useMemo } from 'react';
 import { useCatalog } from '@/hooks/useCatalog.jsx';
 import { getAllEntries, getCharacters, getGadgets, previewRecord } from '@/lib/catalog.js';
@@ -6,7 +7,7 @@ import { archiveImpact, percentText } from '@/lib/impact.js';
 
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
-export default function ArchiveImpact({ rows, activity }) {
+export default function ArchiveImpact({ rows, activity, own = false }) {
   const catalog = useCatalog(); // counts again when the archive was reloaded
   const impact = useMemo(() => archiveImpact({
     rows, activity, catalogue: [...getAllEntries(), ...getCharacters(), ...getGadgets()], shape: previewRecord,
@@ -23,7 +24,7 @@ export default function ArchiveImpact({ rows, activity }) {
       <div>
         <p className="impact__lead">Filled <strong>{percentText(impact.percent)}</strong> of the catalogue</p>
         <div className="completeness__bar"><span style={{ width: `${impact.filled ? Math.max(impact.percent, 1) : 0}%` }} /></div>
-        <p className="impact__note">You filled in {impact.filled.toLocaleString()} of all {impact.total.toLocaleString()} details</p>
+        <p className="impact__note">{own ? 'You filled in' : 'Filled in'} {impact.filled.toLocaleString()} of all {impact.total.toLocaleString()} details</p>
       </div>
       <dl className="impact__facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       <div className="impact__kinds">

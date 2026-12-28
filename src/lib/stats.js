@@ -51,7 +51,7 @@ export async function fetchMyContributions() {
   if (!session) return [];
   const { data, error } = await supabase
     .from('contributions')
-    .select('id, number, type, title, entry_id, status, reviewer_id, reviewed_at, review_reason, created_at, commit_sha, payload, payload_edited')
+    .select('id, number, type, title, entry_id, status, reviewer_id, reviewed_at, review_reason, created_at, commit_sha, payload, payload_edited, patch_mode:proposed_patch->>mode')
     .eq('contributor_id', session.user.id) // staff may read everyone's
     .order('created_at', { ascending: false })
     .limit(500);

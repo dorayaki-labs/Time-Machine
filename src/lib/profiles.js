@@ -31,6 +31,23 @@ export async function fetchPublicProfile(username) {
 }
 
 /**
+ * What the activity calendar and "Filled X% of the catalogue" are made from,
+ * for people who chose to show it. It says which details were filled in, never
+ * what was typed (migration 0009). The same 500 newest as on one's own page.
+ */
+export async function fetchPublicActivity(profileId, { limit = 500 } = {}) {
+  if (!backendConfigured || !supabase || !profileId) return [];
+  const { data, error } = await supabase
+    .from('profile_activity')
+    .select('*')
+    .eq('profile_id', profileId)
+    .order('submitted_at', { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+/**
  * One contributor's history, for people who chose to show it (Settings >
  * Account > Privacy). The database returns nothing for everyone else.
  * Statuses, entry ids and dates are already public in the activity feed;
