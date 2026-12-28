@@ -137,10 +137,10 @@ export const HOME = PAGES['/'];
 
 const LISTS = {
   '/anime/1979': ['anime-1979', '📺 Doraemon (1979)', 'episode', 'The classic that a whole generation grew up with.'],
-  '/anime/2005': ['anime-2005', '📺 Doraemon (2005)', 'episode', 'New voices, same trouble.'],
+  '/anime/2005': ['anime-2005', '📺 Doraemon (2005)', 'episode', 'Still on TV today, and Nobita still hasn’t done his homework. 📚'],
   '/historical/1973': ['anime-1973', '🎞️ Doraemon (1973)', 'episode', 'The nearly forgotten first series.'],
   '/anime/1973': ['anime-1973', '🎞️ Doraemon (1973)', 'episode', 'The nearly forgotten first series.'],
-  '/movies': ['movies', '🎬 Doraemon movies', 'movie', 'Big screen, bigger adventures. Bring popcorn! 🍿'],
+  '/movies': ['movies', '🎬 Doraemon movies', 'movie', 'Got snacks? These ones are long. 🍿'],
 };
 
 /** The preview for a path, or null for the ordinary one. `load` reads an archive file. */
